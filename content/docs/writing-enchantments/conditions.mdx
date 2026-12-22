@@ -1,0 +1,233 @@
+---
+title: Conditions
+description: Every condition type a Glintwork enchantment file can use under a trigger, with its options, defaults and the triggers it works under.
+---
+
+A condition is a test that must hold before the effects of a trigger entry run. An entry may list any number of conditions under `conditions`, and every one must hold. Glintwork has 14 condition types.
+
+```yaml title="plugins/Glintwork/enchantments/example.yml"
+conditions:
+  - {type: damage_cause, causes: [entity_attack, entity_sweep_attack]}
+  - {type: health_below, percent: 50}
+```
+
+Each condition has a `type` and the options of that type. An option the type does not have is an error and the file is not loaded.
+
+## How conditions are tested
+
+- Conditions are tested in file order when the trigger fires. The first one that does not hold ends the attempt, and `/glintwork explain` shows the attempt as `condition` with the type of that condition.
+- They are tested before the `per` option, the cooldown and the chance. A failed condition uses no cooldown and rolls no chance.
+- They are tested before any waiting effect of the same event acts on the world. A condition sees the damage that `damage_reduce` and the other effects which change the hit left. It does not see a heal, a mark or a potion effect another enchantment gives on the same hit.
+- An enchantment on several worn items is tested once, on the item that holds its highest level.
+- There is no "or" and no "not". To act in either of two cases, write two trigger entries, each with its own conditions. TreeFeller does this with one entry for `tree_logs` and one for `fungus_stems`.
+
+Several conditions take a `target` option, which is `self`, `victim` or `attacker`. See [targets](/docs/writing-enchantments/effects#targets). A condition whose target the trigger does not carry does not hold.
+
+## All conditions
+
+| Condition | Holds when | Triggers |
+| --- | --- | --- |
+| `damage_cause` | The damage has one of the listed causes. | any, useful where the trigger carries damage |
+| `health_below` | The health of the target is under a share of its maximum. | any |
+| `health_at_most` | The health of the target is at or under a number of half hearts. | any |
+| `lethal` | The hit, as it stands, would take the last health of the wearer. | any, useful under `damage_taken` |
+| `sneaking` | The target is sneaking. | any |
+| `food_below` | The wearer is a player whose food level is under a number. | any |
+| `target_type` | The target is one of the listed entity types. | any |
+| `world` | The wearer is in one of the listed worlds. | any |
+| `item_group` | The enchanted item belongs to one of the listed item groups. | any |
+| `block_group` | The block of the trigger belongs to one of the listed block groups. | any, useful under the block triggers |
+| `friendly` | The target is a friend of the wearer. | any |
+| `moving` | The wearer moved on their own since the check a second before. | `interval` only |
+| `marked` | The target has the named mark. | any |
+| `repairable` | An item that carries the enchantment has lost durability it can regain. | any |
+
+## Damage and health
+
+### damage_cause
+
+Holds when the damage of the trigger has one of the listed causes. It does not hold under a trigger that carries no damage.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `causes` | required | A list of damage causes in lower case, such as `fall`, `entity_attack`, `entity_sweep_attack`, `projectile`, `fire`, `lava` or `drowning`. The names are the server's damage causes. |
+
+```yaml title="plugins/Glintwork/enchantments/guards.yml"
+conditions:
+  - {type: damage_cause, causes: [entity_attack, entity_sweep_attack, projectile]}
+```
+
+### health_below
+
+Holds when the health of the target is under a share of its maximum health.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Whose health is tested. |
+| `percent` | required | The share of the maximum health, in percent, from 0 to 100. Not scaled. |
+
+`percent: 100` holds for anyone who is not at full health, which Nursery uses to heal only a hurt wearer:
+
+```yaml title="plugins/Glintwork/enchantments/nursery.yml"
+conditions:
+  - {type: moving}
+  - {type: health_below, percent: 100}
+```
+
+### health_at_most
+
+Holds when the health of the target is at or under a number of half hearts.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Whose health is tested. |
+| `health` | required | The health, in half hearts, from 0 to 1024. Not scaled. |
+
+### lethal
+
+Holds when the hit, as it stands after the effects that change it, would take the last health of the wearer. It has no options. It does not hold for a hit that is already cancelled, or under a trigger that carries no damage.
+
+```yaml
+conditions:
+  - {type: lethal}
+```
+
+### food_below
+
+Holds when the wearer is a player whose food level is under a number. It never holds for a mob.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `food` | required | The food level it must be under, a whole number from 1 to 20. A full food bar is 20. |
+
+## Who and where
+
+### sneaking
+
+Holds while the target is sneaking.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who is tested. |
+
+### target_type
+
+Holds when the target is one of the listed entity types.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `victim` | Who is tested. |
+| `types` | required | A list of entity type ids, such as `player`, `zombie` or `creeper`. |
+
+```yaml title="plugins/Glintwork/enchantments/disarmer.yml"
+conditions:
+  - {type: target_type, types: [player]}
+```
+
+### friendly
+
+Holds when the target is a friend of the wearer, such as a player on a scoreboard team with them. It never holds for the wearer themselves. Who counts as a friend is set under `relations` in `config.yml`. See [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends).
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `victim` | Who is tested. |
+
+When the relation check fails, the target does not count as a friend and `/glintwork explain` says so.
+
+### world
+
+Holds when the wearer is in one of the listed worlds.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `worlds` | required | A list of world names, such as `world` or `world_nether`. The names are compared exactly. |
+
+## Items and blocks
+
+### item_group
+
+Holds when the enchanted item belongs to one of the listed item groups of `groups.yml`. Under the projectile triggers it tests the item that launched the projectile.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `groups` | required | A list of item groups, such as `axe` or `sword`. A name that is not an item group is an error. |
+
+Use it when an enchantment fits several groups and one trigger entry is meant for only some of them.
+
+### block_group
+
+Holds when the block of the trigger belongs to one of the listed block groups of `groups.yml`. Under `block_drop` it tests the block as it was before it broke. It does not hold under a trigger that carries no block.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `groups` | required | A list of block groups, such as `ores` or `tree_logs`. A name that is not a block group is an error. |
+
+```yaml title="plugins/Glintwork/enchantments/experience.yml"
+triggers:
+  - trigger: block_break
+    chance: {base: 25, per-level: 25}
+    on-generated: true
+    conditions:
+      - {type: block_group, groups: [ores]}
+    effects:
+      - {type: block_xp, amount: {base: 3, per-level: 1}}
+```
+
+The block groups are defined in [groups.yml](/docs/configuration/groups-yml).
+
+### repairable
+
+Holds when an item that carries the enchantment, worn or held in a slot where it counts, has lost durability it can regain, for a player in survival or adventure mode. It has no options. HellForged uses it so that the chance is rolled only when there is something to repair.
+
+```yaml
+conditions:
+  - {type: repairable}
+```
+
+## Movement
+
+### moving
+
+Holds when the wearer moved on their own since the check a second before. It loads under `interval` only: a file that uses it under another trigger is not loaded.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `blocks` | `1` | The least distance the wearer must have moved since the check a second before, from 0.1 to 16 blocks. |
+| `turned-within` | `1m` | How recently the wearer must have turned the view, from `1s` to `10m`. A player at the keyboard turns the view often, a key held down by a weight does not. |
+
+Every one of these must be true:
+
+- They moved at least `blocks` from where they stood at the check before, climbing and falling included.
+- They steered: a movement key or jump was pressed at the check, they sprinted, glided or swam, or they turned the view since the check before.
+- They ride nothing. A horse, a boat, a minecart, a pig and a strider all count as riding.
+- They turned the view within `turned-within`.
+- They moved no more than 64 blocks in the same world. A longer move counts as a teleport. The first check in a world does not count.
+
+Walking, running, swimming, climbing and gliding count. Standing still, riding, being carried by a water stream without steering, and a key held down by a weight for longer than `turned-within` do not. `/glintwork explain` names the first rule that failed.
+
+## Marks
+
+### marked
+
+Holds while the target has the named mark. The `mark` effect puts a mark on a target for a time, and enchantments that use the same name share the mark. Together they let one trigger entry remember something for another, such as "this player was hit a moment ago".
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who is tested. |
+| `name` | required | The name of the mark. |
+
+```yaml
+triggers:
+  # A hit marks the victim for 5 seconds.
+  - trigger: melee_hit
+    effects:
+      - {type: mark, target: victim, name: hunted, duration: 5s}
+  # A second hit on a marked victim deals 2 more half hearts.
+  - trigger: melee_hit
+    conditions:
+      - {type: marked, target: victim, name: hunted}
+    effects:
+      - {type: damage_add, amount: 2}
+```
+
+Both entries answer the same hit, and conditions are tested before the waiting effects of that hit run, so the first hit sets the mark and only a later hit finds it. See [mark](/docs/writing-enchantments/effects#mark) for the effect.

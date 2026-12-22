@@ -1,0 +1,225 @@
+---
+title: Triggers
+description: Every trigger a Glintwork enchantment file can use, its options, what it carries for conditions and effects, and the order in which effects run.
+---
+
+A trigger is the event an entry of `triggers` answers. Glintwork has 17 triggers. Each entry names one with `trigger:` and may add `chance`, `cooldown`, `on-generated`, `conditions` and `effects`, as [Writing an enchantment](/docs/writing-enchantments) describes.
+
+```yaml title="plugins/Glintwork/enchantments/viper.yml"
+triggers:
+  - trigger: melee_hit
+    chance: {base: 10, per-level: 5}
+    effects:
+      - {type: potion, potion: poison, duration: 5s, level: {base: 2, per-level: 1}}
+```
+
+The holder or wearer is the entity that carries the enchanted item in a slot where the enchantment is active. It is the `self` target of every trigger.
+
+## All triggers
+
+| Trigger | Fires when | Carries |
+| --- | --- | --- |
+| `melee_hit` | The holder hits an entity in melee. The other entities a sweep attack damages start nothing. | `victim`, the damage of the hit, its cause |
+| `damage_taken` | The wearer takes damage. | The damage, its cause, and `attacker` when an entity dealt it. For a projectile the `attacker` is the entity that shot it |
+| `projectile_launch` | The holder launches a projectile: an arrow from a bow or a crossbow, or a thrown trident. | Nothing more |
+| `projectile_hit` | A projectile the holder launched hits an entity or a block. | `victim`, the damage and its cause when it hits an entity, the block and the face struck when it lands on one |
+| `projectile_friend` | A projectile the holder shot reaches a friend, a player on the holder's team, once per friend and shot. The projectile does the friend no harm. | `victim`, which is the friend |
+| `block_break` | The holder breaks a block. | The block |
+| `block_drop` | A block the holder broke drops its items. | The block as it was before it broke, and its drops |
+| `block_mined` | The holder digs a block and no plugin cancelled the break. | The block and the face the player dug |
+| `interact` | The holder uses the item on a block or in the air. | The block, when the click was on one |
+| `block_use` | The holder right-clicks a block with the item, including a block that answers the click such as a chest or a door, and no plugin denied the use. | The block and the clicked face |
+| `kill` | A player holder kills a living entity other than an armor stand or a mannequin. | `victim` |
+| `death` | The wearer dies. An armor stand or a mannequin starts nothing. | `attacker`, when a player killed the wearer |
+| `equip_change` | The item enters or leaves a slot it is active in. | Nothing more |
+| `sneak` | The wearer starts or stops sneaking. | Nothing more |
+| `move_block` | The wearer moves from one block to another. | The block moved to |
+| `fish` | The holder reels in a fishing rod. | `victim`, when the hook caught an entity |
+| `interval` | Once a second while a player wears or holds the item in a slot where it is active. Mobs, armor stands and mannequins start nothing. | How the wearer moved, for the `moving` condition |
+
+An effect or a condition that asks for a target the trigger does not carry does nothing. `heal` with `target: attacker` under `damage_taken` does nothing when a fall hurts the wearer, and `/glintwork explain` says that the trigger has no attacker.
+
+Whether mobs use enchantments on what they wear and hold is the `engine.mobs` key of [config.yml](/docs/configuration/config-yml). `kill`, `interval`, the block triggers, `interact`, `sneak`, `move_block` and `fish` need a player in every case.
+
+### Keys of a trigger entry
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `trigger` | required | One of the 17 triggers above. |
+| `chance` | `100` | The chance to activate, in percent, from 0 to 100. Scaled. |
+| `cooldown` | none | The time before the same player can activate the entry again. |
+| `on-generated` | `false` | Whether damage, block breaks and other events Glintwork caused activate it. |
+| `per` | see below | Only on the three projectile triggers. |
+| `conditions` | none | Every condition must hold. |
+| `effects` | required | At least one effect. |
+
+No other trigger takes an option of its own.
+
+## Notes on single triggers
+
+### Block triggers
+
+`block_break` fires when the break event arrives, so other plugins can still cancel the break. `block_mined` fires only for a break that no plugin cancelled, for the block the player is digging. The multi-block effects (`area_break`, `vein_break`, `tree_break`, `crop_break`) are allowed under `block_mined` only, `block_xp` under `block_break` only, and `smelt_drops` and `pickup_drops` under `block_drop` only.
+
+Some plugins fire a break event of their own class, a subclass of the server's break event, to test whether a player may break a block. `block_break` and `block_mined` answer no such event. A plugin that tests with the server's own break event cannot be told apart from a real break, so it fires `block_break`, and `block_mined` too when it is for the block the player is digging.
+
+`block_use` fires on every right click on a block with the item in the hand, also when the click opens or uses the clicked block itself, such as a chest, a door or a crafting table. An entry with no `block_group` condition acts there too. Its effects run before the server uses the clicked block or the item.
+
+`interact` also acts on a click in the air.
+
+### Projectile triggers
+
+The projectile triggers follow arrows, spectral arrows and tridents. `projectile_launch` fires for an arrow a bow or a crossbow shoots and for a thrown trident. A firework rocket from a crossbow and any other projectile, such as a snowball, start nothing. `projectile_hit` fires when such an arrow or trident damages an entity, and when it lands on a block for the first time.
+
+### Kill and death
+
+An armor stand, a mannequin or an ally that a `summon` effect called starts neither `kill` nor `death`. Only a player's kill starts `kill`, and the `attacker` of `death` is the player who killed the wearer. An entity that kills itself, such as with its own arrow, starts no `kill` and is not the `attacker` of its death. A killer that is already dead starts no `kill`.
+
+### Fish
+
+`fish` fires when the line is reeled in, with a catch, a hooked entity, the bobber in the ground, a missed bite or nothing. It does not fire when the line is cast or when a fish bites.
+
+### Interval
+
+`interval` has no event. It fires once a second for each player who wears or holds, in a slot where it counts, an item with an enchantment that answers it.
+
+- Each such player has one check, which runs on the player's own thread. On Folia that is the thread of the part of the world the player is in. A player who wears or holds no such item has no check.
+- The first check comes 1 to 2 seconds after the item goes on, so the checks of many players spread over the ticks of a second.
+- A check skips a player who is dead or in spectator mode.
+- Mobs, armor stands and mannequins never run `interval`, also with `engine.mobs` on.
+- Each enchantment makes one attempt a check, at its highest level: one chance roll, one cooldown and one run.
+- `interval` fires outside any event, so `on-generated` changes nothing under it.
+
+The `moving` condition and the `repair` and `flight` effects load under `interval` only. A file that uses them under another trigger is not loaded, and the console says to move them under `trigger: interval`.
+
+```yaml title="plugins/Glintwork/enchantments/hellforged.yml"
+triggers:
+  - trigger: interval
+    chance: {base: 5, per-level: 5}
+    conditions:
+      - {type: moving}
+      - {type: repairable}
+    effects:
+      - {type: repair, amount: {base: 1, per-level: 1}}
+```
+
+`/glintwork explain <player> <enchantment>` keeps these checks apart from the attempts of other triggers. After the attempts it shows, under "Checked each second", the latest check of each `interval` entry of that enchantment and the last check that fired.
+
+## The per option
+
+`projectile_launch`, `projectile_hit` and `projectile_friend` take `per`, which says how often the projectiles of one shot may start the enchantment. The three arrows of Multishot are one shot, led by the middle arrow, and the extra arrows of `multi_arrow` belong to the shot of the arrow they follow.
+
+| `per` | Allowed on | Means |
+| --- | --- | --- |
+| `hit` | `projectile_hit`, `projectile_friend` (the default on both) | Every hit, or every friend reached, may start it. |
+| `projectile` | `projectile_launch` (the default there), `projectile_hit`, `projectile_friend` | Each projectile starts it once. On a launch that is every projectile. |
+| `shot` | all three | Only the projectile the shot began with starts it, once. The side arrows of Multishot and the extra arrows of `multi_arrow` never do. |
+
+```yaml title="plugins/Glintwork/enchantments/boom.yml"
+triggers:
+  - trigger: projectile_hit
+    per: shot
+    chance: {base: 20, per-level: 10}
+    effects:
+      - {type: area_damage, amount: 5, radius: 3, look: explosion, foes: hostile}
+```
+
+- Under `projectile` and `shot` the turn is taken once the conditions hold, before the cooldown and the chance. A projectile whose roll failed does not roll again.
+- `/glintwork explain` shows an attempt that `per` refused as `once`.
+- A shot, a hit or a landing that a plugin cancels gives its turn back.
+- Whatever `per` says, the projectiles of one shot reach each friend once under `projectile_friend`.
+
+## Events Glintwork caused
+
+Damage, a break or a launch that an enchantment causes starts no enchantment, unless the trigger entry sets `on-generated: true`. This keeps an area effect from starting every other enchantment on every entity it reaches.
+
+```yaml title="plugins/Glintwork/enchantments/telepathy.yml"
+triggers:
+  - trigger: block_drop
+    on-generated: true
+    effects:
+      - {type: pickup_drops}
+```
+
+With `on-generated: true`, Telepathy also picks up the drops of the extra blocks Blast or VeinMiner break.
+
+- A chain is at most two activations long. An event caused by an activation that itself answered a generated event starts nothing.
+- `/glintwork explain` shows an attempt refused for this reason as `generated`.
+- Some effects never run on an event an enchantment caused. An entry that holds one of them cannot set `on-generated: true`, and the file is not loaded if it does. The [effects page](/docs/writing-enchantments/effects#effects-limited-to-certain-triggers) lists them.
+
+One exception needs no key. A `damage_taken` entry whose every effect changes the hit (`damage_reduce`, `damage_cancel`, `damage_add`, `damage_multiply`, `damage_per_friend`) or is a `heal` on `self` also answers damage an enchantment caused. A defensive enchantment written this way works against the damage `area_damage` and `lightning` deal to the entities around the one struck.
+
+## When effects run
+
+On `melee_hit`, `damage_taken`, `projectile_launch`, `projectile_hit`, `block_break`, `block_drop`, `block_use`, `interact`, `sneak`, `move_block`, `fish`, `kill` and `death`, other plugins can still cancel the event after Glintwork has seen it. The effects of these triggers run in two parts:
+
+1. The effects that change the event itself run when the trigger fires: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce` and `damage_cancel` on a hit, `block_xp` on a break, `smelt_drops` and `pickup_drops` on a drop, `drop_head` and `kill_xp` on a kill. A plugin that cancels the event later undoes them with it.
+2. Every other effect waits until every plugin that may cancel the event has run, and runs only when the event was not cancelled.
+
+Within each part the effects run in file order. That is why `example.yml` can list `damage_reduce` anywhere among its effects: it always runs before `ignite`, `sound` and `message`.
+
+Two effects do both:
+
+- On a hit, `area_damage` adds its damage to the hit when the trigger fires, so the entity struck takes it with the hit, through the same armor and shield. The entities around take theirs once the hit stands.
+- `rage` multiplies the hit when the trigger fires, and builds once the hit stands.
+
+The drops `pickup_drops` asked for go into the inventory once the drop stands.
+
+`block_mined`, `projectile_friend`, `equip_change` and `interval` hold nothing back: their effects run when the trigger fires.
+
+### What counts as cancelled
+
+- A use on a block counts as cancelled when a plugin denied the use of the block or of the item.
+- A click counts as cancelled when a plugin denied the use of the item. A click in the air, which the server sends with the use of a block denied because there is no block, still starts `interact`.
+- A move counts as cancelled when a plugin cancelled it, sent it to another block or world, or teleported the player after Glintwork saw the move, as an anti-cheat plugin does when it sets a player back.
+- A sneak or a reel counts as cancelled when a plugin cancelled it.
+- A shot counts as cancelled when a plugin cancelled the bow or crossbow event, put another projectile in place of the arrow, removed it or cancelled the launch. The waiting effects of a shot from a bow or a crossbow run once its arrow is launched, and those of a thrown trident once its launch stands.
+- A landing on a block counts as cancelled when a plugin cancelled the hit. An arrow whose landing a plugin cancelled still sticks, and it starts `projectile_hit` when it lands again, such as after the block it stuck in is mined.
+- A plugin that cancels a death brings the entity back, as a mob stacker or a minigame that revives players does. The waiting effects of `kill` and `death` run only for a death that stands.
+
+When the event ends cancelled, the enchantment does nothing else, its cooldown is not used, and `/glintwork explain` shows the attempt as `cancelled`.
+
+An enchantment whose own `damage_cancel` cancelled the hit counts as fired: it still runs its other effects, its cooldown is used and `/glintwork explain` shows the attempt as `fired`.
+
+### Conditions are tested first
+
+The conditions of every enchantment are tested when the trigger fires, before any waiting effect of that event acts on the world. A condition sees the damage that the effects which change the hit left. It does not see a heal, a mark or a potion effect another enchantment gives on the same hit.
+
+### One attempt per enchantment
+
+An enchantment on several items, such as the same enchantment on four armor pieces, counts once per trigger, at its highest level: one chance roll, one cooldown and one run. Its conditions are tested on the item that holds that level, the first of head, chest, legs, feet, main hand and off hand when several do. `/glintwork explain` shows how many items hold it.
+
+### The order of the checks
+
+For each trigger entry Glintwork checks, in this order:
+
+1. The enchantment is enabled. Otherwise the attempt is `inactive`.
+2. The event was not caused by Glintwork, or the entry accepts such events. Otherwise `generated`.
+3. The player does not have `glintwork.deny.<id>`. Otherwise `denied`.
+4. Every condition holds, in file order. Otherwise `condition`, with the type of the first that failed.
+5. The `per` option allows this projectile. Otherwise `once`.
+6. The cooldown has run out. Otherwise `cooldown`.
+7. The chance roll succeeds. Otherwise `chance`.
+
+Then the effects run, and the attempt ends `fired`, `unchanged` or `cancelled`.
+
+### Effects that change nothing
+
+An effect may report that it changed nothing. When every effect an entry ran reports that, the cooldown is not used and `/glintwork explain` shows the attempt as `unchanged`, with the reason. Any other effect counts as a change, and so does an effect that fails with an error.
+
+Effects that report it:
+
+- Any effect whose target the trigger does not carry.
+- `heal`, for a target that is dead or at full health, an amount of 0, or a heal a plugin cancelled.
+- `feed`, when the food and saturation it restores are already as high as they go, or the target has no hunger.
+- `push` and `pull`, when the trigger does not carry the entity named by `from`.
+- `friends_potion`, when it gives no one a potion effect.
+- `area_damage` and `area_push`, when they have no centre.
+- `repair`, when it repairs nothing.
+- `aura_potion` and `aura_fire`, when they reach no one.
+- `summon`, when no ally came.
+- `flight`, at a check where it neither gives a flight nor ends one.
+
+### The damage a hit lands with
+
+The `hit-percent` option of `heal` and `damage` reads the damage the hit lands with after every plugin and enchantment changed it, before shields and armor. A second hit within the moment a mob or player cannot be hurt again counts only the part above the earlier hit.

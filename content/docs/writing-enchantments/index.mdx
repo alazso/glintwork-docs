@@ -1,0 +1,300 @@
+---
+title: Writing an enchantment
+description: An enchantment is one YAML file in plugins/Glintwork/enchantments, and this page explains every key of that file with the shipped example.yml.
+---
+
+An enchantment is one file in `plugins/Glintwork/enchantments`. The file says which items the enchantment fits, which categories sell it, what it gives while it is worn and what it does on an event. You write no code: the file picks from a fixed set of triggers, conditions and effects.
+
+<Cards>
+  <Card title="Triggers" href="/docs/writing-enchantments/triggers" description="The 17 events an enchantment answers, their options and the order effects run in." />
+  <Card title="Conditions" href="/docs/writing-enchantments/conditions" description="The 14 tests that must hold before the effects run." />
+  <Card title="Effects and targets" href="/docs/writing-enchantments/effects" description="The 2 passive types, the 47 effects with their options and defaults, and the 3 targets." />
+</Cards>
+
+## The file name is the id
+
+The file name without `.yml` is the id of the enchantment. `viper.yml` defines `viper`. Commands, permissions, `conflicts` lists and the language file all use this id.
+
+An id starts with a lowercase letter and holds lowercase letters, digits and underscores, 64 characters at most. `sticky_shot.yml` is a valid name, `Sticky-Shot.yml` is not. A file with another name is not loaded, and the console tells you to rename it.
+
+Only `.yml` files directly in the folder are read.
+
+## The shipped example
+
+`enchantments/example.yml` is Ember Ward, a commented enchantment that uses a passive, a chance, a cooldown, conditions and several effects. It ships switched off and is not part of the CrazyEnchantments set. This is the whole file:
+
+```yaml title="plugins/Glintwork/enchantments/example.yml"
+# An example to learn from, not part of the CrazyEnchantments set. It is switched off.
+# To try it, set enabled to true and run /glintwork reload. To write your own, copy this file under a
+# new name: the file name is the id of the enchantment, in lower case.
+config-version: 1
+enabled: false
+
+# The highest level, the item groups of groups.yml it fits, and the categories of categories.yml it is sold in.
+max-level: 3
+groups: [chestplate]
+categories: [rare]
+
+# What the item gives for as long as it is worn.
+passive:
+  - {type: potion, potion: fire_resistance, level: 1}
+
+# What happens on an event. A number may grow with the level: base is the value at level 1,
+# per-level is added for each further level, and max is the most it reaches.
+triggers:
+  - trigger: damage_taken
+    # 20% at level 1, 30% at level 2, 40% at level 3, and at most once every 20 seconds.
+    chance: {base: 20, per-level: 10}
+    cooldown: 20s
+    # Every condition must hold: a melee hit while the wearer is under half health.
+    conditions:
+      - {type: damage_cause, causes: [entity_attack, entity_sweep_attack]}
+      - {type: health_below, percent: 50}
+    # The effects run in this order, except that damage_reduce and the other effects that change the hit run
+    # first and the others only once no plugin cancelled the hit. An effect acts on its target: self, victim or
+    # attacker.
+    effects:
+      - {type: damage_reduce, percent: {base: 20, per-level: 10, max: 40}}
+      - {type: ignite, target: attacker, duration: 2s, duration-per-level: 1s}
+      - {type: sound, sound: item.firecharge.use}
+      - {type: message, where: action_bar, text: "<gold>Ember Ward <level> flares up"}
+```
+
+What the file does, top to bottom:
+
+- `enabled: false` keeps it switched off until you change it.
+- It has 3 levels, fits the items of the `chestplate` group and is sold in the `rare` category.
+- While the chestplate is worn, the wearer has Fire Resistance I.
+- When the wearer takes damage from a melee hit while under half health, it has a 20%, 30% or 40% chance to act, at most once every 20 seconds for each wearer.
+- When it acts, it takes 20%, 30% or 40% of the hit away, sets the attacker on fire for 2, 3 or 4 seconds, plays a sound at the wearer and shows a line above the wearer's hotbar.
+
+Short one-line entries such as `{type: sound, sound: item.firecharge.use}` and the longer block form are the same YAML. Use whichever reads better.
+
+## Top-level keys
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | written as `1` | The layout version of the file. This build reads version `1`. Keep the line as the shipped files have it. A file with a higher number is not read. |
+| `enabled` | `true` | Whether the enchantment does anything. A disabled enchantment stays on the items that hold it and is inactive. |
+| `max-level` | required | The highest level, a whole number from 1 to 255. |
+| `groups` | required | The item groups of `groups.yml` the enchantment fits. At least one. See [groups.yml](/docs/configuration/groups-yml). |
+| `categories` | none | The categories of `categories.yml` that offer the enchantment. See [categories.yml](/docs/configuration/categories-yml). |
+| `slots` | every slot its groups allow | The slots the enchantment is active in: `head`, `chest`, `legs`, `feet`, `main_hand`, `off_hand`. |
+| `conflicts` | none | The ids of enchantments that cannot share an item with this one. |
+| `passive` | none | What the item gives for as long as it is worn or held. A list of passive entries. |
+| `triggers` | none | What happens on an event. A list of trigger entries. |
+| `id` | the file name | Optional. When you set it, it must equal the file name without `.yml`. |
+
+Rules the parser enforces:
+
+- A file needs `triggers`, `passive` or both. A file with neither is an error. An empty `triggers` or `passive` list is an error too.
+- A key that takes a list also takes a single value, so `groups: sword` and `groups: [sword]` mean the same.
+- Every name in `groups` must be an item group of `groups.yml`, every name in `categories` a category of `categories.yml`, and every name in `slots` one of the six slots. A name that is not known is an error, and the console suggests the closest known name.
+- `conflicts` holds enchantment ids. A file cannot list its own id. A conflict you write in one file applies in both directions, so `conflicts: [blast]` in `veinminer.yml` also keeps VeinMiner off an item with Blast. An id that names no loaded enchantment gives a warning, the conflict does not apply, and the file still loads.
+- A key the format does not have is an error, with the closest key name as the suggested fix. This catches typos such as `max-levle`.
+
+<Callout type="info" title="The mechanic key">
+The parser also knows a top-level `mechanic` key, a group with a `type`, which cannot be combined with `triggers` or `passive`. This build ships no mechanic type, so a file that sets `mechanic` does not load. Use `triggers` and `passive`.
+</Callout>
+
+## Passive entries
+
+Each entry of `passive` has a `type` and the options of that type. There are two types, `potion` and `attribute`. They apply for as long as the item sits in a slot where the enchantment is active.
+
+```yaml title="plugins/Glintwork/enchantments/springs.yml"
+passive:
+  - {type: potion, potion: jump_boost}
+```
+
+See [passive types](/docs/writing-enchantments/effects#passive-types) for the options.
+
+## Trigger entries
+
+Each entry of `triggers` names one trigger and what happens when it fires. A file may hold several entries, also several for the same trigger.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `trigger` | required | The event. See [Triggers](/docs/writing-enchantments/triggers). |
+| `chance` | `100` | The chance to activate, in percent, from 0 to 100. May grow with the level. |
+| `cooldown` | none | The time before the same player can activate this entry again. A duration. |
+| `on-generated` | `false` | Whether damage, block breaks and other events Glintwork caused activate it. See [Triggers](/docs/writing-enchantments/triggers#events-glintwork-caused). |
+| `conditions` | none | Tests that must all hold. See [Conditions](/docs/writing-enchantments/conditions). |
+| `effects` | required | What happens, in file order. At least one. See [Effects and targets](/docs/writing-enchantments/effects). |
+| `per` | depends on the trigger | Only on `projectile_launch`, `projectile_hit` and `projectile_friend`. See [Triggers](/docs/writing-enchantments/triggers#the-per-option). |
+
+Each entry of `conditions` and `effects` has a `type` and the options of that type. An option a type does not have is an error.
+
+## Numbers that grow with the level
+
+Many options accept a number that depends on the level of the enchantment. The reference pages mark them as "scaled". Write such a number in one of two ways:
+
+```yaml
+# The same value at every level.
+chance: 25
+
+# 20 at level 1, 30 at level 2, 40 at level 3, and never above 40.
+percent: {base: 20, per-level: 10, max: 40}
+```
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `base` | required | The value at level 1. Must lie in the range of the option. |
+| `per-level` | `0` | What each level above 1 adds. May be negative. |
+| `max` | the top of the option's range | The most the value reaches. Must lie in the range of the option and cannot be below `base`. |
+
+The value at a level is `base` plus `per-level` for each level above 1, kept between the bottom of the option's range and `max`. With `chance: {base: 20, per-level: 10}` a level 3 item has a 40% chance, and the chance stops at 100 because the range of `chance` is 0 to 100.
+
+An option that is not scaled takes a plain number only.
+
+## Durations
+
+A duration is a whole number followed by a unit, with no space between them: `250ms`, `30s`, `2m`, `1h`, `1d`. The units are `ms`, `s`, `m`, `h` and `d`. A number without a unit, a decimal point, a sign or a space before the unit is an error.
+
+A duration does not take `base` and `per-level`. Effects whose duration grows with the level have a second option, `duration-per-level`, which is added for each level above 1:
+
+```yaml
+- {type: ignite, target: attacker, duration: 2s, duration-per-level: 1s}
+```
+
+Most duration options have a longest accepted value, which the reference pages list. `cooldown` has none. `duration-per-level` has the same longest value as its `duration`, and the two together never give more than that value at any level.
+
+## Chance and cooldown
+
+`chance` is rolled once for each activation. Without it the entry always activates.
+
+`cooldown` counts for each player apart. It starts when the entry fires. It is given back in two cases: when the event ends cancelled by another plugin, and when every effect the entry ran reports that it changed nothing, such as a heal on a wearer at full health.
+
+An enchantment on several worn items, such as the same enchantment on four armor pieces, counts once per trigger at its highest level: one chance roll, one cooldown, one run.
+
+The checks run in this order: the enchantment is enabled, the event may activate it (see `on-generated`), the player has no `glintwork.deny.<id>` permission, every condition holds, the `per` option allows it, the cooldown has run out, the chance roll succeeds. [When effects run](/docs/writing-enchantments/triggers#when-effects-run) has the details.
+
+## Name and description
+
+The name and the description come from the language file, under `enchant.<id>`. The shipped file already holds the entry for `example`:
+
+```yaml title="plugins/Glintwork/lang/en.yml"
+enchant:
+  example:
+    name: "Ember Ward"
+    description: "Fire Resistance while worn. A melee hit under half health may be weakened and set the attacker on fire."
+```
+
+For your own file, add an entry with the id of your file:
+
+```yaml title="plugins/Glintwork/lang/en.yml"
+enchant:
+  ember_ward:
+    name: "Ember Ward"
+    description: "Fire Resistance while worn. A melee hit under half health may be weakened and set the attacker on fire."
+```
+
+`name` is what item lore and books show. `description` is what a book says the enchantment does. An enchantment without a name in the language file shows its id. See [lang/en.yml and translations](/docs/configuration/language).
+
+## Write, check and test
+
+<Steps>
+<Step>
+
+### Copy the example
+
+Copy `enchantments/example.yml` to a new file, such as `enchantments/ember_ward.yml`. Set `enabled: true` and change the keys to what you want.
+
+</Step>
+<Step>
+
+### Add the name
+
+Add `enchant.ember_ward.name` and `enchant.ember_ward.description` to `lang/en.yml`.
+
+</Step>
+<Step>
+
+### Check the files
+
+```text
+/glintwork validate
+```
+
+`validate` reads every file without putting anything in effect. It answers "No errors" or lists each error with its file, key and fix. Permission: `glintwork.admin.validate`.
+
+</Step>
+<Step>
+
+### Put the files in effect
+
+```text
+/glintwork reload
+```
+
+`reload` reads every file and puts them in effect without a restart. Permission: `glintwork.admin.reload`.
+
+</Step>
+<Step>
+
+### Put the enchantment on an item
+
+Hold an item of one of the enchantment's groups and run:
+
+```text
+/glintwork add ember_ward 3
+```
+
+The full form is `/glintwork add <enchantment> [level] [player]`. Permission: `glintwork.admin.add`.
+
+</Step>
+<Step>
+
+### See why it did or did not run
+
+```text
+/glintwork explain <player> ember_ward
+```
+
+`explain` lists the last attempts of that enchantment for that player, newest first, each with its trigger, level, outcome and detail. Permission: `glintwork.admin.explain`.
+
+</Step>
+</Steps>
+
+`/gw` is an alias of `/glintwork`. See [Commands and permissions](/docs/commands) for every command and [Troubleshooting](/docs/troubleshooting) for more on `explain`, `validate` and `reload`.
+
+### Outcomes in explain
+
+| Outcome | Meaning |
+| --- | --- |
+| `fired` | The effects ran and at least one changed something. |
+| `unchanged` | The effects ran and every one reported that it changed nothing. The cooldown is given back. |
+| `inactive` | The enchantment has no definition or is disabled. |
+| `generated` | Glintwork caused the event and the trigger does not accept such events. |
+| `denied` | The player has the deny permission of the enchantment. |
+| `condition` | A condition did not hold. The detail names its type. |
+| `once` | The `per` option of the trigger refused this projectile or hit. |
+| `cooldown` | The cooldown had not run out. |
+| `chance` | The chance roll failed. |
+| `cancelled` | Another plugin cancelled the event after the attempt fired. The effects that act on the world did not run and the cooldown is given back. |
+
+`/glintwork inspect [player]` lists the enchantments on held and worn items and says for each whether it is active, switched off, not in a slot it counts in, denied by permission or not defined by any file.
+
+## When a file has an error
+
+A file with an error is not loaded. The console names the file, the key and a fix for every error in it, and the other files still load. Examples of what counts as an error: a value outside the range of its option, a key the format does not have, an unknown trigger, condition, effect, group, category or slot, and an effect placed under a trigger it cannot be used under.
+
+What happens to the enchantment depends on when the error appears:
+
+- At a reload, a file that was in effect keeps what it had before the reload. The enchantment keeps working with its old definition until you fix the file and reload again.
+- A new file with an error is not loaded at all. Items that hold its id show it as inactive in `/glintwork inspect`.
+- `/glintwork reload` answers that a file has errors and that they are listed in the console.
+
+A `conflicts` entry that names an enchantment which did not load is a warning, not an error. The file loads without that conflict.
+
+## The shipped files
+
+Glintwork writes each default enchantment file once. The names it has already written are kept in `plugins/Glintwork/received-enchantments.txt`.
+
+- A file that exists is never replaced, so your edits to a shipped file stay through updates.
+- A default file you delete stays deleted.
+- To get a default file back, remove its line from `received-enchantments.txt` and restart the server.
+- A plugin update that ships a new enchantment writes only the new file.
+
+The list of default files is `enchantments/index.txt` inside the plugin jar. It is not written to the server folder and your own files do not need to be listed anywhere: every `.yml` file in the folder is read.
+
+The [enchantment list](/docs/enchantments) shows every shipped enchantment. Each shipped file is a working example of the format, starting with [example.yml on GitHub](https://github.com/alazso/Glintwork/blob/main/src/main/resources/enchantments/example.yml).

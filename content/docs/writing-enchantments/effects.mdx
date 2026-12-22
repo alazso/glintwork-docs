@@ -1,0 +1,892 @@
+---
+title: Effects and targets
+description: Every passive type, effect type and target a Glintwork enchantment file can use, with all options, defaults, ranges and the triggers each effect is allowed under.
+---
+
+An effect is something a trigger entry does. Glintwork has 47 effect types, 2 passive types and 3 targets. This page lists every one with its options.
+
+```yaml title="plugins/Glintwork/enchantments/example.yml"
+effects:
+  - {type: damage_reduce, percent: {base: 20, per-level: 10, max: 40}}
+  - {type: ignite, target: attacker, duration: 2s, duration-per-level: 1s}
+  - {type: sound, sound: item.firecharge.use}
+  - {type: message, where: action_bar, text: "<gold>Ember Ward <level> flares up"}
+```
+
+Each entry of `effects` has a `type` and the options of that type. In the tables below:
+
+- "required" in the Default column means the file is not loaded without the option.
+- "scaled" means the option takes a plain number or `base`, `per-level` and `max`, as [Writing an enchantment](/docs/writing-enchantments#numbers-that-grow-with-the-level) describes. An option not marked scaled takes a plain value only.
+- A duration is written as `5s`, `2m` or `250ms`.
+- An option the type does not have is an error.
+
+Effects run in file order, except that the effects which change the event run first. See [When effects run](/docs/writing-enchantments/triggers#when-effects-run).
+
+## Targets
+
+Many effects and conditions take a `target` option that says who they act on.
+
+| Target | Who it is |
+| --- | --- |
+| `self` | The entity that wears, holds or shot the enchanted item. |
+| `victim` | The entity that was hit, shot or killed. Under `projectile_friend` it is the friend the projectile reached, and under `fish` the entity the hook caught. |
+| `attacker` | The entity that damaged the wearer. Under `death` it is the player who killed the wearer. |
+
+Which trigger carries which target:
+
+| Target | Triggers that carry it |
+| --- | --- |
+| `self` | every trigger |
+| `victim` | `melee_hit`, `projectile_hit` (when it hits an entity), `projectile_friend`, `kill`, `fish` (when the hook caught an entity) |
+| `attacker` | `damage_taken` (when an entity dealt the damage), `death` (when a player killed the wearer) |
+
+Each effect has its own default target, listed in its table. An effect whose target the trigger does not carry does nothing and reports that it changed nothing, and `/glintwork explain` says that the trigger has no such target. On Folia, a target in a part of the world another thread runs is left alone, with a note in `/glintwork explain`.
+
+### Effects on other entities
+
+The holder and the entity a hit struck (the `victim` of `melee_hit` and `projectile_hit`) are always reached. For any other entity, these effects first ask the protection rules and protection plugins: a harmful `potion`, a `cleanse` that removes a helpful potion effect, `damage`, `ignite`, `launch`, `push`, `pull`, `lightning`, and every entity `area_damage`, `area_push` and the auras reach around their centre. See [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends).
+
+One activation reaches at most `engine.budget.targets` entities beyond the one it hit (16 by default), and the mining and farming effects change at most `engine.budget.blocks` blocks beyond the one the player mined or used (64 by default). Both keys are in [config.yml](/docs/configuration/config-yml).
+
+## Passive types
+
+Passive entries go under the top-level `passive` key, not under a trigger. They apply for as long as the item is worn or held in a slot where the enchantment is active.
+
+Passive entries of several items do not add up.
+
+- Where two worn or held items give the same potion effect, the higher level counts.
+- Where two give a change of the same attribute with the same `operation`, only the larger change counts, the one farther from zero. Two armor pieces that each give `max_health` 4 give 4, not 8.
+- Taking the item off removes what it gave at once. A potion effect of the same type from another source, such as a beacon or a potion the player drank, stays in place.
+- A worn potion effect has no end time and shows no particles.
+
+### The potion passive
+
+Gives a potion effect while the item is worn.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `potion` | required | The potion effect id, such as `night_vision` or `fire_resistance`. |
+| `level` | the level of the enchantment | The level of the potion effect, from 1 to 256. Scaled. |
+
+```yaml title="plugins/Glintwork/enchantments/springs.yml"
+passive:
+  - {type: potion, potion: jump_boost}
+```
+
+Without `level`, Springs III gives Jump Boost III. Ember Ward sets `level: 1` so that every level gives Fire Resistance I.
+
+### The attribute passive
+
+Changes an attribute while the item is worn.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `attribute` | required | The attribute id, such as `max_health`. |
+| `amount` | required | How much the attribute changes, from -1024 to 1024. Scaled. |
+| `operation` | `add` | `add` puts the amount on top. `multiply_base` adds that share of the base value. `multiply_total` multiplies the final value by one plus the amount. |
+
+```yaml
+passive:
+  - {type: attribute, attribute: max_health, amount: {base: 2, per-level: 2}}
+```
+
+## Potion and status effects
+
+### potion
+
+Gives a potion effect for a time.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `victim` | Who gets it. |
+| `potion` | required | The potion effect id, such as `poison` or `speed`. |
+| `level` | the level of the enchantment | The level of the potion effect, from 1 to 256. Scaled. |
+| `duration` | required | How long it lasts, `1h` at most. |
+| `duration-per-level` | `0s` | What each level above the first adds to the duration. |
+
+```yaml title="plugins/Glintwork/enchantments/viper.yml"
+effects:
+  - {type: potion, potion: poison, duration: 5s, level: {base: 2, per-level: 1}}
+```
+
+The default target is `victim`. To give the holder a potion effect, set `target: self`:
+
+```yaml title="plugins/Glintwork/enchantments/recover.yml"
+effects:
+  - {type: potion, target: self, potion: absorption, level: 1, duration: 10s}
+  - {type: potion, target: self, potion: regeneration, level: 2, duration: 5s}
+```
+
+### cleanse
+
+Removes the listed potion effects.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who loses them. |
+| `potions` | required | A list of potion effect ids to remove. |
+
+### friends_potion
+
+Gives the friends near the holder helpful potion effects for a time, and the holder too when `holder` is true. It never gives them to the attacker or the victim of the trigger. Friends are players, and who counts as one is set under `relations` in `config.yml`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `potions` | required | A list of helpful potion effect ids, such as `speed`. A harmful effect is an error. Instant health, which hurts the undead, is not accepted. |
+| `level` | the level of the enchantment | The level of the potion effects, from 1 to 256. Scaled. |
+| `duration` | required | How long they last, `1h` at most. |
+| `duration-per-level` | `0s` | What each level above the first adds to the duration. |
+| `radius` | `8` | How far from the holder a friend may be, from 1 to 16 blocks. Scaled. |
+| `holder` | `false` | Whether the holder gets them too. |
+| `renew` | not set | Gives a friend a potion effect only when what they have of it, at this level or higher, has this much or less left. Without it, a friend is given it when they have less than the duration left. `1h` at most. |
+
+```yaml title="plugins/Glintwork/enchantments/commander.yml"
+triggers:
+  - trigger: interval
+    effects:
+      - type: friends_potion
+        potions: [haste]
+        level: 1
+        duration: 16s
+        renew: 11s
+        radius: {base: 5, per-level: 1}
+```
+
+It reports that it changed nothing when it gives no one a potion effect.
+
+### heal
+
+Restores health.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who is healed. |
+| `amount` | `0` | How much, in half hearts, from 0 to 1024. Scaled. |
+| `hit-percent` | `0` | A share of the damage of the hit that is added to the amount, in percent, from 0 to 1000. Scaled. |
+
+```yaml title="plugins/Glintwork/enchantments/nursery.yml"
+effects:
+  - {type: heal, amount: 1}
+```
+
+`hit-percent: 50` under `melee_hit` heals half of what the hit dealt. It reports that it changed nothing for a target that is dead or at full health.
+
+### feed
+
+Restores food and saturation.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who is fed. |
+| `food` | required | How many food points come back, from 0 to 20. Scaled. |
+| `saturation` | `0` | How much saturation comes back, from 0 to 20. Scaled. |
+
+### ignite
+
+Sets the target on fire.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `victim` | Who burns. |
+| `duration` | required | How long the fire lasts, `5m` at most. |
+| `duration-per-level` | `0s` | What each level above the first adds to the duration. |
+
+### extinguish
+
+Puts a fire out.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Whose fire goes out. |
+
+### mark
+
+Puts a named mark on the target for a time. The [marked](/docs/writing-enchantments/conditions#marked) condition asks for it. Enchantments that use the same name share the mark.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who is marked. |
+| `name` | required | The name of the mark. |
+| `duration` | required | How long the mark stays, `1h` at most. |
+
+## Damage effects
+
+The five effects that change the hit (`damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce`, `damage_cancel`) act on the damage the trigger carries, so they belong under `melee_hit`, `projectile_hit` or `damage_taken`. Under a trigger with no damage they do nothing, and `/glintwork explain` says that the trigger has no damage to change. They run when the trigger fires, before the other effects.
+
+### damage
+
+Deals damage with the wearer as the attacker. This is a second, separate damage. It activates no enchantment. To raise the damage of the hit itself, use `damage_add`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `victim` | Who is hurt. |
+| `amount` | `0` | How much, in half hearts, from 0 to 1024. Scaled. |
+| `hit-percent` | `0` | A share of the damage of the hit that is added to the amount, in percent, from 0 to 1000. Scaled. |
+
+### damage_multiply
+
+Multiplies the damage of the hit.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `factor` | required | What the damage is multiplied by, from 0 to 100. Scaled. |
+
+### damage_add
+
+Adds to the damage of the hit.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `amount` | required | How much, in half hearts, from 0 to 1024. Scaled. |
+
+### damage_per_friend
+
+Adds to the damage of the hit for each friend near the holder, up to the number `most` sets. It never counts the attacker or the victim of the trigger. As with `damage_add`, `damage_multiply` does not multiply what it adds.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `amount` | `0.5` | What each friend adds, in half hearts, from 0 to 1024. Scaled. |
+| `radius` | `8` | How far from the holder a friend may be, from 1 to 16 blocks. Scaled. |
+| `most` | `8` | The most friends that count, a whole number from 1 to 16. |
+
+### damage_reduce
+
+Takes a share of the damage of the hit away.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `percent` | required | The share that is taken away, in percent, from 0 to 100. Scaled. |
+
+### damage_cancel
+
+Cancels the hit. It has no options. An enchantment whose own `damage_cancel` cancelled the hit counts as fired and still runs its other effects.
+
+```yaml
+effects:
+  - {type: damage_cancel}
+```
+
+### lightning
+
+Shows a lightning bolt at the target. The bolt deals damage when `damage` is set and reaches the entities around the target when `radius` is set. For damage around a landing spot with a choice of who it reaches, use `area_damage`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `victim` | Where the bolt strikes. |
+| `damage` | `0` | The damage of the bolt, in half hearts, from 0 to 1024. Scaled. Without it the bolt harms nothing. |
+| `radius` | `0` | How far from the target the bolt also damages, from 0 to 16 blocks. Not scaled. |
+
+With a `radius`, the bolt reaches every other living entity around its target that a harmful effect may reach, villagers and animals included. It spares the holder, armor stands and mannequins, friends, the holder's own pets and mount, entities behind a block, and mobs that are named, leashed or otherwise kept and do not attack the holder. Protection plugins decide for every other entity.
+
+### area_damage
+
+Deals damage around a centre: the place where the trigger happened, or a target. It breaks no block, starts no fire and touches no entity that is not living.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `amount` | `5` | The damage to each entity reached, in half hearts, from 0 to 1024. Scaled. |
+| `radius` | `3` | How far from the centre the damage reaches, from 1 to 16 blocks. Scaled. |
+| `at` | `place` | The centre. `place` is where the trigger happened: the landing spot of a projectile, the victim of a hit. Where the trigger has no place, `place` means the victim. `self`, `victim` or `attacker` name a target. |
+| `look` | `none` | What the centre shows: `none`, `explosion` (the particles and sound of an explosion) or `lightning` (a bolt that sets no fire and changes no mob). |
+| `foes` | `hostile` | Who is reached. `hostile`: players, mobs attacking the holder and, for a player holder, hostile mobs. `all`: every living entity. |
+
+```yaml title="plugins/Glintwork/enchantments/boom.yml"
+effects:
+  - {type: area_damage, amount: 5, radius: 3, look: explosion, foes: hostile}
+```
+
+Who it reaches:
+
+- The entity a hit struck takes the amount as part of the damage of the hit, through the same armor and shield, when `foes` reaches its kind. This also holds for a named or leashed mob or a friend. The holder, an armor stand, a mannequin and the holder's own pet or mount never take it.
+- Around the centre it spares the holder, armor stands and mannequins, the holder's own pets and mount, kept mobs that do not attack the holder (named, leashed, in a boat or minecart, converting, or kept from despawning), friends, and entities behind a block. Protection plugins decide for every other entity.
+- The entity at the centre is knocked away from the holder, the others away from the centre.
+
+It never runs on an event an enchantment caused. It reports that it changed nothing when the trigger has neither a place nor the named target.
+
+## Movement effects
+
+Speeds are in blocks a tick, from 0 to 10.
+
+### launch
+
+Throws the target upward.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who is thrown. |
+| `power` | required | The upward speed, from 0 to 10 blocks a tick. Scaled. |
+
+### push
+
+Throws the target away from the entity named by `from`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `victim` | Who is thrown. |
+| `from` | `self` | Who the movement is measured from: `self`, `victim` or `attacker`. |
+| `power` | required | The speed, from 0 to 10 blocks a tick. Scaled. |
+| `lift` | `0` | The upward speed that comes with it, from 0 to 10 blocks a tick. Scaled. |
+
+### pull
+
+Draws the target toward the entity named by `from`. It takes the same options as `push`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `victim` | Who is drawn. |
+| `from` | `self` | Who the movement is measured toward: `self`, `victim` or `attacker`. |
+| `power` | required | The speed, from 0 to 10 blocks a tick. Scaled. |
+| `lift` | `0` | The upward speed that comes with it, from 0 to 10 blocks a tick. Scaled. |
+
+### area_push
+
+Pushes the entities around a target away from it. The entity at the centre is pushed away from the holder, every other one away from the centre. A push sets the horizontal speed of the entity, so it replaces the horizontal knockback of a hit, and knockback resistance does not lessen it.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `at` | `self` | The centre: `self`, `victim` or `attacker`. |
+| `radius` | `3` | How far from the centre the push reaches, from 1 to 16 blocks. Scaled. |
+| `power` | `0.7` | The speed away from the centre, from 0 to 10 blocks a tick. Scaled. 0.7 is about a hit with Knockback I. |
+| `lift` | `0.4` | The upward speed that comes with it, from 0 to 10 blocks a tick. Scaled. |
+| `foes` | `hostile` | Who is pushed. `hostile`: players, mobs attacking the holder and, for a player holder, hostile mobs. `all`: every living entity. |
+
+It spares the same entities around the centre as `area_damage`. The entity a hit struck is pushed too when `foes` reaches its kind. It never runs on an event an enchantment caused.
+
+## Mining effects
+
+`area_break`, `vein_break`, `tree_break` and `crop_break` break more blocks when the player digs one. They share these rules:
+
+- They are allowed under `block_mined` only.
+- They act only for a player with the tool in the main hand, and never on a break an enchantment caused.
+- The mined block must be in the block group `blocks` names. Pair the effect with a `block_group` condition so the entry does nothing else on other blocks.
+- Each extra block is broken as if the player broke it, so protection plugins decide for each one.
+- Block groups are defined in [groups.yml](/docs/configuration/groups-yml) and are read at each break, so a reload applies at the next one.
+
+Options all four share:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `blocks` | required | The block group that is broken. The mined block must be in it. |
+| `exclude` | none | A list of block groups that are never broken, even when `blocks` holds them. |
+| `max-blocks` | depends on the effect | The most blocks one break takes, the mined block included, from 1 to 256. Scaled. |
+| `durability` | `per_block` | `per_block`: each block wears the tool. `once`: only the mined block does. |
+
+`engine.budget.blocks` in `config.yml` caps every one of them as well. See [Mining and drop enchantments](/docs/enchantments/mining-and-drops) for how the shipped enchantments behave.
+
+### area_break
+
+Breaks the blocks of the block group around the mined block, in the plane of the face the player dug and deeper into the block.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `radius` | `1` | How many blocks the square reaches from the mined block, a whole number from 0 to 3. 1 is 3 by 3. |
+| `depth` | the level of the enchantment | How many layers deep it breaks, the layer of the mined block included, from 1 to 16. Scaled. |
+| `max-blocks` | the whole shape | Without it, the square times the depth. |
+
+```yaml title="plugins/Glintwork/enchantments/blast.yml"
+effects:
+  - type: area_break
+    blocks: blast_blocks
+    radius: 1
+    depth: {base: 1, per-level: 1}
+    durability: per_block
+```
+
+### vein_break
+
+Breaks the blocks of the block group connected to the mined block, nearest first.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `depth` | the level of the enchantment | How many steps from the mined block it reaches, from 1 to 16. Scaled. |
+| `match` | `group` | `group`: any block of the block group. `type`: only blocks of the type of the mined block. |
+| `max-blocks` | `{base: 8, per-level: 8, max: 48}` | The most blocks one break takes. |
+
+```yaml title="plugins/Glintwork/enchantments/veinminer.yml"
+effects:
+  - type: vein_break
+    blocks: ores
+    depth: {base: 1, per-level: 1}
+    max-blocks: {base: 8, per-level: 8, max: 48}
+    durability: per_block
+```
+
+### tree_break
+
+Breaks the logs of the block group connected to the mined log, never below it.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `through` | not set | The block group whose natural blocks right above a log show a tree, such as `tree_leaves`. It is never broken or walked across. |
+| `match` | `group` | `group`: any log of the block group. `type`: only logs of the type of the mined log. |
+| `max-blocks` | `{base: 5, per-level: 5, max: 25}` | The most blocks one break takes. |
+
+```yaml title="plugins/Glintwork/enchantments/treefeller.yml"
+effects:
+  - type: tree_break
+    blocks: tree_logs
+    through: tree_leaves
+    match: type
+    max-blocks: {base: 5, per-level: 5, max: 25}
+    durability: per_block
+```
+
+### crop_break
+
+Breaks the grown crops of the block group around a grown crop the player breaks, in the square at its level.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `radius` | `1` | How many blocks the square reaches from the mined crop, a whole number from 0 to 3. 1 is 3 by 3. Every block of the group in the square counts, joined or not. |
+| `max-blocks` | the whole square | Without it, every crop in the square. |
+
+Crops of hardness 0 wear the tool by nothing under either `durability` rule.
+
+```yaml title="plugins/Glintwork/enchantments/harvester.yml"
+effects:
+  - type: crop_break
+    blocks: farm_crops
+    radius: 1
+```
+
+## Farming effects
+
+`soil_till`, `seed_plant` and `crop_grow` act when the player uses a tool on a block. They share these rules:
+
+- They are allowed under `block_use` only.
+- They act only for a player with the tool in the main hand, only while that tool still carries the enchantment, and never on a use an enchantment caused.
+- The used block must be in the block group `blocks` names.
+
+Options all three share:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `blocks` | required | The block group it acts on. The used block must be in it. |
+| `exclude` | none | A list of block groups that are never acted on, even when `blocks` holds them. |
+
+See [Farming enchantments](/docs/enchantments/farming) for how the shipped enchantments behave.
+
+### soil_till
+
+Tills the blocks of the block group around a block the holder tills with a hoe, in the square at its level.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `radius` | `1` | How many blocks the square reaches from the used block, a whole number from 0 to 3. 1 is 3 by 3. |
+| `durability` | `per_block` | `per_block`: each block tilled takes 1 durability. `once`: only the clicked block does. |
+
+```yaml title="plugins/Glintwork/enchantments/tiller.yml"
+effects:
+  - type: soil_till
+    blocks: tillable
+    radius: 1
+    durability: per_block
+```
+
+### seed_plant
+
+Plants seeds from the off hand, then the hotbar, on the block the holder uses the tool on and on the blocks of the block group around it, in the square at its level.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `crops` | required | The block group of the crops it plants. An item is used when the block it places is in this group and is a crop the effect can plant. |
+| `radius` | `1` | How many blocks the square reaches from the used block, a whole number from 0 to 3. 1 is 3 by 3. |
+
+```yaml title="plugins/Glintwork/enchantments/planter.yml"
+effects:
+  - type: seed_plant
+    blocks: soil
+    crops: farm_crops
+    radius: 1
+```
+
+### crop_grow
+
+Grows the crop the holder uses the tool on by some stages, for some durability.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `stages` | `3` | How many stages one success grows the crop, from 1 to 7, never past its last stage. Scaled. |
+| `cost` | `1` | The durability one use that grows the crop takes from the tool, before Unbreaking, a whole number from 0 to 64. 0 takes none. |
+
+```yaml title="plugins/Glintwork/enchantments/greenthumb.yml"
+effects:
+  - {type: crop_grow, blocks: farm_crops, stages: 3, cost: 1}
+```
+
+## Drop and XP effects
+
+These effects change the event of their trigger, so they run when it fires, and a plugin that cancels the event later undoes them with it.
+
+### smelt_drops
+
+Smelts the drops of the block as a furnace would, with optional bonus items of the result. Allowed under `block_drop` only. It works only with the tool in the main hand, and it leaves the drops alone when the tool has Silk Touch or the block held items.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `bonus` | `0` | The most bonus items of the result one block adds, rolled from 0, only when a drop smelts. From 0 to 64. Scaled. |
+
+```yaml title="plugins/Glintwork/enchantments/autosmelt.yml"
+effects:
+  - {type: smelt_drops, bonus: {base: 1, per-level: 1}}
+```
+
+### pickup_drops
+
+Moves the drops of the block into the inventory once no plugin cancelled the drop. What does not fit stays at the block. Allowed under `block_drop` only. It has no options.
+
+```yaml title="plugins/Glintwork/enchantments/telepathy.yml"
+effects:
+  - {type: pickup_drops}
+```
+
+### block_xp
+
+Adds XP to a broken block, on top of what it drops. Allowed under `block_break` only. It works only with the tool in the main hand, and adds nothing in creative mode, with Silk Touch, or when the tool cannot harvest the block.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `amount` | required | The XP added to the block's own XP, from 1 to 1000. Scaled. |
+
+### drop_head
+
+Adds the head `heads.yml` lists for the entity killed to the drops of the death, with the odds the file gives. One head per death at most, and none when the drops already hold that head. Allowed under `kill` only. It has no options. See [heads.yml](/docs/configuration/heads-yml).
+
+```yaml title="plugins/Glintwork/enchantments/decapitation.yml"
+effects:
+  - {type: drop_head}
+```
+
+### kill_xp
+
+Multiplies the XP the entity killed drops. Two uses on one death do not add up: the one that gives the most XP wins. Allowed under `kill` only.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `factor` | required | What the XP of the death is multiplied by, from 1 to 100. Scaled. |
+| `players` | `false` | Whether the XP of a player killed is multiplied too. |
+| `most` | `1000` | The most XP points it adds to one death, a whole number from 1 to 100000. |
+
+```yaml title="plugins/Glintwork/enchantments/inquisitive.yml"
+effects:
+  - {type: kill_xp, factor: {base: 2, per-level: 1}, players: false, most: 1000}
+```
+
+## Projectile effects
+
+See [Projectile enchantments](/docs/enchantments/projectiles) for how the shipped enchantments behave.
+
+### multi_arrow
+
+Shoots extra arrows beside the arrow, fanned out, at its speed. They carry its enchantments, take no arrows, cannot be picked up, strike only foes and change no block. Only arrows, not tridents. Allowed under `projectile_launch` only, and never on an event an enchantment caused.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `arrows` | the level of the enchantment | How many extra arrows follow the arrow, from 1 to 16. Scaled. |
+| `spread` | `10` | The angle in degrees between neighbouring arrows, from 0 to 45. When the weapon has Multishot, the fan starts beyond its side arrows. |
+
+```yaml title="plugins/Glintwork/enchantments/multiarrow.yml"
+triggers:
+  - trigger: projectile_launch
+    per: shot
+    chance: {base: 25, per-level: 10}
+    effects:
+      - {type: multi_arrow, arrows: {base: 1, per-level: 1}, spread: 10}
+```
+
+### cobweb
+
+Places a cobweb where the projectile struck, in air, short grass, a fern, short dry grass or one layer of snow, for a while, through the server's place event. The web is always removed, also after a restart, and never drops string. Allowed under `projectile_hit` only, and never on an event an enchantment caused.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `duration` | `5s` | How long the web stays before it is removed, `60s` at most. A value below `1s` counts as `1s`. |
+
+```yaml title="plugins/Glintwork/enchantments/sticky_shot.yml"
+effects:
+  - {type: cobweb, duration: 5s}
+```
+
+## Combat effects
+
+`disarm`, `hotbar_shuffle`, `armor_wear` and `xp_steal` act on the player a hit struck. They share these rules:
+
+- They are allowed under `melee_hit` and `projectile_hit` only, and act once the hit stands.
+- They act only on the entity the hit struck, and only when it is a player in survival or adventure mode who is not a non-player character.
+- They leave alone a hit an enchantment caused, a hit the entry's own `damage_cancel` stopped, a hit a shield blocked and the holder struck by their own projectile.
+- `disarm` and `hotbar_shuffle` move items, so they also leave alone a victim with a container open or an item on the cursor or in the crafting grid, and a hit that takes the victim's last health.
+- They ask no protection plugin, since the hit already let the holder act on its victim.
+
+See [Combat enchantments](/docs/enchantments/combat) for how the shipped enchantments behave.
+
+### disarm
+
+Moves one piece the player a hit struck wears into a free slot of their inventory, never into the hand. With no free slot every piece stays on.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `pieces` | `[armor]` | The item groups of the pieces it may take. A piece with Curse of Binding and the item a gliding player glides with are never taken. |
+
+```yaml title="plugins/Glintwork/enchantments/disarmer.yml"
+effects:
+  - {type: disarm, pieces: [armor]}
+```
+
+### hotbar_shuffle
+
+Shuffles the hotbar of the player a hit struck: each of its nine slots takes the item of another, the slot in the hand included. It has no options.
+
+```yaml
+effects:
+  - {type: hotbar_shuffle}
+```
+
+### armor_wear
+
+Takes durability from one piece the player a hit struck wears, before Unbreaking, as the server wears armor. A piece it wears out breaks.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `amount` | `5` | The durability it takes, before Unbreaking, from 1 to 1000, rounded to a whole number. Scaled. |
+| `pieces` | `[armor]` | The item groups of the pieces it may wear. The item a gliding player glides with is never worn. |
+
+### xp_steal
+
+Moves experience points from the player a hit struck to the holder, onto the bar and never into Mending. A player with fewer points gives what they have.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `points` | `5` | The experience points it moves, from 1 to 1000, rounded to a whole number. Scaled. |
+
+```yaml title="plugins/Glintwork/enchantments/skillswipe.yml"
+effects:
+  - {type: xp_steal, points: {base: 5, per-level: 1}}
+```
+
+### rage
+
+Each melee hit that stands and hurts a foe builds rage, and each later hit deals more damage, up to the most hits. Rage belongs to the holder and ends after the idle time, when damage to the holder ends it as `reset` says, and when the holder dies or changes world. Allowed under `melee_hit` only, and never on an event an enchantment caused.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `step` | `{base: 0.1, per-level: 0.05}` | What each hit that built rage adds to the multiplier of the later hits, from 0 to 1. Scaled. |
+| `hits` | `5` | The most hits that build rage, from 1 to 10, rounded to a whole number. Scaled. |
+| `idle` | `5s` | How long rage lasts after the last hit that built it, from `1s` to `1m`. |
+| `foes` | `hostile` | Whose hits count. `hostile`: players, mobs attacking the holder and, for a player holder, hostile mobs. `all`: every living entity. Armor stands, mannequins and the holder's own pets and mount never count. |
+| `reset` | `attacked` | Which damage to the holder ends rage, when it takes health or absorption. `attacked`: damage another entity deals. `any`: any damage, fall, fire, poison and damage the holder causes themselves included. |
+| `display` | `action_bar` | Where rage shows: `action_bar`, above the hotbar. `boss_bar`, in a bar at the top of the screen. `none`, nowhere. Never in chat. |
+
+```yaml title="plugins/Glintwork/enchantments/rage.yml"
+triggers:
+  - trigger: melee_hit
+    effects:
+      - type: rage
+        step: {base: 0.1, per-level: 0.05}
+        hits: 5
+        idle: 5s
+        foes: hostile
+        reset: attacked
+        display: action_bar
+```
+
+The text rage shows is under `combat` in the [language file](/docs/configuration/language).
+
+## Aura effects
+
+An aura reaches the entities near the wearer. The shipped auras run under `interval` with a `cooldown`, and some with a `chance` as well. Neither aura runs on an event an enchantment caused, and both report that they changed nothing when they reach no one, which gives the cooldown back.
+
+Options both share:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `radius` | `3` | How far from the wearer the aura reaches, from 1 to 16 blocks. Scaled. |
+| `foes` | `players` | Who is reached. `players`: players only. `hostile`: players, mobs attacking the wearer and, for a player wearer, hostile mobs. `all`: every living entity. |
+
+Never reached: the wearer, armor stands and mannequins, the wearer's own pets and mount, kept mobs that do not attack the wearer, friends, entities behind a block, non-player characters and players with the permission `glintwork.bypass.aura`. Protection plugins decide for every other entity. See [Movement and aura enchantments](/docs/enchantments/movement-and-auras).
+
+### aura_potion
+
+Gives the entities the aura reaches harmful potion effects for a time. Those that already have as much of the effects are left alone.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `potions` | required | A list of harmful potion effect ids, such as `slowness`. A helpful effect is an error, and so are instant damage, instant health and the omens. |
+| `level` | the level of the enchantment | The level of the potion effects, from 1 to 256. Scaled. |
+| `duration` | required | How long the effects last, `1h` at most. |
+| `duration-per-level` | `0s` | What each level above the first adds to the duration. |
+
+### aura_fire
+
+Sets the entities the aura reaches on fire for a time, through the server's fire event. It sets no block on fire. Those with Fire Resistance, those in water, rain or powder snow, and those that already burn as long are left alone.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `duration` | required | How long the fire lasts, `5m` at most, before the burning time of each entity applies, which Fire Protection lowers. |
+| `duration-per-level` | `0s` | What each level above the first adds to the duration. |
+
+```yaml title="plugins/Glintwork/enchantments/radiant.yml"
+triggers:
+  - trigger: interval
+    cooldown: 5s
+    effects:
+      - {type: aura_fire, duration: 2s, duration-per-level: 1s, radius: 3}
+```
+
+## Ally effects
+
+### summon
+
+Calls allies of one kind next to the player, which fight the target and the other foes of that player until their lifetime ends. Allowed under `damage_taken`, `melee_hit` and `projectile_hit` only, and never on an event an enchantment caused.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `mob` | required | The kind of ally: `wolf`, `iron_golem`, `zombie`, `silverfish`, `endermite` or `bee`. |
+| `count` | required | How many allies appear, from 1 to 16. Scaled. |
+| `lifetime` | `30s` | How long each ally stays, from `5s` to `2m`. |
+| `target` | `attacker` | The entity the allies fight first. |
+
+```yaml title="plugins/Glintwork/enchantments/guards.yml"
+triggers:
+  - trigger: damage_taken
+    cooldown: 30s
+    conditions:
+      - {type: damage_cause, causes: [entity_attack, entity_sweep_attack, projectile]}
+    effects:
+      - {type: summon, mob: iron_golem, count: {base: 1, per-level: 1}}
+```
+
+- Only a player in survival or adventure mode calls allies.
+- A player never has more allies than `engine.allies.per-player` and `engine.allies.per-chunk` in `config.yml` allow, and each ally takes one target of `engine.budget.targets`.
+- On Peaceful difficulty no zombie, silverfish or endermite comes.
+- Under `melee_hit` and `projectile_hit` there is no `attacker`, so set `target: victim`.
+- When no ally came, the cooldown is given back.
+
+See [Ally summons](/docs/enchantments/ally-summons).
+
+## Repair and flight
+
+### repair
+
+Gives durability back to each worn or held item that carries the enchantment in a slot where it counts, by the amount at the level that item holds. Other items, unbreakable items and items without durability are left alone, and so are the items of a player in creative or spectator mode. Allowed under `interval` only.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `amount` | required | The durability each item regains, from 1 to 1000, read at the level that item holds and rounded to a whole number. Scaled. |
+
+```yaml title="plugins/Glintwork/enchantments/hellforged.yml"
+effects:
+  - {type: repair, amount: {base: 1, per-level: 1}}
+```
+
+It reports that it changed nothing when it repairs nothing. Pair it with the [repairable](/docs/writing-enchantments/conditions#repairable) condition.
+
+### flight
+
+Lets a player in survival or adventure mode fly in the worlds and regions listed. The flight ends outside them, or when another player who is not a friend is within `enemy-radius` blocks in clear sight, after the warning when the player is flying. Flight that a game mode or another plugin gives is never taken away. A player with the permission `glintwork.bypass.wings` keeps the flight when such a player comes near. Allowed under `interval` only.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `worlds` | none | The worlds where the wearer may fly, by name. `*` stands for any run of characters, so `"*"` alone is every world. |
+| `regions` | none | The regions where the wearer may fly, by id, or as `<world>:<id>` for the region of one world. |
+| `enemy-radius` | `25` | How far from the wearer, in blocks, another player who is not a friend ends the flight. A whole number from 0 to 64. 0 turns the rule off. |
+| `warning` | `3s` | The time from the warning that an enemy is near to the end of the flight, from `0s` to `30s`. `0s` ends it at once. |
+
+```yaml title="plugins/Glintwork/enchantments/wings.yml"
+triggers:
+  - trigger: interval
+    effects:
+      # worlds: world names, where * stands for any run of characters. regions: region ids, or <world>:<id> for the
+      # region of one world. enemy-radius: 0 turns the enemy rule off. warning: 0s ends the flight at once.
+      - type: flight
+        worlds: [world]
+        regions: []
+        enemy-radius: 25
+        warning: 3s
+```
+
+`flight` must run at each check, so it has rules no other effect has:
+
+- The trigger entry that holds it takes no `conditions`, no `chance` and no `cooldown`. A file that sets one of them is not loaded.
+- An enchantment file holds at most one `flight` effect.
+- The entry cannot set `on-generated: true`.
+
+In YAML, quote a lone asterisk: `worlds: ["*"]`. See [Wings](/docs/enchantments/wings) for regions, the warning and landing.
+
+## Feedback effects
+
+### message
+
+Shows a text to the target.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who sees it. |
+| `text` | required | The text, in MiniMessage. |
+| `where` | `chat` | `chat`, or `action_bar` for the line above the hotbar. |
+
+These placeholders are filled in:
+
+| Placeholder | Filled with |
+| --- | --- |
+| `<level>` | The level of the enchantment, as a number. |
+| `<enchantment>` | The id of the enchantment. |
+| `<player>` | The name of the holder. |
+| `<target>` | The name of the target of the message. |
+
+```yaml title="plugins/Glintwork/enchantments/example.yml"
+effects:
+  - {type: message, where: action_bar, text: "<gold>Ember Ward <level> flares up"}
+```
+
+The text lives in the enchantment file, not in the language file.
+
+### sound
+
+Plays a sound where the target is. Everyone near hears it.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Where it plays. |
+| `sound` | required | The sound id, such as `entity.generic.explode` or `item.firecharge.use`. |
+| `volume` | `1` | How loud it is, from 0 to 10. 1 carries 16 blocks. |
+| `pitch` | `1` | How high it sounds, from 0.5 to 2. |
+
+### particle
+
+Shows particles where the target is.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Where they appear. |
+| `particle` | required | The particle id, such as `flame`. Only particles that need no extra data are accepted. |
+| `count` | `10` | How many particles appear, a whole number from 1 to 100. |
+
+## Effects limited to certain triggers
+
+An effect placed under a trigger it is not allowed under is an error: the file is not loaded, and the console names the triggers to move it under. Every effect not in this table loads under any trigger.
+
+| Effect | Allowed under |
+| --- | --- |
+| `area_break`, `vein_break`, `tree_break`, `crop_break` | `block_mined` |
+| `soil_till`, `seed_plant`, `crop_grow` | `block_use` |
+| `smelt_drops`, `pickup_drops` | `block_drop` |
+| `block_xp` | `block_break` |
+| `drop_head`, `kill_xp` | `kill` |
+| `multi_arrow` | `projectile_launch` |
+| `cobweb` | `projectile_hit` |
+| `disarm`, `hotbar_shuffle`, `armor_wear`, `xp_steal` | `melee_hit`, `projectile_hit` |
+| `rage` | `melee_hit` |
+| `summon` | `damage_taken`, `melee_hit`, `projectile_hit` |
+| `repair`, `flight` | `interval` |
+
+Loading under any trigger does not mean an effect does something under every trigger. The effects that change the hit need a trigger that carries damage, and an effect with a `target` needs a trigger that carries that target.
+
+### Effects that refuse on-generated
+
+These effects never run on an event an enchantment caused. A trigger entry that holds one of them and sets `on-generated: true` is an error:
+
+`area_damage`, `area_push`, `area_break`, `vein_break`, `tree_break`, `crop_break`, `soil_till`, `seed_plant`, `crop_grow`, `multi_arrow`, `cobweb`, `disarm`, `hotbar_shuffle`, `armor_wear`, `xp_steal`, `rage`, `aura_potion`, `aura_fire`, `summon`, `flight`.
+
+### Effects that change the event
+
+These effects run when the trigger fires, before the others, and a plugin that cancels the event later undoes them: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce`, `damage_cancel`, `block_xp`, `smelt_drops`, `pickup_drops`, `drop_head`, `kill_xp`. On a hit, `area_damage` and `rage` also change the hit at that point. Every other effect waits until the event stands. See [When effects run](/docs/writing-enchantments/triggers#when-effects-run).
