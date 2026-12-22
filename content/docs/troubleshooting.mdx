@@ -1,0 +1,492 @@
+---
+title: Troubleshooting
+description: "Find out why an enchantment does nothing, read the reports of explain, inspect, validate, reload, diagnostics, status and transactions, and fix common problems."
+---
+
+Glintwork answers most questions itself. Five commands say what the plugin sees, and this page explains how to read each of them. Every command here also works as `/gw`, the alias of `/glintwork`, and from the console unless noted. Their permissions are on [Commands and permissions](/docs/commands).
+
+## Where to start
+
+<Steps>
+<Step>
+
+### Is Glintwork running?
+
+Run `/glintwork status`. It answers `Glintwork runs, with <count> enchantments.` or says that it stands by. While it stands by no enchantment runs. See [Status and standby](#status-and-standby).
+
+</Step>
+<Step>
+
+### Is the enchantment on the item, and active?
+
+Run `/glintwork inspect <player>`. It lists every enchantment on the items the player holds and wears, with `active` or the reason it is inactive. See [Inspect a player's items](#inspect-a-players-items).
+
+</Step>
+<Step>
+
+### What happened the last times it tried?
+
+Run `/glintwork explain <player> <enchantment>`. It shows the last attempts and what decided each one. See [An enchantment does nothing](#an-enchantment-does-nothing).
+
+</Step>
+<Step>
+
+### Are the files valid?
+
+Run `/glintwork validate` after an edit. It lists each error without changing anything. See [Validate the files](#validate-the-files).
+
+</Step>
+<Step>
+
+### Still stuck?
+
+Run `/glintwork diagnostics` and attach the file it writes to your question. See [Where to get help](#where-to-get-help).
+
+</Step>
+</Steps>
+
+## An enchantment does nothing
+
+Have the player use the enchantment a few times (hit a mob, break a block, take a hit), then run:
+
+```text
+/glintwork explain <player> <enchantment>
+```
+
+`<enchantment>` is the id, the name of the file in `plugins/Glintwork/enchantments` without `.yml`. The player must be online.
+
+### Read the output
+
+The report has a header and one line for each attempt, newest first:
+
+```text
+Last attempts of viper for Steve, newest first
+4s ago melee_hit level 3 fired
+9s ago melee_hit level 3 chance chance 20
+15s ago melee_hit level 3 chance chance 20
+```
+
+Each line holds, in this order:
+
+| Part | Meaning |
+| --- | --- |
+| `4s ago` | How long ago the attempt was, such as `12s` or `3m 5s`. |
+| `melee_hit` | The trigger that started it. See [Triggers](/docs/writing-enchantments/triggers). |
+| `level 3` | The level stored on the item. |
+| `fired` | The outcome, one of the ten in the next table. |
+| The rest | What decided the outcome, and what the effects reported, joined by `; `. Empty when there is nothing to add. |
+
+An attempt is one enchantment answering one trigger once. A trigger that never happened leaves no line, so a missing line is information too: see [No attempt is recorded](#no-attempt-is-recorded).
+
+### The outcomes
+
+| Outcome | What it means | What to do |
+| --- | --- | --- |
+| `fired` | The effects ran, and at least one of them changed something. | The enchantment works. If the result is not what you expect, read the rest of the line, then the effect's options in the file. |
+| `unchanged` | The effects ran and every one of them reported that it changed nothing, such as a heal at full health or an aura that reached no one. The cooldown is given back, and the line says `The cooldown was given back.` | Read the rest of the line. It names why each effect did nothing. |
+| `chance` | The chance roll failed. The line shows the chance in percent, such as `chance 20`. | Nothing is wrong. Raise `chance` in the file if it should act more often. |
+| `cooldown` | The cooldown of that trigger had not run out for the player. | Nothing is wrong. Lower `cooldown` in the file if it should act more often. |
+| `condition` | A condition did not hold. The line names the first condition that failed, such as `health_below`. | Check that condition and its options. See [Conditions](/docs/writing-enchantments/conditions). |
+| `once` | The trigger's `per` option let the enchantment act once for this projectile or this shot, and it already had. | Nothing is wrong. Every other hit or launch of the same shot shows as `once`. |
+| `denied` | The player has `glintwork.deny.<id>` set to true. The line says `the deny permission is set`. | Remove the permission, or see [the wildcard case](#a-whole-group-gets-nothing-from-any-enchantment). |
+| `inactive` | The enchantment is switched off. The line says `the definition is disabled`. | Set `enabled: true` in its file and run `/glintwork reload`. |
+| `generated` | The event was caused by another enchantment, and this trigger does not answer such events, or the chain reached its deepest level. The line names the enchantment that caused the event. | This keeps two enchantments from setting each other off without end. Set `on-generated: true` on the trigger only if it should answer damage that enchantments cause. |
+| `cancelled` | The attempt fired, and then a plugin cancelled the hit, break or drop. The effects that act on the world did not run, and the cooldown was given back. | Find the plugin that cancels the event, often a protection or combat plugin. |
+
+### What the effects report
+
+After the outcome, the line carries the notes of the effects. They are plain sentences, and they are the fastest way to a cause. The kinds you meet most:
+
+- **Protection stopped it.** A line that starts with `Protection stopped` names the effect and the reason a protection plugin gave. See [Protection plugins and friends](/docs/configuration/protection-and-friends).
+- **The effect dealt nothing.** `The damage effect dealt nothing to the victim: ...` names why, for example another plugin set the damage to zero.
+- **No one in reach.** `No entity within 3 blocks of ...` or `No friend was found: ...` says the effect found no target, and why.
+- **The trigger has no such target.** `The trigger damage_taken has no attacker, so nothing happened to it.` means the effect asks for an attacker, a victim or a place the trigger does not have, as when a fall hurts the wearer.
+- **The budget ran out.** `The budget of targets or blocks ran out, so the effect stopped early.` means the activation reached `engine.budget.targets` or `engine.budget.blocks` of `config.yml`.
+- **On several items.** `On 4 items; it counts once, at its highest level, 3.` says the enchantment is on more than one worn or held item. It makes one attempt per trigger, at its highest level.
+- **Another thread.** On Folia, `in a part of the world another thread runs` means the target was in a region the current thread does not own, so the effect left it alone.
+- **An effect threw.** `<effect> threw <exception>.` means the effect failed. The console has the full error. Report it, with a diagnostics file.
+- **An effect is no longer registered.** `The effect <type> is no longer registered.` means the plugin that added the effect is gone.
+
+### No attempt is recorded
+
+```text
+No attempt of viper is recorded for Steve.
+```
+
+Glintwork never tried, so the cause is before the engine. Check these in order:
+
+1. **The id.** `explain` answers `There is no enchantment <enchantment>.` when no file in effect defines the id. Check the file name, and that the file loaded: `/glintwork validate`.
+2. **Switched off.** `explain` answers `<enchantment> is switched off.` when its file has `enabled: false`.
+3. **The item.** Run `/glintwork inspect <player>`. The enchantment must be listed as `active`. `inactive, not in a slot it counts in` means the item is in a hand or armor slot the enchantment does not count in: a sword enchantment does nothing in the off hand unless its `slots` say so.
+4. **Standby.** `/glintwork status`. While Glintwork stands by, nothing is attempted.
+5. **The trigger.** The trigger has to happen. A `melee_hit` enchantment leaves no line for an arrow hit, and a trigger whose event a plugin cancelled before Glintwork saw it leaves none either.
+6. **Mobs.** `engine.mobs` in `config.yml` decides whether mobs use the enchantments on what they wear and hold. See [config.yml](/docs/configuration/config-yml).
+7. **Time.** Glintwork keeps the latest 64 attempts of a player, over all enchantments. In a long fight, older attempts drop out. The attempts are kept in memory, and are dropped when the player leaves and when the server stops.
+
+### Enchantments checked each second
+
+An enchantment with the `interval` trigger, such as an aura, a repair or Wings, is checked once a second. `explain` keeps these checks apart from the attempts above, so they never push the hits of a fight out of the list. They show after the attempts:
+
+```text
+Checked each second: the latest check of nursery for Steve, and the last that fired
+0s ago check level 2 condition moving
+41s ago check level 2 fired
+```
+
+The first line of each trigger is its latest check. A second line follows when an earlier check fired: it is the last one that did. Read the outcome and the notes as above. Glintwork keeps these two checks for at most 32 such triggers a player.
+
+A player who wears or holds no item with an `interval` enchantment in a slot where it counts has no check, and dead players and players in spectator mode are skipped.
+
+### Worn effects and the deny permission
+
+An enchantment that gives a potion effect or an attribute while worn has no attempts of its own. `explain` shows a line with the trigger `worn` when a deny permission starts or stops withholding it:
+
+```text
+12s ago worn level 1 denied the deny permission is set, so nothing it gives while worn applies
+```
+
+Worn effects follow a changed deny permission within two seconds, without a change of equipment.
+
+## Inspect a player's items
+
+```text
+/glintwork inspect [player]
+```
+
+Without a player it reads your own items. It reads the main hand, the off hand and the four armor slots, and skips an item with nothing to report.
+
+```text
+Held and worn items of Steve
+chest: netherite_chestplate (data: foreign)
+- overload 1 active
+  The CrazyEnchantments enchantment <name> (level 2) is unknown to Glintwork. It stays on the item and does nothing.
+main_hand: diamond_sword (data: glintwork)
+- viper 3 active
+- lifesteal 2 inactive, switched off
+```
+
+The slots are `head`, `chest`, `legs`, `feet`, `main_hand` and `off_hand`, listed in that order.
+
+**The data source** says where the enchantments of the item were read from:
+
+| Source | Meaning |
+| --- | --- |
+| `glintwork` | Glintwork's own data. |
+| `foreign` | The data of another plugin that Glintwork reads in place, which is CrazyEnchantments. |
+| `none` | The item holds no enchantment data. It is listed only because it has a note. |
+| `newer` | Glintwork data of a newer version than this build reads. The item is not read and never changed. Update Glintwork. |
+
+**The status** of each enchantment:
+
+| Status | Meaning | Fix |
+| --- | --- | --- |
+| `active` | It takes part where the item is. | None. |
+| `inactive, no file defines it` | No file in effect has this id. The enchantment stays stored on the item. | Restore the file in `enchantments`, or fix its error, and reload. |
+| `inactive, switched off` | Its file has `enabled: false`. | Set `enabled: true` and reload. |
+| `inactive, not in a slot it counts in` | The item is in a slot the enchantment does not count in. Without `slots` in the file, an item counts only in the slot it is naturally worn or held in. | Move the item, or set `slots` in the file. |
+| `inactive, denied by permission` | The player has `glintwork.deny.<id>` set to true. | Remove the permission. |
+
+An enchantment that only answers the projectile triggers counts in either hand whatever its slots are, because a bow or crossbow shoots from either hand.
+
+**The notes** under an item say what the read skipped or could not use: a CrazyEnchantments enchantment Glintwork does not have, a stored level that is not 1 or more, or stored data that is not in a readable form.
+
+`inspect` works while Glintwork stands by. It says so first, then lists the items.
+
+## An enchantment does not go on an item
+
+A book, the blacksmith, `/glintwork add` and `/glintwork give` all ask the same rules, in this order. The first rule that fails is the message the player or the sender reads.
+
+| Message | Rule | Fix |
+| --- | --- | --- |
+| `There is no enchantment <enchantment>.` | The enchantment must exist. | Check the id and `/glintwork validate`. |
+| `<enchantment> is switched off.` | It must be enabled. | `enabled: true` in its file. |
+| `<enchantment> does not fit this item. It fits: <groups>.` | The item must be in one of its item groups. | Use an item of a listed group, or change `groups` in the file or the group in [groups.yml](/docs/configuration/groups-yml). |
+| `<enchantment> cannot share an item with <other>.` | Nothing on the item may conflict with it, in either direction. | Remove the other enchantment, or edit `conflicts`. |
+| `<enchantment> goes from level 1 to <max>.` | The level must be within its highest. | Use a lower level, or raise `max-level`. |
+| `This item has no free place: its limit is ...` | The item needs a free place, unless it already holds the enchantment. | A slot crystal, or the limits in `config.yml`. `/glintwork limit` shows the numbers. See [Slot limits](/docs/shop/crystals). |
+| `You may not use <enchantment>.` | With `enchanting.require-permission` on, the player needs `glintwork.enchant.<id>`. | See [Enchantment permissions](/docs/commands#enchantment-permissions). |
+
+`/glintwork limit [player]` breaks the limit of the held item into its parts: the base, with the `config.yml` key or the permission it came from, what slot crystals added and failed books took on this item, the maximum, and the limit with the places used and free.
+
+`The item holds data of a newer Glintwork and was not changed.` means the item was written by a newer version of the plugin than the one that runs. Update Glintwork.
+
+## Validate the files
+
+```text
+/glintwork validate
+```
+
+It reads the files as a reload would and puts nothing in effect, so it is safe on a live server. It checks:
+
+- `config.yml`
+- `groups.yml` and `categories.yml`
+- every file in `enchantments`, against the groups and categories as the files now hold them
+- `menus/shop.yml` and `menus/info.yml`
+- `tinkerer.yml`
+- `heads.yml`
+
+It does not check the files in `lang`.
+
+With nothing to report it answers:
+
+```text
+No errors. A reload would put every file in effect.
+```
+
+Otherwise it gives a count and one line for each finding:
+
+```text
+2 errors:
+typo.yml: triggers[0].effects[0].type is "hael", which is not an effect; use heal.
+lonely.yml: warning: conflicts lists nowhere, which is not an enchantment that loaded, so the conflict does not apply; use the id of an enchantment that loads, or remove it.
+```
+
+Read a line in three parts:
+
+1. **The file.** An enchantment file is named without its folder, so `typo.yml` is `plugins/Glintwork/enchantments/typo.yml`. The other files show their path inside `plugins/Glintwork`.
+2. **The key.** The path of the key inside the file. `triggers[0].effects[0].type` is the `type` of the first effect of the first trigger. Counting starts at 0.
+3. **What is wrong and a fix.** After the semicolon the line names the closest valid value, or what to do.
+
+A line with `warning:` after the file name does not keep the file from loading. Everything else is an error, and a file with an error is not put in effect. The count in the first line covers both.
+
+Other lines you may meet:
+
+- `other.yaml: rename it to other.yml to have it read`. Only `.yml` files directly in `enchantments` are read.
+- A line that says `the file name without .yml is the id of the enchantment` means the file name is not a valid id.
+- A file that cannot be read at all, such as one that is not valid YAML, gives one line for the whole file. Check its indentation and quotes.
+
+## Reload the files
+
+```text
+/glintwork reload
+```
+
+A reload reads every file again and answers `Every file is read and in effect.` or, when a file has an error:
+
+```text
+A file has errors, listed in the console. A file that was in effect keeps what it had. A new file with errors is not loaded.
+```
+
+The errors are in the console, in the form `/glintwork validate` shows them. The console also gets one summary line for the enchantments:
+
+```text
+Loaded 106 enchantments; 1 file has errors and keeps what was in effect before.
+```
+
+### An invalid file keeps the last working version
+
+Each file is handled by itself:
+
+- A file with an error keeps what it had in effect before the reload. Every other file takes effect.
+- A new enchantment file with an error is not loaded.
+- An enchantment whose file is gone is dropped. It stays stored on items and shows as `inactive, no file defines it`.
+- A `menus/shop.yml` or `menus/info.yml` with an error is not applied, and the menu keeps its last layout.
+
+So a typo in one file never takes the others down, and never switches off an enchantment that worked. Fix the file and reload again.
+
+At a server start there is no earlier version to keep:
+
+- An enchantment file with an error is left out, and the others load.
+- An error in `config.yml`, `groups.yml`, `categories.yml`, `menus/shop.yml`, `menus/info.yml`, `tinkerer.yml` or `heads.yml` disables Glintwork until the file is fixed. The console says `The settings could not be read, so the plugin is disabled:` with the reason.
+
+### What a reload applies
+
+| File | Applied by a reload |
+| --- | --- |
+| `config.yml` | Yes, except the three sections below. |
+| `groups.yml`, `categories.yml` | Yes. |
+| `enchantments/*.yml` | Yes: changed, new and removed files. |
+| `lang/*.yml` | Yes. Which language is used is set by `locale`, which needs a restart. |
+| `menus/shop.yml`, `menus/info.yml` | Yes. Open shop menus are drawn again. |
+| `tinkerer.yml`, `heads.yml` | Yes. |
+
+A reload also brings what players wear in step with the new files, removes the allies of an enchantment that is now switched off or gone, and reads the server's furnace recipes again for the smelting enchantments.
+
+### What needs a restart
+
+| Setting | Why |
+| --- | --- |
+| `locale.default` and `locale.per-player` in `config.yml` | Read when the server starts. |
+| `economy.provider` and `economy.currency` in `config.yml` | Read when the server starts. After a reload that changed them, the console says `The economy settings are read when the server starts. Restart the server to put the new ones in effect.` |
+| `metrics.enabled` in `config.yml` | Read when the server starts. |
+| The shop button of a category you added to `categories.yml` | The shop has one button for each category of the first load. Until the restart, each reload warns that the category `is new since the server started`. |
+| Leaving standby | Standby lasts until the server stops. |
+
+The files are described one by one under [Configuration](/docs/configuration).
+
+## Write a diagnostics file
+
+```text
+/glintwork diagnostics
+```
+
+It writes a text file and answers `Wrote <file>.` with its path:
+
+```text
+plugins/Glintwork/diagnostics/diagnostics-<yyyy-MM-dd-HH-mm-ss>.txt
+```
+
+The name carries the server's local time. The folder keeps the newest 10 files.
+
+The file starts with the plugin version and the time, then holds these parts in order:
+
+| Part | Content |
+| --- | --- |
+| Server | The plugin and its version, the server and its Minecraft version, the Java version, and whether the scheduler is Paper or Folia. |
+| Enchantments | How many are loaded, how many are switched off, and the number of item groups and categories. |
+| File errors | The errors of `groups.yml`, `categories.yml` and the enchantment files, as `/glintwork validate` lists them, or `None`. |
+| Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. |
+| Protection | Whether WorldGuard is hooked, failed region and relation checks, the `protection.unhooked-pvp-check` in use, the order of the damage listeners, the probe answers held, and for each kind of action how often it was allowed, denied or dealt nothing. |
+| Relations | Whether scoreboard teams are read, failed reads, and how often a relation was answered friendly, neutral, hostile or unknown. |
+| Mining | The runs of the mining enchantments and the blocks they broke, refused and passed over. |
+| Drops | The furnace recipes known, and what the drop enchantments smelted, moved and added. |
+| Farming | Crops harvested, blocks tilled and planted, seeds taken, stages grown, and what was refused. |
+| Projectiles | Shots, landings, extra arrows, turns of the `per` option, area damage, webs and friends reached. |
+| Combat | Kills and deaths, pushes, friends counted, hits on players and rage. |
+| Movement and auras | The checks each second and why they stopped, repairs, aura runs and targets, and flight. |
+| Ally summons | The allies out now, those summoned and not summoned and why, why allies went, and the targets and hits that were stopped. |
+| Metrics | The state of the usage statistics. |
+| Engine | Tracked actors, actors with a trace, generated events passed over, held events, the worn deny check, and one line for each trigger. |
+| Config files | One `Config <path>` block for each of `config.yml`, `groups.yml`, `categories.yml`, `menus/shop.yml`, `tinkerer.yml`, `menus/info.yml`, `heads.yml` and `transactions.log`, with the text of the file. |
+| Recent log | The latest lines Glintwork wrote to the console, oldest first. |
+
+The lines of each section are explained with the feature they count: [mining and drops](/docs/enchantments/mining-and-drops), [farming](/docs/enchantments/farming), [projectiles](/docs/enchantments/projectiles), [combat](/docs/enchantments/combat), [movement and auras](/docs/enchantments/movement-and-auras), [ally summons](/docs/enchantments/ally-summons) and [protection and friends](/docs/configuration/protection-and-friends).
+
+A trigger line of the Engine section reads:
+
+```text
+melee_hit: 1204 attempts, 311 fired, 12 unchanged, 3 cancelled, 48 ms
+```
+
+`attempts` counts every attempt of that trigger since the server started, `fired`, `unchanged` and `cancelled` those that ended that way, and the time is what the attempts took together. A trigger with many attempts and no `fired` points at a chance, a condition or a cooldown: use `/glintwork explain` on a player.
+
+<Callout type="warn" title="Read the file before you share it">
+The file holds your config files, `transactions.log` and recent console lines. Values under keys that look like secrets are hidden, and each file is cut after 256 KiB. It still shows your settings, so read it before you post it in public.
+</Callout>
+
+If the file cannot be written, the command answers `The diagnostics file could not be written:` with the reason. Check that the server may write to `plugins/Glintwork`.
+
+## Status and standby
+
+```text
+/glintwork status
+```
+
+It gives one of two answers:
+
+```text
+Glintwork runs, with 106 enchantments.
+```
+
+```text
+Glintwork stands by because CrazyEnchantments is on this server: no enchantment runs and no item is changed. Remove CrazyEnchantments and restart the server to run Glintwork.
+```
+
+The count is the number of enchantments in effect, the switched-off ones included.
+
+Glintwork stands by when it finds the plugin CrazyEnchantments on the server, at its own start or when that plugin is enabled later. Both plugins would otherwise act on the same items. On standby:
+
+- No enchantment runs: no trigger, no worn effect, no check each second. Allies are dismissed.
+- No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why.
+- Reading still works: `/glintwork inspect`, `/glintwork explain`, `/glintwork info`, `/glintwork list` and `/glintwork limit`.
+- The console warns once, with the same reason.
+
+Standby lasts until the server stops. To end it, remove the CrazyEnchantments jar from `plugins` and restart the server. Leave the folder `plugins/CrazyEnchantments` where it is: Glintwork reads it. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
+## Transactions that need an admin
+
+```text
+/glintwork transactions
+/glintwork transactions resolve <reference>
+```
+
+A purchase or a payout normally ends cleanly: both sides change hands, or neither does. Two endings cannot be settled by the plugin and are listed for you:
+
+- **Payment unknown.** The economy plugin threw an error during the payment, so nobody knows whether it charged or paid. Nothing is given, refunded or tried again.
+- **Needs review.** The goods could not be given, and not everything that was taken could be given back.
+
+Each one warns in the console, adds a line to `plugins/Glintwork/transactions.log`, gives the player a reference, and stays in the list until you resolve it. The list survives a restart.
+
+```text
+2 transactions need an admin, oldest first. Mark one with /glintwork transactions resolve reference
+<reference> <time> <outcome> <player> <kind>, <amount> <currency>, items: <items>, error: <error>
+```
+
+A line holds the reference (six letters and digits), the time in UTC, the outcome (`payment unknown` or `needs review`), the player, the kind of exchange, the amount and the currency, the items, and the error. An amount written as `payout <amount>` was to be paid to the player, not charged.
+
+To handle one:
+
+1. Read the line and the console around its time.
+2. Set the balance or the items right by hand, with your economy plugin or `/glintwork` give commands. Glintwork does not correct anything for you.
+3. Run `/glintwork transactions resolve <reference>`. It answers `<reference> is marked resolved.`, or `No open transaction has the reference <reference>.`
+
+With an empty list the command answers `No transaction needs an admin.` At a start, lines of `transactions.log` that cannot be read are left out of the list, and the console says how many.
+
+Two cases are not covered: a server crash in the middle of an exchange is not recovered, and an economy that reports success without charging cannot be detected. See [Money, XP and the review list](/docs/shop/payments).
+
+## Common problems
+
+### The plugin does not enable
+
+Read the console from the start. `The settings could not be read, so the plugin is disabled:` names a file with an error. Fix it and restart. Glintwork needs Paper or Folia 26.1.2 build 66 or newer and Java 25. See [Getting started](/docs/getting-started).
+
+### Nothing works and items are not changed
+
+`/glintwork status` says that Glintwork stands by. Remove CrazyEnchantments and restart. See [Status and standby](#status-and-standby).
+
+### An edit has no effect
+
+- Run `/glintwork reload`. A saved file is not read until then.
+- Read the answer. If a file has an error, it keeps its last working version. `/glintwork validate` names the line.
+- Check [What needs a restart](#what-needs-a-restart).
+- Check that you edited the file in `plugins/Glintwork`, and that an enchantment file ends in `.yml` and sits directly in `enchantments`.
+
+### A new enchantment does not show up
+
+- `/glintwork validate` lists its errors. A new file with an error is not loaded.
+- The file name without `.yml` is the id. Use that id in commands.
+- `enchantments/example.yml` ships switched off. `enabled: true` turns it on.
+- Add a name and a description under `enchant.<id>` in `lang/en.yml`. Without a name the enchantment shows its id. See [Writing an enchantment](/docs/writing-enchantments).
+
+### A shipped enchantment file you deleted does not come back
+
+Glintwork writes each shipped enchantment file once, so a file you delete stays deleted, also after an update. `plugins/Glintwork/received-enchantments.txt` lists the files the server received. Remove the line of a file to get that file back on the next start.
+
+### A whole group gets nothing from any enchantment
+
+`/glintwork inspect` shows every enchantment as `inactive, denied by permission`, and `/glintwork explain` shows `denied`. The group has a wildcard such as `*` or `glintwork.*`, and the permission plugin resolves it to every `glintwork.deny.<id>`. LuckPerms does. Keep the wildcard and set the deny permissions to false for that group:
+
+```text
+/lp group admin permission set glintwork.deny.* false
+```
+
+The same wildcard gives `glintwork.bypass.aura` and `glintwork.bypass.wings`. See [Bypass permissions](/docs/commands#bypass-permissions).
+
+### An operator can put any level on an item
+
+Operators have `glintwork.bypass.policy`, which lets `/glintwork add` and `/glintwork give` go past the enchanting rules. Each use is written to the console as `<name> bypassed the enchantment policy: ...`. Set the permission to false for staff who should follow the rules.
+
+### An effect does not reach other players
+
+`/glintwork explain` shows `Protection stopped ...` with the reason. Effects that reach an entity other than the one hit ask protection first, and they spare friends. Check `protection.unhooked-pvp-check` and `relations.scoreboard-teams` in `config.yml`. See [Protection plugins and friends](/docs/configuration/protection-and-friends).
+
+### Prices in money do not work
+
+The currency `money` needs an economy named in `economy.provider`, and that setting is read when the server starts. The Hooks section of a diagnostics file shows the state of the economy. See [Money, XP and the review list](/docs/shop/payments).
+
+### A command is unknown or missing from Tab completion
+
+The sender lacks its permission. A player sees only the subcommands they may use, and `/glintwork help` lists them. The console cannot open menus and must name a player for commands that act on one. See [Commands and permissions](/docs/commands).
+
+### A message shows a key or English text
+
+A key a language file lacks is shown in English. New keys are added to `lang/en.yml` at a start. See [Language](/docs/configuration/language).
+
+## Where to get help
+
+1. Run `/glintwork validate` and fix what it lists.
+2. Reproduce the problem, then run `/glintwork explain <player> <enchantment>` and copy its output.
+3. Run `/glintwork diagnostics`, read the file, and attach it.
+4. Say what you expected and what happened instead.
+
+Ask on the [Glintwork Discord](https://discord.gg/m3AKQfrMS5), or open an issue on [GitHub](https://github.com/alazso/Glintwork). The [changelog](/docs/changelog) lists what changed between versions.
