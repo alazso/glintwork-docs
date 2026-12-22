@@ -1,0 +1,258 @@
+---
+title: Commands and permissions
+description: "Every subcommand of /glintwork with its arguments, its permission and whether the console may run it, and every permission node with its default."
+---
+
+Glintwork has one command, `/glintwork`, with the alias `/gw`. Both take the same subcommands, so `/gw reload` is `/glintwork reload`. This page writes the long form, as the messages of the plugin do.
+
+## How to read a command
+
+- An argument in `<angle brackets>` is required. An argument in `[square brackets]` is optional.
+- Optional arguments are read in the order shown. To give a later one, give every one before it: `/glintwork add viper 3 Steve` names a player, and `/glintwork add viper Steve` is not accepted, because `Steve` is not a level.
+- `[player]` is the name of an online player, or a selector that gives one player. Without it the command acts on you. The console has no "you", so it must name a player; otherwise it gets `Name a player at the end of the command.`
+- `<enchantment>` is the id of an enchantment, which is the name of its file without `.yml`, such as `viper`. Ids are read without regard to letter case.
+- Tab completion offers the ids, categories, kinds and open references that fit each argument.
+- A player sees and completes only the subcommands they have the permission for. A sender with none of the Glintwork command permissions does not have the command at all.
+
+## Player commands
+
+These permissions default to every player.
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork` | `glintwork.player.shop` | Opens the shop. For the console, and for a player without this permission who has `glintwork.player.help`, it lists the commands instead. See [The shop](/docs/shop). |
+| `/glintwork help` | `glintwork.player.help` | Lists the subcommands the sender may use, each with its arguments and one line of what it does. |
+| `/glintwork blacksmith` | `glintwork.player.blacksmith` | Opens the blacksmith, which combines two books or two items. See [The blacksmith](/docs/shop/blacksmith). |
+| `/glintwork tinkerer` | `glintwork.player.tinkerer` | Opens the tinkerer, which buys books and enchanted items. See [The tinkerer](/docs/shop/tinkerer). |
+| `/glintwork info [enchantment]` | `glintwork.player.info` | Without an argument, opens the enchantment info menu. With an enabled enchantment, prints its details in chat. See [Enchantment info](/docs/shop/enchantment-info). |
+| `/glintwork list [page]` | `glintwork.player.list` | Prints every enabled enchantment, ten to a page, sorted by name. `page` is 1 or more. |
+| `/glintwork limit` | `glintwork.player.limit` | Shows how many enchantments the item in your main hand may hold, and where each number comes from. See [Slot limits](/docs/shop/crystals). |
+
+`/glintwork info` and `/glintwork list` only read, so they also work while Glintwork stands by.
+
+## Admin commands
+
+Every admin permission defaults to operators. `glintwork.admin.*` grants all of them.
+
+### Enchant and give
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork add <enchantment> [level] [player]` | `glintwork.admin.add` | Puts an enchantment on the item in the player's main hand. `level` is 1 to 255 and defaults to 1. |
+| `/glintwork remove <enchantment> [player]` | `glintwork.admin.remove` | Takes an enchantment off the item in the player's main hand. Tab completion offers the enchantments your held item has. |
+| `/glintwork give <item> <enchantment> [level] [player]` | `glintwork.admin.give` | Gives one new item with an enchantment. `item` is an item id without a namespace, such as `diamond_sword`. `level` is 1 to 255 and defaults to 1. |
+| `/glintwork book <enchantment> [level] [amount] [player] [success] [destroy]` | `glintwork.admin.book` | Gives enchantment books. `amount` is 1 to 64 and defaults to 1. `success` and `destroy` are percents from 0 to 100. |
+| `/glintwork lostbook <category> [amount] [player]` | `glintwork.admin.lostbook` | Gives lost books of a category of `categories.yml`. `amount` is 1 to 64 and defaults to 1. |
+| `/glintwork dust <kind> [percent] [amount] [player]` | `glintwork.admin.dust` | Gives dust. `kind` is `success`, `destroy`, `mystery` or `failed`. `percent` is 1 to 100 and defaults to 10. `amount` is 1 to 64 and defaults to 1. |
+| `/glintwork scroll <kind> [amount] [player]` | `glintwork.admin.scroll` | Gives scrolls. `kind` is `white`, `black` or `transmog`. `amount` is 1 to 64 and defaults to 1. |
+| `/glintwork scrambler [amount] [player]` | `glintwork.admin.scrambler` | Gives scramblers. `amount` is 1 to 64 and defaults to 1. |
+| `/glintwork slotcrystal [amount] [player]` | `glintwork.admin.slotcrystal` | Gives slot crystals. `amount` is 1 to 64 and defaults to 1. |
+| `/glintwork protectioncrystal [amount] [player]` | `glintwork.admin.protectioncrystal` | Gives protection crystals. `amount` is 1 to 64 and defaults to 1. |
+| `/glintwork xpbottle <amount> [count] [player]` | `glintwork.admin.xpbottle` | Gives bottles of experience. `amount` is the experience points one bottle holds, 1 or more. `count` is the number of bottles, 1 to 64, and defaults to 1. |
+| `/glintwork limit <player>` | `glintwork.admin.limit` | Shows the enchantment limit of the item another player holds. Your own item needs only `glintwork.player.limit`. |
+
+Details that the table leaves out:
+
+- **Items that do not fit.** A given item goes into the player's inventory. What does not fit drops at the player's feet.
+- **`add` and `give` follow the enchanting rules.** The enchantment must exist and be switched on, fit the item, conflict with nothing on it, be within its highest level and find a free place under the item's limit. The limit is the one of the player who holds the item. When `config.yml` asks for it, the sender must also have `glintwork.enchant.<id>`. A refusal names the rule. A sender with `glintwork.bypass.policy`, which operators have, goes past every rule except an unknown enchantment, and each such use is written to the console. That is how `add` puts a level above the highest of an enchantment on an item, up to 255. See [the bypass permissions](#bypass-permissions).
+- **`book` does not bypass.** The enchantment must exist, and a level above its highest is refused. A book of a switched-off enchantment can be given.
+- **Book percents.** A `success` or `destroy` you leave out is drawn from the range of the rarest category that offers the enchantment in `categories.yml`. An enchantment in no category gets 100 success and 0 destroy. Each book of one command draws its own percents. Because the arguments are read in order, setting the percents means naming the level, the amount and the player first: `/glintwork book viper 3 1 Steve 100 0`.
+- **Failed dust has no percent.** `/glintwork dust failed` ignores `percent`.
+- **`add`, `remove` and `limit` read the main hand.** An empty hand answers that the player holds no item.
+- **An item with data of a newer Glintwork** is not changed by `add`, and `limit` cannot read it. Both say so.
+
+More on each item: [books and lost books](/docs/shop/books), [dust](/docs/shop/dust), [scrolls and the scrambler](/docs/shop/scrolls), [crystals](/docs/shop/crystals).
+
+### Files and diagnosis
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork reload` | `glintwork.admin.reload` | Reads the files again and puts them in effect. A file with an error keeps what it had in effect, and the errors go to the console. |
+| `/glintwork validate` | `glintwork.admin.validate` | Reads the files as a reload would and lists each error, without putting anything in effect. |
+| `/glintwork inspect [player]` | `glintwork.admin.inspect` | Lists the enchantments on the items a player holds and wears, and whether each is active. |
+| `/glintwork explain <player> <enchantment>` | `glintwork.admin.explain` | Shows the last ten attempts of an enchantment for a player and what decided each. For an enchantment checked each second, it also shows its latest check and the last check that fired. |
+| `/glintwork diagnostics` | `glintwork.admin.diagnostics` | Writes a diagnostics file to `plugins/Glintwork/diagnostics` and says where. |
+| `/glintwork status` | `glintwork.admin.status` | Says whether Glintwork runs, with how many enchantments, or stands by. |
+
+[Troubleshooting](/docs/troubleshooting) explains how to read the output of each of these.
+
+### Transactions
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork transactions` | `glintwork.admin.transactions` | Lists the transactions that need an admin, oldest first, each with its reference. |
+| `/glintwork transactions resolve <reference>` | `glintwork.admin.transactions` | Marks one of them resolved, which takes it off the list. The reference is read without regard to letter case. |
+
+Glintwork does not correct a balance for you. See [Money, XP and the review list](/docs/shop/payments).
+
+### Import
+
+The import command arrives in Glintwork 0.4.0.
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork import <source>` | `glintwork.admin.import` | Shows what an import from another plugin would change. Nothing is written. |
+| `/glintwork import <source> apply` | `glintwork.admin.import` | Makes those changes. Each file it changes is first copied to `plugins/Glintwork/backups/import`. Run `/glintwork reload` afterwards to put the changed files in effect. |
+
+The one source is `crazyenchantments`, and it is offered only while the folder `plugins/CrazyEnchantments` exists. Any other source answers that there is nothing to import. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
+## From the console
+
+The console may run every subcommand except the ones that open a menu.
+
+| Command | From the console |
+| --- | --- |
+| `/glintwork` | Lists the commands, as `/glintwork help` does. |
+| `help`, `list`, `info <enchantment>` | Work as for a player. |
+| `info` without an enchantment | Answers `Name an enchantment at the end of the command.`, because the console cannot open a menu. |
+| `blacksmith` | Not available. |
+| `tinkerer` | Answers `Only a player can open the tinkerer.` |
+| `limit`, `inspect` | Need the `player` argument. |
+| `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal`, `xpbottle` | Need the `player` argument, and so every optional argument before it. |
+| `explain`, `reload`, `validate`, `diagnostics`, `status`, `transactions`, `import` | Work as for a player. |
+
+## While Glintwork stands by
+
+Glintwork stands by while CrazyEnchantments is on the same server. In that state `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal` and `xpbottle` answer with the standby message and change nothing. `inspect` and `explain` print the standby message first and then their report. `help`, `status`, `limit`, `info`, `list`, `validate`, `reload`, `diagnostics`, `transactions` and `import` are not refused. The shop, the blacksmith and the tinkerer do not open. See [standby](/docs/troubleshooting#status-and-standby).
+
+## Permissions
+
+### Admin permissions
+
+All default to operators.
+
+| Permission | Default | What it allows |
+| --- | --- | --- |
+| `glintwork.admin.*` | op | Every admin permission below. |
+| `glintwork.admin.add` | op | `/glintwork add` |
+| `glintwork.admin.remove` | op | `/glintwork remove` |
+| `glintwork.admin.book` | op | `/glintwork book` |
+| `glintwork.admin.lostbook` | op | `/glintwork lostbook` |
+| `glintwork.admin.dust` | op | `/glintwork dust` |
+| `glintwork.admin.scroll` | op | `/glintwork scroll` |
+| `glintwork.admin.scrambler` | op | `/glintwork scrambler` |
+| `glintwork.admin.slotcrystal` | op | `/glintwork slotcrystal` |
+| `glintwork.admin.protectioncrystal` | op | `/glintwork protectioncrystal` |
+| `glintwork.admin.xpbottle` | op | `/glintwork xpbottle` |
+| `glintwork.admin.limit` | op | `/glintwork limit <player>`, the limit of the item another player holds |
+| `glintwork.admin.give` | op | `/glintwork give` |
+| `glintwork.admin.reload` | op | `/glintwork reload` |
+| `glintwork.admin.validate` | op | `/glintwork validate` |
+| `glintwork.admin.inspect` | op | `/glintwork inspect` |
+| `glintwork.admin.explain` | op | `/glintwork explain` |
+| `glintwork.admin.diagnostics` | op | `/glintwork diagnostics` |
+| `glintwork.admin.status` | op | `/glintwork status` |
+| `glintwork.admin.transactions` | op | `/glintwork transactions` and `/glintwork transactions resolve` |
+| `glintwork.admin.import` | op | `/glintwork import` |
+
+The children of `glintwork.admin.*` are the twenty permissions listed under it.
+
+### Player permissions
+
+All default to every player.
+
+| Permission | Default | What it allows |
+| --- | --- | --- |
+| `glintwork.player.*` | everyone | Every player permission below. |
+| `glintwork.player.help` | everyone | `/glintwork help` |
+| `glintwork.player.shop` | everyone | Opening the shop with `/glintwork` or an enchanting table, and buying from it |
+| `glintwork.player.shop.lost-books` | everyone | Seeing the lost books button of the shop and buying lost books. Needs `glintwork.player.shop` too. |
+| `glintwork.player.shop.dust` | everyone | Seeing the dust button of the shop and buying dust. Needs `glintwork.player.shop` too. |
+| `glintwork.player.shop.scrolls` | everyone | Seeing the scrolls button of the shop and buying scrolls. Needs `glintwork.player.shop` too. |
+| `glintwork.player.shop.crystals` | everyone | Seeing the crystals button of the shop and buying crystals. Needs `glintwork.player.shop` too. |
+| `glintwork.player.shop.scrambler` | everyone | Seeing the scrambler button of the shop and buying scramblers. Needs `glintwork.player.shop` too. |
+| `glintwork.player.tinkerer` | everyone | Opening the tinkerer with `/glintwork tinkerer` or the shop, and selling to it |
+| `glintwork.player.info` | everyone | Browsing and searching the enchantment info, `/glintwork info <enchantment>`, and the description a right click with a book shows |
+| `glintwork.player.list` | everyone | `/glintwork list` |
+| `glintwork.player.limit` | everyone | `/glintwork limit` for the item you hold |
+| `glintwork.player.blacksmith` | everyone | Opening the blacksmith with `/glintwork blacksmith` or the shop, and combining items in it |
+
+The children of `glintwork.player.*` are the twelve permissions listed under it. To take one away, set that permission to false for the player or group, for example with LuckPerms:
+
+```text
+/lp group default permission set glintwork.player.tinkerer false
+```
+
+### Bypass permissions
+
+| Permission | Default | What it allows |
+| --- | --- | --- |
+| `glintwork.bypass.policy` | op | Lets `/glintwork add` and `/glintwork give` put an enchantment on an item against the enchanting rules. Each use is written to the console. |
+| `glintwork.bypass.aura` | nobody | Keeps the player out of reach of every aura, the effects `aura_potion` and `aura_fire`. |
+| `glintwork.bypass.wings` | nobody | Keeps the flight the effect `flight` gives when another player who is not a friend comes near. |
+
+`paper-plugin.yml` declares no `glintwork.bypass.*` parent, so grant each of the three by its own name.
+
+`glintwork.bypass.policy` sets aside every rule except two: the enchantment must exist, and the level must be from 1 to 255. The console line names the sender, the enchantment, the level, the item and the rule that was set aside:
+
+```text
+Alex bypassed the enchantment policy: viper 9 on diamond_sword, which the rule level refuses.
+```
+
+`glintwork.bypass.aura` and `glintwork.bypass.wings` default to false for everyone, operators included. An operator is reached by auras and loses the flight of Wings to an enemy unless the permission is given. A permission plugin that resolves wildcards can give them without naming them: with LuckPerms, the players of a group with `*` or `glintwork.*` have both. To keep the wildcard without them, set both to false for that group:
+
+```text
+/lp group admin permission set glintwork.bypass.aura false
+/lp group admin permission set glintwork.bypass.wings false
+```
+
+### Enchantment permissions
+
+| Permission | Default | What it allows |
+| --- | --- | --- |
+| `glintwork.enchant.*` | everyone | Answers for every enchantment whose own `glintwork.enchant.<id>` is not set for the player. |
+| `glintwork.enchant.<id>` | not declared | Decides for that one enchantment, where it is set to true or false for the player. |
+
+These two are read only while `enchanting.require-permission` in `config.yml` is `true`. It ships as `false`, and then no enchantment needs a permission.
+
+```yaml title="plugins/Glintwork/config.yml"
+enchanting:
+  # Whether a player needs the permission glintwork.enchant.<id> to add an enchantment. Where that permission is
+  # not set for a player, glintwork.enchant.* decides, which every player has unless you take it away.
+  require-permission: false
+```
+
+With `require-permission: true`:
+
+- A player needs `glintwork.enchant.<id>` to add or raise that enchantment on an item by a book or in the blacksmith. For `/glintwork add` and `/glintwork give`, the sender of the command needs it, not the player who gets the item.
+- Where `glintwork.enchant.<id>` is set for the player, true or false, it decides.
+- Where it is not set, `glintwork.enchant.*` decides. Every player has it by default, so switching the setting on changes nothing by itself.
+- A player who is refused reads `You may not use <enchantment>.`
+- The permission is the last rule checked, after the item group, conflicts, the level and the limit.
+- It is about putting an enchantment on an item. An enchantment that is already on an item keeps working for whoever holds it. To stop an enchantment from working for a player, use `glintwork.deny.<id>` below.
+
+To allow only some enchantments for a group, set `glintwork.enchant.*` to false and grant the ones you want:
+
+```text
+/lp group default permission set glintwork.enchant.* false
+/lp group default permission set glintwork.enchant.viper true
+/lp group default permission set glintwork.enchant.haste true
+```
+
+To block one enchantment and leave the rest allowed, set only that one to false:
+
+```text
+/lp group default permission set glintwork.enchant.wings false
+```
+
+`/glintwork reload` applies a change of `enchanting.require-permission`. See [config.yml](/docs/configuration/config-yml).
+
+### Permissions without a default
+
+`paper-plugin.yml` does not declare these nodes, so no one has them until you set them.
+
+| Permission | What it does |
+| --- | --- |
+| `glintwork.deny.<id>` | A player for whom it is set to true gets nothing from that enchantment: no trigger runs, and nothing it gives while worn applies. Triggers and `/glintwork inspect` read it at once. Worn effects follow within two seconds, without a change of equipment. |
+| `glintwork.base-limit.<n>` | Raises the places every item has for this player to `n` when `n` is above `enchanting.base-limit`. The highest such `n` the player has counts. |
+| `glintwork.limit.<n>` | Raises the most enchantments an item holds for this player to `n` when `n` is above `enchanting.limit`. The highest such `n` the player has counts. |
+
+`n` is a whole number from 0 to 1000, written in digits. A limit permission with any other number is not read, and a limit permission only raises a number, never lowers it. `/glintwork limit` names the permission or the `config.yml` key each number came from. See [Slot limits](/docs/shop/crystals).
+
+`glintwork.deny.<id>` counts only where it is set for the player, so an operator with no such node is not denied. A permission plugin that resolves wildcards can set it without naming it. LuckPerms does: a group with `*` or `glintwork.*` sets every `glintwork.deny.<id>`, and its players get nothing from any enchantment. To keep the wildcard, also give that group `glintwork.deny.*` set to false:
+
+```text
+/lp group admin permission set glintwork.deny.* false
+```
+
+LuckPerms lets the more specific node win, so `glintwork.deny.<id>` set to true still denies that one enchantment. `/glintwork inspect <player>` shows each enchantment a deny permission stops as `inactive, denied by permission`.
