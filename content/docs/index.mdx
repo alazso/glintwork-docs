@@ -1,0 +1,93 @@
+---
+title: Introduction
+description: Glintwork is a custom-enchantment plugin for Paper and Folia with a book shop, an enchantment guide and enchantments written as YAML files.
+---
+
+Glintwork adds custom enchantments to Paper and Folia servers. It is an independent replacement for
+CrazyEnchantments: it ships 105 enchantments, sells them as books in a shop menu, and reads the items
+CrazyEnchantments enchanted where they are. Each enchantment is one YAML file in
+`plugins/Glintwork/enchantments`, and you write your own in the same format, with no code.
+
+This site is the full guide for server owners: installing the plugin, running the shop, every configuration
+file, the enchantment format, the commands and the permissions.
+
+<Callout type="warn" title="Alpha software">
+Glintwork is in alpha. Try it on a copy of your server first, and take a full backup (worlds, player data and
+the `plugins` folder) before you put it on a live server. Files, commands and behavior can still change
+between versions; the [changelog](/docs/changelog) lists each change.
+</Callout>
+
+## Requirements
+
+| Requirement | Value |
+| --- | --- |
+| Server | Paper or Folia 26.1.2, build 66 or newer |
+| Java | 25 |
+| Required plugins | None |
+| Optional plugins | Vault or VaultUnlocked, PlayerPoints, ExcellentEconomy (CoinsEngine), WorldGuard, Floodgate, Geyser |
+
+A server on an older Minecraft version must update before it can run Glintwork.
+[Getting started](/docs/getting-started) explains what each optional plugin is used for.
+
+## What Glintwork offers
+
+- **105 shipped enchantments**, in four categories (Common, Rare, Legendary and Mythical): potion effects from
+  worn armor, sword, axe and bow effects on a hit, armor effects on being hit, mining and farming tools, drop
+  tools, projectile effects, auras, ally summons and Wings. A commented `example.yml` ships beside them,
+  switched off. See the [enchantment list](/docs/enchantments).
+- **Enchantment books.** A book holds an enchantment, a level, a success percent and a destroy percent. A
+  player picks it up and clicks it on an item to apply it. Success is rolled first, and only a book that fails
+  can destroy the item. See [enchantment books and lost books](/docs/shop/books).
+- **The shop.** `/glintwork` opens a menu that sells one random book of a category for the price of that
+  category, and lost books, dust, scrolls, crystals and a scrambler. A purchase that cannot be finished is
+  refunded, and the rare one that cannot be refunded is listed for an admin in `/glintwork transactions`.
+  See [the shop](/docs/shop).
+- **Dust, scrolls and the scrambler.** Success dust raises the success percent of a book and destroy dust
+  lowers its destroy percent. A white scroll protects an item, a black scroll takes one enchantment off an
+  item as a book, and a transmog scroll puts the enchantment lines of an item in order. The scrambler gives a
+  book new percents. See [dust](/docs/shop/dust) and [scrolls and the scrambler](/docs/shop/scrolls).
+- **Slot limits and crystals.** Each item holds a limited number of enchantments, set in `config.yml` or by
+  permission. A slot crystal gives an item one more place, and a protection crystal keeps an item in the
+  inventory when its player dies. See [crystals](/docs/shop/crystals).
+- **The blacksmith and the tinkerer.** The blacksmith combines two equal books into one of the next level, or
+  gives one item the enchantments of another of its kind. The tinkerer buys books and enchanted items for the
+  rewards you set. See [the blacksmith](/docs/shop/blacksmith) and [the tinkerer](/docs/shop/tinkerer).
+- **Enchantment info.** `/glintwork info` opens a menu that shows what each enchantment does, by item group or
+  by search, and `/glintwork list` prints the enabled enchantments in chat. See
+  [enchantment info](/docs/shop/enchantment-info).
+- **XP or money.** Prices are in XP levels, XP points or money. Money comes from Vault, VaultUnlocked,
+  PlayerPoints or ExcellentEconomy. See [payments](/docs/shop/payments).
+- **Your own enchantments.** An enchantment is a list of triggers, conditions and effects in one file. See
+  [writing an enchantment](/docs/writing-enchantments).
+- **Protection plugins and friends.** An effect that reaches an entity other than the one an enchantment hit
+  asks first, the mining and farming tools change each block through the server's own events, and players on
+  a scoreboard team with friendly fire off spare each other. See
+  [protection and friends](/docs/configuration/protection-and-friends).
+- **Tools for finding out why.** `/glintwork explain` shows why an enchantment did or did not run for a
+  player, `/glintwork validate` lists the mistakes in your files without changing anything, and
+  `/glintwork diagnostics` writes a report file. See [troubleshooting](/docs/troubleshooting).
+- **Languages.** Every message, enchantment name and description is in `lang/en.yml`, and each player gets
+  the language of their own client when the `lang` folder has a file for it. See [language](/docs/configuration/language).
+- **Coming from CrazyEnchantments.** Items and books from CrazyEnchantments work without a conversion, and
+  from 0.4.0 `/glintwork import crazyenchantments` carries over the settings you edited. See
+  [migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
+The command is `/glintwork`, with the alias `/gw`.
+
+## Where to go
+
+<Cards>
+  <Card title="Getting started" href="/docs/getting-started" description="Requirements, install, the first start and a first book." />
+  <Card title="Migrating from CrazyEnchantments" href="/docs/migrating-from-crazyenchantments" description="What happens to existing items, and how the import works." />
+  <Card title="Enchantments" href="/docs/enchantments" description="Every shipped enchantment, with its items, categories and levels." />
+  <Card title="The shop" href="/docs/shop" description="Books, dust, scrolls, crystals, the blacksmith and the tinkerer." />
+  <Card title="Configuration" href="/docs/configuration" description="Each file in plugins/Glintwork, with its keys and defaults." />
+  <Card title="Writing enchantments" href="/docs/writing-enchantments" description="The definition format: triggers, conditions, effects and targets." />
+  <Card title="Commands and permissions" href="/docs/commands" description="Every subcommand of /glintwork and every permission node." />
+  <Card title="Troubleshooting" href="/docs/troubleshooting" description="Explain, validate, reload and the diagnostics file." />
+</Cards>
+
+## Help and source
+
+- Source code and issues: [github.com/alazso/Glintwork](https://github.com/alazso/Glintwork)
+- Questions and support: [Discord](https://discord.gg/m3AKQfrMS5)

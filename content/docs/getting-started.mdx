@@ -1,0 +1,299 @@
+---
+title: Getting started
+description: Install Glintwork on a Paper or Folia server, check the first start, open the shop, and buy and apply a first enchantment book.
+---
+
+This page takes you from an empty `plugins` folder to a sword with a Glintwork enchantment on it. Do it on a
+copy of your server first: Glintwork is in alpha.
+
+## Requirements
+
+| Requirement | Value |
+| --- | --- |
+| Server | Paper or Folia 26.1.2, build 66 or newer |
+| Java | 25 |
+| Required plugins | None |
+
+A server on an older Minecraft version must update before it can run Glintwork.
+
+### Optional plugins
+
+Glintwork runs with no other plugin installed. When one of these is on the server, Glintwork loads after it
+and uses it:
+
+| Plugin | What Glintwork uses it for |
+| --- | --- |
+| Vault or VaultUnlocked | The currency `money`, with `economy.provider: vault` in `config.yml` (the default). An economy plugin that registers late is picked up |
+| PlayerPoints | The currency `money`, with `economy.provider: playerpoints` |
+| ExcellentEconomy (CoinsEngine), with its library nightcore | The currency `money`, with `economy.provider: coinsengine` and the currency id in `economy.currency` |
+| WorldGuard, with WorldEdit | Whether a player may build at a place: Glintwork asks before an enchantment breaks, places or changes a block there, and before it spawns an ally there. It also gives the regions that Wings reads from its file. WorldGuard also answers the protection check of `protection.unhooked-pvp-check: probe`, as any protection plugin does |
+| Floodgate or Geyser | Detecting Bedrock players, so the Search button of the enchantment info asks them in chat in place of an anvil |
+
+Every price in the shipped files is in XP levels, so the shop works without an economy plugin. The economy
+settings are read when the server starts. See [payments](/docs/shop/payments) and
+[protection and friends](/docs/configuration/protection-and-friends).
+
+Other protection plugins need no hook: damage, fire and block changes go through the server's own events, which
+those plugins can cancel.
+
+## Install
+
+<Steps>
+<Step>
+
+### Take a backup
+
+Copy the whole server: worlds, player data and the `plugins` folder. Work on the copy.
+
+</Step>
+<Step>
+
+### Update the server
+
+Run Paper or Folia 26.1.2, build 66 or newer, on Java 25.
+
+</Step>
+<Step>
+
+### Remove the CrazyEnchantments jar, if the server has one
+
+Take the CrazyEnchantments jar out of `plugins` and leave the `plugins/CrazyEnchantments` folder where it is.
+While CrazyEnchantments is installed, Glintwork stands by and does nothing (see
+[Standby](#standby-while-crazyenchantments-is-installed)).
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the rest of the switch.
+
+</Step>
+<Step>
+
+### Add the Glintwork jar
+
+Download the Glintwork jar, put it in `plugins` and start the server. The jar is published on [Modrinth](https://modrinth.com/plugin/glintwork) and in
+the releases of the [GitHub repository](https://github.com/alazso/Glintwork).
+
+</Step>
+<Step>
+
+### Check that it runs
+
+Run `/glintwork status` as an operator or from the console. It needs `glintwork.admin.status`.
+
+```text
+Glintwork runs, with 106 enchantments.
+```
+
+The count is every enchantment file that loaded, switched off ones included: the 105 shipped enchantments and
+`example.yml`.
+
+</Step>
+</Steps>
+
+## The first start
+
+### Files
+
+Glintwork writes its files to `plugins/Glintwork`. A file that exists is never replaced.
+
+| File | Content |
+| --- | --- |
+| `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info and metrics |
+| `categories.yml` | The tiers: Common, Rare, Legendary and Mythical, with the price, the rates and the color of each |
+| `groups.yml` | The sets of items an enchantment fits, such as `sword`, and the blocks the mining and farming enchantments act on |
+| `tinkerer.yml` | What the tinkerer pays for books and enchanted items |
+| `heads.yml` | The heads Headless and Decapitation drop, by the entity killed, with their odds |
+| `menus/shop.yml` | The layout of the shop: rows, filler and the slot and item of each button |
+| `menus/info.yml` | The layout of the enchantment info menu |
+| `lang/en.yml` | Messages, menu texts, enchantment names and descriptions |
+| `enchantments/<id>.yml` | One enchantment each: 105 enchantments and the commented `example.yml`, which is switched off |
+| `received-enchantments.txt` | The names of the default enchantment files this server received |
+
+Each default enchantment file is written once. A file you delete stays deleted, and a later version of the
+plugin adds only the files that are new. To get a deleted default back, remove its line from
+`received-enchantments.txt` and restart the server.
+
+Two more entries appear later, when they are needed: `transactions.log`, which holds the purchases that need an
+admin (see [payments](/docs/shop/payments)), and `backups/import`, which holds a copy of each file an import
+changes.
+
+[Configuration](/docs/configuration) describes every file.
+
+### Console
+
+On the first start the console shows these lines from Glintwork, among the lines that report which optional
+plugins it found:
+
+```text
+Wrote the default groups.yml.
+Wrote the default categories.yml.
+Wrote 106 default enchantment files.
+Loaded 106 enchantments.
+Wrote the default config.yml, so the default settings are in effect.
+Wrote the default menus/shop.yml.
+Wrote the default tinkerer.yml.
+Wrote the default menus/info.yml.
+Wrote the default heads.yml.
+```
+
+On a later start only the `Loaded` line is left. It also counts the files with mistakes:
+
+```text
+Loaded 105 enchantments; 1 file has errors and was not loaded.
+```
+
+Each mistake has a line of its own above it, which names the file. After an update that adds messages,
+the console says how many were added to `lang/en.yml`.
+
+If `config.yml` or another settings file cannot be read at the start, Glintwork disables itself and says why:
+
+```text
+The settings could not be read, so the plugin is disabled: <reason>
+```
+
+Fix the file the reason names and restart the server.
+
+## Standby while CrazyEnchantments is installed
+
+Glintwork and CrazyEnchantments would act on the same items, so Glintwork does not run beside it. When
+Glintwork finds a plugin named CrazyEnchantments on the server, at its own start or when that plugin is
+enabled later, it stands by and the console says:
+
+```text
+CrazyEnchantments is on this server, so Glintwork stands by: no enchantment runs and no item is changed. Both plugins would otherwise act on the same items.
+/glintwork inspect still works. To run Glintwork, remove CrazyEnchantments and restart the server.
+```
+
+While Glintwork stands by:
+
+- No enchantment runs, and Glintwork changes no item.
+- The shop, the blacksmith and the tinkerer do not open. A player who runs `/glintwork`,
+  `/glintwork blacksmith` or `/glintwork tinkerer` is told that nothing can be bought or exchanged. An
+  enchanting table opens as the vanilla table, whatever `shop.enchanting-table` says.
+- Books, lost books, dust, scrolls, scramblers and crystals are not applied or opened by Glintwork.
+- The commands that change or give an item answer with the standby message.
+- `/glintwork inspect` still lists the enchantments on a player's held and worn items, after the standby
+  message.
+- `/glintwork status` answers that Glintwork stands by, and why:
+
+```text
+Glintwork stands by because CrazyEnchantments is on this server: no enchantment runs and no item is changed. Remove CrazyEnchantments and restart the server to run Glintwork.
+```
+
+Standby lasts until the server stops. To end it, remove the CrazyEnchantments jar and restart the server. A
+reload does not end it.
+
+## Open the shop
+
+A player opens the shop with `/glintwork` (or `/gw`). It needs `glintwork.player.shop`, which every player
+has unless you take it away.
+
+To open the shop from an enchanting table too, set this in `config.yml` and run `/glintwork reload`:
+
+```yaml title="plugins/Glintwork/config.yml"
+shop:
+  # Whether a right click on an enchanting table opens the shop in place of the table.
+  # A sneaking player still gets the table.
+  enchanting-table: true
+```
+
+The setting is `false` as shipped. With it on, a right click on an enchanting table opens the shop in place of
+the table for a player who has `glintwork.player.shop`, and a sneaking player still gets the table.
+
+The shop has one button for each category and a row of buttons for lost books, dust, scrolls, crystals, the
+scrambler, the blacksmith, the tinkerer and the enchantment info. The shipped categories cost:
+
+| Category | Price of one book | Success | Destroy | Level |
+| --- | --- | --- | --- | --- |
+| Common | 20 XP levels | 40 to 90 | 0 to 10 | 1 to 2 |
+| Rare | 40 XP levels | 35 to 70 | 10 to 25 | 2 to 3 |
+| Legendary | 60 XP levels | 25 to 50 | 15 to 35 | 3 to 5 |
+| Mythical | 120 XP levels | 1 to 15 | 20 to 95 | 1 to 10 |
+
+Prices and ranges are in `categories.yml`. See [the shop](/docs/shop) for every button and
+[categories.yml](/docs/configuration/categories-yml) for the keys.
+
+## Buy and apply a first book
+
+<Steps>
+<Step>
+
+### Get the price
+
+A Common book costs 20 XP levels. On a test server, give yourself levels with the vanilla command:
+
+```text
+/xp add @s 30 levels
+```
+
+</Step>
+<Step>
+
+### Buy a book
+
+Run `/glintwork` and click the Common button. One click buys one book: a random enabled enchantment of the
+category, with a level, a success percent and a destroy percent drawn from the ranges of the category. The
+level never goes above the highest level of the enchantment. The book goes to your inventory and the chat
+says what you got:
+
+```text
+You bought Viper II for 20 levels. Success 74%, destroy 6% if it fails.
+```
+
+The room in the inventory is checked before the payment, so a full inventory takes nothing.
+
+</Step>
+<Step>
+
+### Apply it
+
+Hold your cursor over the book to read what its enchantment does, or right-click with the book in your hand to
+get the description in chat (`info.book-right-click`, on as shipped). Open your inventory, pick the book up and
+click it on a single item the enchantment fits. Viper, for example, goes on a sword.
+
+The success percent is the chance that the enchantment goes on the item. A book that does not succeed fails,
+and its destroy percent is the chance that the fail destroys the item. Any other fail uses up the book and
+leaves the item, and with `books.fail-takes-slot: true` (the default) it also takes one of the item's places
+for enchantments when the book is for a new enchantment.
+
+A player in creative mode cannot apply a book unless `books.creative` is `true` in `config.yml`.
+
+</Step>
+<Step>
+
+### Look at the result
+
+The item shows the enchantment in its lore. `/glintwork inspect` lists the enchantments on the items you hold
+and wear, and `/glintwork inspect <player>` does the same for another player. Both need
+`glintwork.admin.inspect`, which operators have.
+
+</Step>
+</Steps>
+
+<Callout type="info" title="Skip the dice while you test">
+An operator can make a book with fixed rates (permission `glintwork.admin.book`):
+`/glintwork book <enchantment> <level> <amount> <player> <success> <destroy>`. For example,
+`/glintwork book viper 3 1 Steve 100 0` gives the player Steve one Viper III book that always succeeds.
+`/glintwork add <enchantment> <level>` (permission `glintwork.admin.add`) puts an enchantment on the held item
+without a book.
+</Callout>
+
+## After an edit
+
+Two commands cover every change to the files:
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork validate` | `glintwork.admin.validate` | Lists the mistakes in the files without changing anything |
+| `/glintwork reload` | `glintwork.admin.reload` | Puts the files in effect. A file with a mistake keeps what it had in effect, or is left out when it is new. Every other file takes effect |
+
+A few settings are read only when the server starts and need a restart: `locale`, `economy` and `metrics` in
+`config.yml`. A category you add to `categories.yml` gets its shop button after a restart.
+
+## Where to go next
+
+<Cards>
+  <Card title="Migrating from CrazyEnchantments" href="/docs/migrating-from-crazyenchantments" description="Existing items, standby and the import command." />
+  <Card title="The shop" href="/docs/shop" description="Every button, what a player sees after a click, and the prices." />
+  <Card title="Enchantments" href="/docs/enchantments" description="The list of shipped enchantments." />
+  <Card title="Configuration" href="/docs/configuration" description="The files, reload and validation." />
+  <Card title="Commands and permissions" href="/docs/commands" description="Every subcommand and permission node." />
+  <Card title="Troubleshooting" href="/docs/troubleshooting" description="Find out why an enchantment did or did not run." />
+</Cards>
