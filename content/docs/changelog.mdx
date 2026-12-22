@@ -1,0 +1,159 @@
+---
+title: Changelog
+description: "A summary of what changed in Glintwork, with a link to the full CHANGELOG.md on GitHub."
+---
+
+The full changelog is [CHANGELOG.md](https://github.com/alazso/Glintwork/blob/main/CHANGELOG.md) in the plugin repository. It follows the Keep a Changelog format and lists every change with its details. This page is a summary of its two sections: Unreleased, and 0.2.0.
+
+<Callout type="info" title="The CrazyEnchantments import arrives in 0.4.0">
+`/glintwork import crazyenchantments` is part of Glintwork from 0.4.0. A server on an earlier version reads CrazyEnchantments items in place, but has no import command. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+</Callout>
+
+## Unreleased
+
+The Unreleased section of `CHANGELOG.md` holds the changes on the `main` branch since 0.2.0.
+
+### Projectile enchantments
+
+- Five enchantments: Boom, Lightning, MultiArrow, Sticky-Shot and Doctor.
+- Venom, IceFreeze, Sniper, Piercing and Pull go on crossbows and tridents in new installs. A server that already has their files keeps them on bows until their `groups` line reads `groups: [bow, crossbow, trident]` and `/glintwork reload` runs.
+- An arrow, a spectral arrow or a thrown trident carries the enchantments and levels of the item that shot it.
+- The projectile triggers take `per` (`hit`, `projectile` or `shot`), and there is a `projectile_friend` trigger and an `area_damage` effect.
+- A launch or a landing on a block that a plugin cancels runs nothing and gives the cooldown back.
+
+See [Projectile enchantments](/docs/enchantments/projectiles).
+
+### Combat enchantments
+
+- Sixteen enchantments: Headless, Decapitation, Inquisitive, Recover, Charge, Revenge, SelfDestruct, Paralyze, StormCaller, BattleCry, Leadership, Disarmer, Disorder, DemonForged, SkillSwipe and Rage.
+- `heads.yml` lists the head each entity drops for Headless and Decapitation, with their odds.
+- The effects `area_push`, `friends_potion`, `damage_per_friend`, `drop_head`, `kill_xp`, `disarm`, `hotbar_shuffle`, `armor_wear`, `xp_steal` and `rage`.
+
+See [Combat enchantments](/docs/enchantments/combat) and [heads.yml](/docs/configuration/heads-yml).
+
+### Movement and aura enchantments
+
+- Ten enchantments: Nursery, Implants, HellForged, Commander, Angel, Blizzard, Intimidate, AcidRain, SandStorm and Radiant.
+- The `interval` trigger fires once a second for each player who wears or holds an item with an enchantment that answers it.
+- The conditions `moving`, `food_below` and `repairable`, and the effects `repair`, `aura_potion` and `aura_fire`.
+- `friends_potion` takes `renew`, so Commander and Angel never run out or blink while friends stay near.
+- The permission `glintwork.bypass.aura`, default false, keeps a player out of reach of every aura.
+
+See [Movement and aura enchantments](/docs/enchantments/movement-and-auras).
+
+### Ally summons
+
+- Five enchantments: Tamer, Guards, Infestation, Necromancer and BeeKeeper call wolves, iron golems, endermites and silverfish, zombies or bees when the wearer is hit.
+- The `summon` effect, with `mob`, `count`, `lifetime` and `target`.
+- `engine.allies.per-player` (16) and `engine.allies.per-chunk` (24) in `config.yml` cap the allies out at once.
+- Area damage, auras and MultiArrow's extra arrows spare the player's own allies, and an ally of a friend counts as a friend.
+
+See [Ally summons](/docs/enchantments/ally-summons).
+
+### Wings
+
+- Wings (boots) lets a player in survival or adventure fly in the worlds and regions its file lists. Another player who is not a friend, near and in clear sight, ends the flight after a warning, and the fall damage of that landing is cancelled.
+- The `flight` effect, with `worlds`, `regions`, `enemy-radius` and `warning`, under `interval` only.
+- The permission `glintwork.bypass.wings` keeps a player's flight when an enemy comes near.
+- The lines `movement.flight.warning`, `movement.flight.ended` and `movement.flight.left` in `lang/en.yml`.
+
+See [Wings](/docs/enchantments/wings).
+
+### CrazyEnchantments import
+
+- `/glintwork import crazyenchantments` lists what an import would change, and `/glintwork import crazyenchantments apply` makes the changes. The files of CrazyEnchantments are never changed.
+- It carries over the values a server edited: the enchantment settings of `Enchantments.yml`, edited names and descriptions, the items of the types in `Enchantment-Types.yml`, the category values of its `config.yml`, and a list of its other settings.
+- A value that equals the CrazyEnchantments default is left alone, and a second import changes nothing.
+- Each file the import changes is first copied to `backups/import`, and comments and the order of the files stay.
+- Settings with no automatic match get one line each that names the Glintwork key to set by hand. `Tinker.yml`, `BlockList.yml`, `HeadMap.yml` and `Messages.yml` are not imported.
+- The permission `glintwork.admin.import`, for operators.
+
+See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
+### Diagnostics and explain
+
+- `/glintwork diagnostics` has the sections Projectiles, Combat, Movement and auras (with Flight lines) and Ally summons.
+- `/glintwork explain` shows, under Checked each second, the latest check of each `interval` trigger of an enchantment and the last check that fired, kept apart from the attempts of other triggers.
+- `/glintwork explain` names why a summon called fewer allies than its count, or none.
+
+See [Troubleshooting](/docs/troubleshooting).
+
+### Changed
+
+- A `damage_taken` trigger whose effects only change the hit or heal the wearer also answers damage an enchantment causes.
+- An enchantment on several worn or held items makes one attempt per trigger, at its highest level.
+- `kill` and `death` run their effects once the death stands, so a death a plugin cancels runs nothing.
+- `interact`, `sneak`, `move_block` and `fish` run their effects once the event stands. One a plugin cancels runs nothing and gives the cooldown back.
+- An enchantment whose effects all changed nothing does not use its cooldown, and `/glintwork explain` shows the attempt as `unchanged`, with the reason.
+- `heal` on a target at full health heals nothing and fires no event other plugins see.
+- `friends_potion` gives a potion effect only to a friend, or the holder, who has less of it left than its duration, at that level or higher.
+
+### Fixed
+
+- `fish` fires only when the line is reeled in, and no longer also when a fish swims toward the bobber, which ran its enchantments twice for one catch.
+
+## 0.2.0
+
+Dated 2026-12-20 in `CHANGELOG.md`. Every entry of this version is an addition.
+
+### Enchantment files and the engine
+
+- Enchantments are read from `plugins/Glintwork/enchantments`, one `<id>.yml` file each. A file with a mistake is not loaded, the console names the file, the key and a fix, and the other files still load.
+- `groups.yml` names the sets of items enchantments apply to, and `categories.yml` holds the tiers with their rarity, cost, currency, rates, level ranges and color.
+- Enchantments act on triggers, with conditions and effects named in the files. Events that an enchantment causes activate no enchantment.
+- `engine.budget.targets` and `engine.budget.blocks` in `config.yml` limit what one activation may affect.
+- 68 enchantments ship in the `enchantments` folder, and `enchantments/example.yml` is a commented enchantment to copy from.
+
+See [Writing an enchantment](/docs/writing-enchantments).
+
+### Items, lore and language
+
+- Enchantments are stored on items in Glintwork's own data, never in lore. An enchanted item shows one lore line for each enchantment and the enchanted glint.
+- `lang/en.yml` holds the messages, the lore line templates and the names and descriptions of enchantments. Each file in the `lang` folder is a language.
+- One set of rules decides whether an enchantment may go on an item: the item group, conflicts, the level, the limit and the permission.
+
+### Books and the other items
+
+- Enchantment books, with a success percent and a destroy percent.
+- Lost books, dust (success, destroy, mystery and failed), scrolls (white, black and transmog), the scrambler, slot limits and slot crystals, protection crystals, and bottles of experience.
+- The blacksmith combines two books or two items, and the tinkerer buys books and enchanted items.
+
+See [The shop](/docs/shop).
+
+### The shop and payments
+
+- `/glintwork` without a subcommand opens the shop, laid out by `menus/shop.yml`. It sells books by category, lost books, dust, scrolls, crystals and scramblers.
+- Prices are paid in `xp_levels`, `xp_points` or `money`, and `economy.provider` in `config.yml` picks the economy behind `money`.
+- A payment and what it buys change hands together. `/glintwork transactions` lists the transactions that need an admin.
+- The enchantment info: `/glintwork info`, `/glintwork list`, and `menus/info.yml`.
+
+See [Money, XP and the review list](/docs/shop/payments).
+
+### Mining, drops and farming
+
+- Blast, VeinMiner and TreeFeller break more blocks, with `block-groups` in `groups.yml`.
+- AutoSmelt, Furnace, Experience and Telepathy change the drops of a block.
+- Four farming enchantments for hoes.
+
+See [Mining and drop enchantments](/docs/enchantments/mining-and-drops) and [Farming enchantments](/docs/enchantments/farming).
+
+### Protection and friends
+
+- Effects that reach an entity other than the one an enchantment hit ask protection first, with `protection.unhooked-pvp-check` in `config.yml`.
+- Players on one scoreboard team with friendly fire off count as friends, and the `friendly` condition reads it.
+
+See [Protection plugins and friends](/docs/configuration/protection-and-friends).
+
+### CrazyEnchantments items
+
+- Items from CrazyEnchantments are read where they are, without a scan or a conversion.
+- From the first start that finds a `plugins/CrazyEnchantments` folder, every change Glintwork makes to an item is also written in the CrazyEnchantments form.
+- With CrazyEnchantments on the same server, Glintwork stands by: no enchantment runs and no item is changed.
+
+### Commands, permissions and metrics
+
+- `/glintwork` (alias `/gw`) with its subcommands, among them `reload`, `validate`, `inspect`, `explain`, `diagnostics` and `status`.
+- The permission `glintwork.deny.<id>` withholds an enchantment from a player, and where `glintwork.enchant.<id>` is not set, `glintwork.enchant.*` decides.
+- `metrics.enabled` in `config.yml` is the one switch for pseudonymous usage statistics and error reports.
+
+See [Commands and permissions](/docs/commands).
