@@ -1,0 +1,14 @@
+{
+  "title": "Shop and items",
+  "pages": [
+    "index",
+    "books",
+    "enchantment-info",
+    "dust",
+    "scrolls",
+    "crystals",
+    "blacksmith",
+    "tinkerer",
+    "payments"
+  ]
+}

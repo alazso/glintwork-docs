@@ -1,0 +1,14 @@
+{
+  "title": "Configuration",
+  "pages": [
+    "index",
+    "config-yml",
+    "categories-yml",
+    "groups-yml",
+    "tinkerer-yml",
+    "heads-yml",
+    "menus",
+    "language",
+    "protection-and-friends"
+  ]
+}

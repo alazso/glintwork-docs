@@ -1,0 +1,20 @@
+{
+  "title": "Glintwork",
+  "pages": [
+    "---Getting started---",
+    "index",
+    "getting-started",
+    "migrating-from-crazyenchantments",
+    "---Players---",
+    "enchantments",
+    "shop",
+    "---Server administration---",
+    "configuration",
+    "commands",
+    "troubleshooting",
+    "---Custom enchantments---",
+    "writing-enchantments",
+    "---Releases---",
+    "changelog"
+  ]
+}
