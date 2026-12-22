@@ -1,0 +1,260 @@
+---
+title: Menus
+description: The keys of menus/shop.yml and menus/info.yml, which place the buttons of the shop and of the enchantment info menu and name the item each one shows.
+---
+
+The `menus` folder holds the layout of two menus:
+
+- `menus/shop.yml` places the buttons of the shop that `/glintwork` opens.
+- `menus/info.yml` places the list and the buttons of the enchantment info that `/glintwork info` opens.
+
+A layout file places buttons and names the item each one shows. It holds no title, name or lore: those are in the
+language files, under `gui.shop`, `gui.shop-items` and `gui.info` (see [Language](/docs/configuration/language)).
+Prices are not here either: they are in `categories.yml` and under `shop.items` in `config.yml`.
+
+Rules for both files:
+
+- Slots count from 0 at the top left, 9 to a row. A slot must be inside the menu: with `rows: 6` the last slot
+  is 53.
+- An item is the name of an item, such as `BOOK`. A name that is not an item is a mistake.
+- Each button needs its own slot.
+- The files are read strictly: a key or a button the file does not have is a mistake, and the message suggests the
+  closest name.
+- `/glintwork reload` applies both files and redraws the menus players have open. At a reload, a file with a
+  mistake is not applied and the menu keeps its last layout. When the server starts, a mistake in either file
+  disables Glintwork until it is fixed. The log names the mistake.
+
+## menus/shop.yml
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file. Leave it as it is |
+| `rows` | `6` | The number of rows, 1 to 6. Required |
+| `filler` | `GRAY_STAINED_GLASS_PANE` | The item in every slot that holds no button. Required |
+| `unavailable` | `BARRIER` | The item a category button shows while no enchantment of the category is enabled. Such a category sells nothing and charges nothing. The lost books page shows it too, for the lost book of such a category. Required |
+| `categories` | Four entries | One entry for each category of `categories.yml` that the shop sells |
+| `categories.<id>.slot` | See below | The slot of the category button. Required in an entry |
+| `categories.<id>.material` | See below | The item of the category button. Required in an entry |
+| `buttons` | Eight entries | The buttons of the other features |
+| `buttons.<button>.slot` | See below | The slot of the button. Required in an entry |
+| `buttons.<button>.material` | See below | The item of the button. Required in an entry |
+
+### Category buttons
+
+A click on a category button buys one random book of the category. The button shows the price, the currency and
+the success, destroy and level ranges of `categories.yml` by itself.
+
+| Entry | Slot | Material |
+| --- | --- | --- |
+| `categories.common` | 19 | `BOOK` |
+| `categories.rare` | 21 | `WRITABLE_BOOK` |
+| `categories.legendary` | 23 | `ENCHANTED_BOOK` |
+| `categories.mythical` | 25 | `KNOWLEDGE_BOOK` |
+
+Three cases are warnings, and the rest of the file is still applied:
+
+- A category of `categories.yml` with no entry here is not sold in the shop.
+- An entry for a category that `categories.yml` does not have is left out.
+- An entry for a category added since the server started is left out until a restart.
+
+### Feature buttons
+
+The file knows eight buttons. A button with no entry is not in the shop.
+
+| Button | Slot | Material | What it does | Permission |
+| --- | --- | --- | --- | --- |
+| `lost-books` | 37 | `BOOKSHELF` | Opens a page with a lost book of each category | `glintwork.player.shop.lost-books` |
+| `dust` | 38 | `GLOWSTONE_DUST` | Opens a page with success, destroy and mystery dust | `glintwork.player.shop.dust` |
+| `scrolls` | 39 | `PAPER` | Opens a page with white, black and transmog scrolls | `glintwork.player.shop.scrolls` |
+| `crystals` | 40 | `AMETHYST_SHARD` | Opens a page with the slot crystal and the protection crystal | `glintwork.player.shop.crystals` |
+| `scrambler` | 41 | `SUNFLOWER` | Buys one scrambler at a click | `glintwork.player.shop.scrambler` |
+| `blacksmith` | 42 | `ANVIL` | Opens the blacksmith | `glintwork.player.blacksmith` |
+| `tinkerer` | 43 | `GRINDSTONE` | Opens the tinkerer, which buys books and enchanted items | `glintwork.player.tinkerer` |
+| `info` | 49 | `COMPASS` | Opens the enchantment info | `glintwork.player.info` |
+
+The first five show the filler while every item they sell is switched off. The prices of their items are under
+`shop.items` in [config.yml](/docs/configuration/config-yml), and those of lost books in
+[categories.yml](/docs/configuration/categories-yml). The name and lore of a button are under
+`gui.shop.<button>` in the language files, and the texts of the pages under `gui.shop-items`. See
+[Commands and permissions](/docs/commands) for the permission nodes and [The shop](/docs/shop) for the menu.
+
+### Shipped file
+
+```yaml title="plugins/Glintwork/menus/shop.yml"
+config-version: 1
+
+rows: 6
+filler: GRAY_STAINED_GLASS_PANE
+unavailable: BARRIER
+
+categories:
+  common:
+    slot: 19
+    material: BOOK
+  rare:
+    slot: 21
+    material: WRITABLE_BOOK
+  legendary:
+    slot: 23
+    material: ENCHANTED_BOOK
+  mythical:
+    slot: 25
+    material: KNOWLEDGE_BOOK
+
+buttons:
+  lost-books:
+    slot: 37
+    material: BOOKSHELF
+  dust:
+    slot: 38
+    material: GLOWSTONE_DUST
+  scrolls:
+    slot: 39
+    material: PAPER
+  crystals:
+    slot: 40
+    material: AMETHYST_SHARD
+  scrambler:
+    slot: 41
+    material: SUNFLOWER
+  blacksmith:
+    slot: 42
+    material: ANVIL
+  tinkerer:
+    slot: 43
+    material: GRINDSTONE
+  info:
+    slot: 49
+    material: COMPASS
+```
+
+## menus/info.yml
+
+The info menu lists the item groups of `groups.yml` first. A click on a group lists its enabled enchantments, and
+the search button lists those whose name holds what the player types. See
+[Enchantment info](/docs/shop/enchantment-info).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file. Leave it as it is |
+| `rows` | `6` | The number of rows, 1 to 6. Required |
+| `filler` | `GRAY_STAINED_GLASS_PANE` | The item in every slot that holds nothing else. Required |
+| `enchantment` | `ENCHANTED_BOOK` | The item of an enchantment in the list. Required |
+| `group` | `BOOK` | The item of an item group that `groups` does not name and that holds no item of its own. Required |
+| `groups` | 20 entries | The item of each item group, by the id of the group. A group with no entry here shows the first item it holds |
+| `list.slots` | 28 slots | The slots the list fills, in order. Required, with each slot listed once |
+| `list.empty-slot` | `22` | The slot that says the list is empty. It must be one of `list.slots`. Without the key, an empty list shows nothing |
+| `list.empty-item` | `PAPER` | The item of that slot |
+| `buttons` | Five entries | The buttons of the menu. A button with no entry is not shown |
+| `buttons.<button>.slot` | See below | The slot of the button, outside `list.slots`. Required in an entry |
+| `buttons.<button>.material` | See below | The item of the button. Required in an entry |
+
+### Group items
+
+| Entry | Material | Entry | Material |
+| --- | --- | --- | --- |
+| `groups.helmet` | `DIAMOND_HELMET` | `groups.tool` | `NETHERITE_PICKAXE` |
+| `groups.chestplate` | `DIAMOND_CHESTPLATE` | `groups.bow` | `BOW` |
+| `groups.leggings` | `DIAMOND_LEGGINGS` | `groups.crossbow` | `CROSSBOW` |
+| `groups.boots` | `DIAMOND_BOOTS` | `groups.trident` | `TRIDENT` |
+| `groups.armor` | `NETHERITE_CHESTPLATE` | `groups.mace` | `MACE` |
+| `groups.sword` | `DIAMOND_SWORD` | `groups.spear` | `DIAMOND_SPEAR` |
+| `groups.axe` | `DIAMOND_AXE` | `groups.shield` | `SHIELD` |
+| `groups.pickaxe` | `DIAMOND_PICKAXE` | `groups.elytra` | `ELYTRA` |
+| `groups.shovel` | `DIAMOND_SHOVEL` | `groups.fishing_rod` | `FISHING_ROD` |
+| `groups.hoe` | `DIAMOND_HOE` | `groups.damaged_items` | `ANVIL` |
+
+An entry that names an item group `groups.yml` does not have is not used, with a warning. The name of a group in
+the menu is `group.<id>.name` in the language files.
+
+### Buttons
+
+| Button | Slot | Material | What it does |
+| --- | --- | --- | --- |
+| `back` | 45 | `ARROW` | Returns to the list the menu was opened from |
+| `previous-page` | 48 | `ARROW` | Turns to the page before |
+| `search` | 49 | `SPYGLASS` | Asks for a part of a name and lists the enchantments that match |
+| `next-page` | 50 | `ARROW` | Turns to the next page |
+| `close` | 53 | `BARRIER` | Closes the menu |
+
+### Shipped file
+
+```yaml title="plugins/Glintwork/menus/info.yml"
+config-version: 1
+
+rows: 6
+filler: GRAY_STAINED_GLASS_PANE
+enchantment: ENCHANTED_BOOK
+group: BOOK
+
+groups:
+  helmet: DIAMOND_HELMET
+  chestplate: DIAMOND_CHESTPLATE
+  leggings: DIAMOND_LEGGINGS
+  boots: DIAMOND_BOOTS
+  armor: NETHERITE_CHESTPLATE
+  sword: DIAMOND_SWORD
+  axe: DIAMOND_AXE
+  pickaxe: DIAMOND_PICKAXE
+  shovel: DIAMOND_SHOVEL
+  hoe: DIAMOND_HOE
+  tool: NETHERITE_PICKAXE
+  bow: BOW
+  crossbow: CROSSBOW
+  trident: TRIDENT
+  mace: MACE
+  spear: DIAMOND_SPEAR
+  shield: SHIELD
+  elytra: ELYTRA
+  fishing_rod: FISHING_ROD
+  damaged_items: ANVIL
+
+list:
+  slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41,
+          42, 43]
+  empty-slot: 22
+  empty-item: PAPER
+
+buttons:
+  back:
+    slot: 45
+    material: ARROW
+  previous-page:
+    slot: 48
+    material: ARROW
+  search:
+    slot: 49
+    material: SPYGLASS
+  next-page:
+    slot: 50
+    material: ARROW
+  close:
+    slot: 53
+    material: BARRIER
+```
+
+## Example: a smaller shop
+
+This shop has three rows, sells two categories and keeps only the info button. `/glintwork validate` then
+warns that the categories `legendary` and `mythical` are not sold in the shop, which is what this layout intends.
+
+```yaml title="plugins/Glintwork/menus/shop.yml"
+config-version: 1
+
+rows: 3
+filler: BLACK_STAINED_GLASS_PANE
+unavailable: BARRIER
+
+categories:
+  common:
+    slot: 11
+    material: BOOK
+  rare:
+    slot: 15
+    material: WRITABLE_BOOK
+
+buttons:
+  info:
+    slot: 22
+    material: COMPASS
+```

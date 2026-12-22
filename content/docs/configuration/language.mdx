@@ -1,0 +1,236 @@
+---
+title: Language
+description: How lang/en.yml holds every message, item text and enchantment name of Glintwork, how per-player language works, and how to add a translation.
+---
+
+Every text Glintwork shows is in a language file: chat messages, item names and lore, menu titles and buttons, and
+the names and descriptions of the enchantments. The files are in `plugins/Glintwork/lang`, one file for each
+language, named by its code. Glintwork ships `lang/en.yml`.
+
+## The settings
+
+Two keys of [config.yml](/docs/configuration/config-yml) choose the language. Both are read when the server
+starts, so restart the server after a change.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `locale.default` | `en` | The language of the console, of item lore, and of players whose language has no file. A language code in lower case, such as `en` or `pt_br` |
+| `locale.per-player` | `true` | Whether each player gets messages in the language of their client when the `lang` folder has its file |
+
+```yaml title="plugins/Glintwork/config.yml"
+locale:
+  default: en
+  per-player: true
+```
+
+## How a message is found
+
+For each message, Glintwork looks for its key in this order and shows the first text it finds:
+
+1. The file of the player's exact language, such as `lang/pt_br.yml`.
+2. The file of the player's language without the region, such as `lang/pt.yml`.
+3. The file of `locale.default`.
+4. The English text inside the plugin jar.
+
+Steps 1 and 2 apply only while `locale.per-player` is `true`, and only for a player. The console, and every player
+while `locale.per-player` is `false`, start at step 3.
+
+Because of step 4, a translation may leave keys out: a key a file lacks is shown in the next language of the list,
+and in English at the end. The console names the keys a file lacks when the file is read.
+
+File names and language codes are matched in lower case, with `-` read as `_`, so `pt-BR.yml` and `pt_br.yml` are
+the same language. Keep one of them: with both, only one is used, and a warning names it.
+
+<Callout type="info" title="Item lore is not per player">
+The enchantment lines on an item are written into the item, so every player sees the same text. They use the file
+of `locale.default`, or `lang/en.yml` when that language has no file.
+</Callout>
+
+## Adding a translation
+
+<Steps>
+<Step>
+
+### Copy the English file
+
+Copy `lang/en.yml` to a file named by the language code, such as `lang/de.yml` for German or `lang/pt_br.yml` for
+Brazilian Portuguese.
+
+</Step>
+<Step>
+
+### Translate the texts
+
+Change the text of each key and keep the keys, the tags and the placeholders as they are. Save the file as UTF-8. A
+file in another encoding is skipped with a warning that names the line of the first wrong byte.
+
+</Step>
+<Step>
+
+### Reload
+
+Run `/glintwork reload`. The `lang` folder is read again, and players whose client uses that language get the new
+file.
+
+</Step>
+<Step>
+
+### Optional: make it the default
+
+Set `locale.default` to the code and restart the server. The console, item lore and players without a file of
+their own language then use it. When `locale.default` names a language that has no file, a warning says so and the
+English text is used.
+
+</Step>
+</Steps>
+
+To give every player one language whatever their client says, set `locale.per-player` to `false` and
+`locale.default` to that language.
+
+## Editing lang/en.yml
+
+Change any text in `lang/en.yml` and run `/glintwork reload`. Your texts are kept across updates: when an update
+brings new messages, Glintwork adds the keys your `lang/en.yml` lacks at the end of the file when the server
+starts, leaves every line you have as it is, and logs how many it added. Other language files are not changed by
+an update, so their new keys show in English until you translate them.
+
+An update never rewrites a line your file already has, also when the shipped text of that key changed. Your server
+keeps the old text until you change the line or remove it. To take the new shipped text of a key, delete its line
+and restart the server: the key is added again at the end of the file with the new text. Two lines whose shipped
+text changed this way:
+
+| Key | Shipped text now |
+| --- | --- |
+| `policy.limit` | Names the limit, the base, the item value and the maximum, with `<limit>`, `<base_limit>`, `<item_slots>` and `<max_limit>` |
+| `info.trigger.block_drop` | `breaking a block` |
+
+A `lang/en.yml` that does not exist is written again from the plugin jar. A language file that is not valid YAML
+is skipped with a warning, and its messages are shown in the next language of the list.
+
+`/glintwork import crazyenchantments apply` writes the enchantment names and descriptions it carries over into
+the language file of `locale.default` (see [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments)).
+
+## MiniMessage
+
+Texts are written in MiniMessage: a tag in angle brackets colors or styles what follows it.
+
+```yaml title="plugins/Glintwork/lang/en.yml"
+book:
+  name: "<!italic><yellow><name> <level>"
+  lore:
+    - "<!italic><green><success>% success"
+    - "<!italic><red><destroy>% destroy if it fails"
+    - "<!italic><gray><description>"
+    - "<!italic><dark_gray>Pick it up and click it on an item."
+  added: "<green><enchantment> <level> is on the item."
+```
+
+- Color tags such as `<red>`, `<gray>`, `<yellow>` and `<light_purple>` color the text after them. A closing tag
+  such as `</white>` ends one early.
+- `<!italic>` at the start of an item name or lore line turns off the italics Minecraft gives item text.
+- A text with several lines is a YAML list, one entry for each line, as `lore` above. An empty entry (`""`) is an
+  empty line.
+- Put a text in double quotes.
+
+A key that no file has shows as a red `missing:` followed by the key, which points at a key that was renamed or
+mistyped.
+
+## Placeholders
+
+A placeholder is a name in angle brackets that Glintwork replaces with a value, such as `<enchantment>` or
+`<level>`. It may also be written in braces, as `{level}`. A placeholder works only in the messages that supply
+it: the comment above each section of `lang/en.yml` lists the placeholders of that section. Leaving a placeholder
+out of a text is allowed.
+
+The placeholders used most:
+
+| Placeholder | Value |
+| --- | --- |
+| `<enchantment>` | The name of an enchantment (its id in the messages under `policy`, except for the right click on a book) |
+| `<name>` | The name of the enchantment on a lore line, a book and in the enchantment info |
+| `<level>` | A level |
+| `<description>` | What the enchantment does |
+| `<tier>` | The color of a lore line, from the category |
+| `<category>` | The name of a category |
+| `<success>`, `<destroy>` | The success and destroy percent of a book |
+| `<old_success>`, `<old_destroy>` | The percents of a book before a scrambler changed them |
+| `<success_min>`, `<success_max>`, `<destroy_min>`, `<destroy_max>`, `<level_min>`, `<level_max>` | The ends of the ranges of a category, on its shop button |
+| `<cost>`, `<amount>`, `<currency>` | A price or payout and the name of its currency |
+| `<percent>`, `<from>`, `<to>` | The percent of a dust, and the rate of a book before and after it |
+| `<count>` | A number of things: the enchantments of an item, the stacks sold, the errors of a validation |
+| `<limit>`, `<base_limit>`, `<item_slots>`, `<max_limit>`, `<max>`, `<free>`, `<needed>` | The parts of the slot limit of an item |
+| `<points>` | The experience points of a bottle from the tinkerer |
+| `<player>`, `<item>` | A player and an item, in command answers |
+| `<reason>`, `<reference>` | Why an exchange did not go through, and the name of its entry in `/glintwork transactions` |
+| `<page>`, `<pages>` | The page of a list and the number of pages |
+| `<multiplier>`, `<hits>`, `<most>` | The rage of a player: what the next hit is multiplied by, the hits that built it and the most that build it |
+| `<seconds>` | The seconds until a flight ends |
+
+## The sections of lang/en.yml
+
+| Section | What it holds |
+| --- | --- |
+| `lore` | The lines an item shows: `enchant` and `enchant-single` for an enchantment with and without its level, `white-scroll` and `protection-crystal` for a protected item, and `count`, which follows the item name after a transmog scroll |
+| `category` | The name of each category of `categories.yml`, as `category.<id>.name` |
+| `group` | The name of each item group of `groups.yml`, as `group.<id>.name`. A group without a name shows its id |
+| `info` | What `/glintwork info`, `/glintwork list` and the info menu tell of an enchantment, the name of each trigger under `info.trigger`, and the line a right click with a book shows |
+| `policy` | Why an enchantment cannot go on an item, such as a full slot limit or a conflict |
+| `book` | The name and lore of an enchantment book and the messages of applying one |
+| `lost-book` | The lost book item and the messages of opening one |
+| `dust` | The dust items and their messages |
+| `scroll` | The scroll items and their messages |
+| `scrambler` | The scrambler item and its messages |
+| `slot-crystal` | The slot crystal item and its messages |
+| `protection-crystal` | The protection crystal item and its messages |
+| `tinkerer` | The messages of the tinkerer and the lines of a payout |
+| `xp-bottle` | The bottle of experience the tinkerer pays |
+| `blacksmith` | The messages of the blacksmith |
+| `exchange` | The messages for a purchase or payout that did not go through |
+| `shop` | What a buyer is told in chat |
+| `gui` | The menus: `gui.shop` (the shop, with one entry for each button), `gui.shop-items` (the pages of other items), `gui.scrambler`, `gui.tinkerer`, `gui.info`, `gui.blacksmith`, the shared `gui.footer` and `gui.common` buttons, `gui.prompt` (a question asked in chat) and `gui.error` |
+| `command` | The answers of `/glintwork` and its subcommands, with one entry for each subcommand |
+| `combat` | What combat enchantments show: `combat.rage.bar` and `combat.rage.lost` |
+| `movement` | What movement enchantments show above the hotbar: `movement.flight.warning`, `movement.flight.ended` and `movement.flight.left` |
+| `enchant` | The enchantments: `enchant.<id>.name`, which item lore and books show, and `enchant.<id>.description`, which a book and the enchantment info show. An enchantment without a name shows its id |
+
+In `combat` and `movement`, an empty text (`""`) shows nothing.
+
+### Renaming an enchantment or a category
+
+The id of an enchantment is the name of its file, and the id of a category is its key in `categories.yml`. The
+name players see is only in the language file, so you can rename either without touching an item:
+
+```yaml title="plugins/Glintwork/lang/en.yml"
+category:
+  mythical:
+    name: "Ancient"
+
+enchant:
+  viper:
+    name: "Serpent"
+    description: "A hit may poison the victim."
+```
+
+An enchantment you write yourself needs its own `enchant.<id>.name` and `enchant.<id>.description` in each
+language file (see [Writing an enchantment](/docs/writing-enchantments)).
+
+### Menu texts
+
+The layout of a menu is in the `menus` folder and its texts are here (see [Menus](/docs/configuration/menus)). A
+shop button reads its name and lore from `gui.shop.<button>`:
+
+```yaml title="plugins/Glintwork/lang/en.yml"
+gui:
+  shop:
+    title: "Enchantment shop"
+    dust:
+      name: "<yellow>Dust"
+      lore:
+        - "Success, destroy and mystery dust."
+        - ""
+        - "<yellow>Click to open."
+```
+
+`gui.shop.category` is the button of a category that sells books, and `gui.shop.unavailable` the button of a
+category while none of its enchantments is enabled. While `books.fail-takes-slot` is on, the category button
+shows `gui.shop.category.lore-fail-slot` in place of `gui.shop.category.lore`.

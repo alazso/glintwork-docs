@@ -1,0 +1,81 @@
+---
+title: heads.yml
+description: The keys of plugins/Glintwork/heads.yml, which sets the head each entity drops for the Headless and Decapitation enchantments.
+---
+
+`heads.yml` lists the heads that Headless and Decapitation drop, by the id of the entity killed. An entity the
+file leaves out drops no head. See [Combat enchantments](/docs/enchantments/combat) for the two enchantments.
+
+`/glintwork reload` applies the file. At a reload, a file with a mistake is not applied and the last heads stay in
+effect. When the server starts, a mistake in this file disables Glintwork until it is fixed. The log names the
+mistake. The file is read strictly: a key it does not have is a mistake.
+
+## Keys
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file. Leave it as it is |
+| `heads` | 14 entities | One entry for each entity that drops a head, by entity id, such as `zombie`. The key must be in the file |
+
+Each entry under `heads` has these keys:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `head` | Required | The head the entity drops: `player_head`, `zombie_head`, `skeleton_skull`, `wither_skeleton_skull`, `creeper_head`, `piglin_head` or `dragon_head` |
+| `odds` | `100` | The share of the enchantment's chance, from 0 to 100. Decimals are allowed |
+
+`odds` scales the chance of the enchantment: with `odds: 25`, a 50% chance drops the head 12.5% of the time. With
+`odds: 100`, or without the key, the head drops whenever the enchantment's chance succeeds.
+
+Two kinds of entries are left out with a warning, and the rest of the file is still applied:
+
+- An id that is no entity type of the server. The warning suggests the closest id.
+- `armor_stand` and `mannequin`. Armor stands and mannequins never drop a head.
+
+## Shipped content
+
+| Entity | Head | Odds |
+| --- | --- | --- |
+| `player` | `player_head` | 100 |
+| `zombie`, `husk`, `drowned`, `zombie_villager` | `zombie_head` | 100 |
+| `skeleton`, `stray`, `bogged`, `parched` | `skeleton_skull` | 100 |
+| `wither_skeleton` | `wither_skeleton_skull` | 25 |
+| `creeper` | `creeper_head` | 100 |
+| `piglin`, `piglin_brute` | `piglin_head` | 100 |
+| `ender_dragon` | `dragon_head` | 100 |
+
+```yaml title="plugins/Glintwork/heads.yml"
+config-version: 1
+heads:
+  player: {head: player_head}
+  zombie: {head: zombie_head}
+  husk: {head: zombie_head}
+  drowned: {head: zombie_head}
+  zombie_villager: {head: zombie_head}
+  skeleton: {head: skeleton_skull}
+  stray: {head: skeleton_skull}
+  bogged: {head: skeleton_skull}
+  parched: {head: skeleton_skull}
+  wither_skeleton: {head: wither_skeleton_skull, odds: 25}
+  creeper: {head: creeper_head}
+  piglin: {head: piglin_head}
+  piglin_brute: {head: piglin_head}
+  ender_dragon: {head: dragon_head}
+```
+
+## Example
+
+This makes zombified piglins drop a piglin head a tenth as often as the enchantment's chance, and stops players
+from dropping their head by removing the `player` line.
+
+```yaml title="plugins/Glintwork/heads.yml"
+config-version: 1
+heads:
+  zombie: {head: zombie_head}
+  skeleton: {head: skeleton_skull}
+  wither_skeleton: {head: wither_skeleton_skull, odds: 25}
+  creeper: {head: creeper_head}
+  piglin: {head: piglin_head}
+  zombified_piglin: {head: piglin_head, odds: 10}
+  ender_dragon: {head: dragon_head}
+```

@@ -1,0 +1,267 @@
+---
+title: Protection plugins, friends and metrics
+description: How Glintwork effects respect WorldGuard and other protection plugins, who counts as a friend, how Bedrock players are handled, and what the metrics send.
+---
+
+This page covers the settings that decide how Glintwork behaves next to other plugins: the `protection`,
+`relations` and `metrics` sections of [config.yml](/docs/configuration/config-yml), and the plugins Glintwork
+looks for when the server starts.
+
+## Plugins Glintwork looks for
+
+All of these are optional. Glintwork works without any of them.
+
+| Plugin | What Glintwork uses it for |
+| --- | --- |
+| WorldGuard (with WorldEdit) | Whether a player may build at a place, and the regions at a place for the Wings flight area |
+| Vault, PlayerPoints, ExcellentEconomy (with nightcore) | The economy behind the currency `money`, chosen with `economy.provider` (see [Money, XP and the review list](/docs/shop/payments)) |
+| floodgate, Geyser-Spigot | Telling Bedrock players apart, for the search prompt of the enchantment info |
+| CrazyEnchantments | While it is on the server, Glintwork stands by (see [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments)) |
+
+## Protection
+
+An enchantment that acts on a block, or on an entity other than the one it hit, asks first. Wherever the server
+has an event for the action, Glintwork fires that real event, so every protection plugin that cancels it is
+respected without a hook of its own.
+
+| What the effect does | How it is checked |
+| --- | --- |
+| Deals damage to another entity, including lightning and area damage on the entities nearby | A friend is spared first. Then it is real damage from the player, so protection plugins see a normal attack and can cancel it |
+| Sets another entity on fire | The rules below, then the server's own fire event from the player, which protection plugins can cancel |
+| Gives a harmful potion effect, removes a helpful one, pushes, pulls or launches another entity | The rules below. The server has no event for these |
+| Breaks a block | Only for a player. WorldGuard is asked whether the player may build there, then the server's break event fires |
+| Places or changes a block | WorldGuard is asked whether the player may build there, then the server's event for the change fires: a place event, or a grow event for a crop that grows |
+| Calls an ally | WorldGuard is asked whether the player may build at the spot, then the server's spawn event fires. A refused spot is skipped for the next |
+| Lets a player fly (Wings) | The worlds and WorldGuard regions the enchantment lists (see [Wings](/docs/enchantments/wings)) |
+
+An effect on the player or mob that has the enchantment passes the rules below unasked.
+
+### The rules for effects without an event
+
+A harmful potion effect given, a helpful one removed, a push, a pull or a launch on another entity passes these
+rules in order. The first one that applies stops the effect.
+
+1. On Folia, the target is in a part of the world another thread runs.
+2. The target is dead or gone, in creative or spectator mode, or invulnerable.
+3. Between two players: PvP is off in the world, or both are on one team that has friendly fire off.
+4. The target is a friend (see [Friends](#friends)). When the relation cannot be read, the effect is denied.
+5. `protection.unhooked-pvp-check` decides.
+
+The same rules stop fire on another entity before its event fires. For the fire and the effects of an aura, such as
+Radiant's, `protection.unhooked-pvp-check` also decides before the event. The attack of an ally is answered as an
+aura of its owner is.
+
+### protection.unhooked-pvp-check
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `protection.unhooked-pvp-check` | `probe` | `probe`, `deny` or `allow`: what decides when the rules above let an effect through |
+
+```yaml title="plugins/Glintwork/config.yml"
+protection:
+  unhooked-pvp-check: probe
+```
+
+<Tabs items={['probe', 'deny', 'allow']}>
+<Tab value="probe">
+
+`probe` fires one damage event of 0 from the player to the target and lets the effect happen only when no plugin
+cancels it. Plugins that cancel damage between the two can so stop it.
+
+- A pair is probed at most once a second. An allowed answer is kept for one second and a cancelled one for five.
+  A cancelled answer for an aura is kept for 30 seconds, apart from the answers for other effects between the same
+  two.
+- At most 4096 answers are held at once. Beyond that, an effect on a new pair is denied until answers run out.
+- Plugins that react to any damage event see the probe: combat tag plugins may tag both players, damage logs,
+  quests and damage indicators may count it, and other plugins' on-hit abilities may run.
+- A plugin that cancels the probe may tell the player why, as WorldGuard does where PvP is off in a region.
+  WorldGuard also checks the item in the player's hand.
+
+</Tab>
+<Tab value="deny">
+
+`deny` stops every such effect that reaches another entity. Choose it when the side effects of the probe matter
+more than auras and reflected effects.
+
+</Tab>
+<Tab value="allow">
+
+`allow` lets every such effect through. Glintwork does not read the `pvp` flag of WorldGuard regions itself, so
+with `allow`, regions that deny PvP do not stop these effects. When WorldGuard is hooked and this is `allow`,
+Glintwork logs a warning at startup, and after a reload that sets it:
+
+```text
+protection.unhooked-pvp-check is allow, so harmful potion effects given, helpful ones removed, pushes, pulls and launches on other entities ignore the pvp flag of WorldGuard regions. Glintwork does not read that flag; probe lets WorldGuard answer.
+```
+
+</Tab>
+</Tabs>
+
+`/glintwork reload` applies a change of this key.
+
+### Blocks and spawns
+
+Before the server's event fires, Glintwork refuses a block action for these reasons, and `/glintwork explain`
+names the one that applied:
+
+- The block is in another world than the player, outside the world border, or, on Folia, in a part of the world
+  another thread runs.
+- The chunk of a block to break, or one next to it, is not loaded.
+- There is no block to break, or the block cannot be broken, as bedrock.
+- The block holds a block entity, such as a chest or a sign. Enchantments never break, place over or change one.
+- The block a new one would be placed in is not replaceable.
+- The player cannot build in their game mode.
+- The server's spawn protection covers the block for this player.
+- WorldGuard denies building there.
+- For a mob that has the enchantment: it never breaks a block, and it places or changes none while mob griefing is
+  off in the world or the block is inside any WorldGuard region. Only a player is asked about building inside a
+  region.
+- A plugin cancelled the event.
+
+When a WorldGuard call fails, the action it was asked about is denied, and the Protection section of
+`/glintwork diagnostics` counts the failure.
+
+### Protection plugins
+
+WorldGuard is the only protection plugin Glintwork hooks. It is detected when the server starts, and the console
+logs a line for the region hook.
+
+Every other protection, claim or combat plugin takes part through the server's events: it can cancel the damage,
+fire, block break, block place and spawn events Glintwork fires, and with `probe` it can cancel the probe for the
+effects that have no event. Glintwork has no hook of its own for such a plugin and makes no claim for one that is
+not listed here.
+
+Known limits:
+
+- The `pvp` flag of WorldGuard regions is not read directly. With `probe`, WorldGuard answers through its own
+  damage handling. With `allow`, it is not asked.
+- The effects of a hit run only when the hit stands after every plugin that may cancel it. A hit that a
+  protection plugin cancels starts no enchantment.
+- Wings counts only the regions its file lists by id. A region where the wearer is an owner or member does not
+  count by itself.
+
+### Diagnostics
+
+`/glintwork explain` names the reason for every effect that was stopped or dealt nothing, such as
+`a protection plugin cancelled the probe`, `they are friends`, `the target is in creative mode` or
+`WorldGuard denies building here`. The Protection section of the file `/glintwork diagnostics` writes has these
+lines:
+
+| Line | What it shows |
+| --- | --- |
+| `Regions` | Whether WorldGuard is hooked |
+| `Region check failures` | How many WorldGuard calls failed, and the last one |
+| `Relation check failures` | How many times a relation could not be read |
+| `Unhooked PvP check` | The value of `protection.unhooked-pvp-check`, with a note when `allow` leaves WorldGuard's `pvp` flags unread |
+| `Damage listeners at HIGH` | Whether WorldGuard's damage handler runs before Glintwork's |
+| `Probe pairs held` | The number of probe answers held |
+| `break_block`, `place_block`, `modify_block`, `damage_entity`, `apply_effect`, `move_entity`, `spawn_entity`, `allow_flight` | How often each kind of action was allowed, denied or dealt nothing |
+
+See [Troubleshooting](/docs/troubleshooting) for the two commands.
+
+## Friends
+
+Friends come from scoreboard teams. With the shipped setting, two players are friends when they are on one
+scoreboard team and that team has friendly fire off. No party, faction or claim plugin is read.
+
+To make two players friends:
+
+```text
+/team add red
+/team modify red friendlyFire false
+/team join red Alex
+/team join red Sam
+```
+
+### What friends change
+
+- Effects that harm an entity other than the one an enchantment hit spare friends: harmful potion effects given,
+  helpful ones removed, fire, pushes, pulls, launches, reflected damage, and lightning and area damage on the
+  entities nearby.
+- The `friendly` condition holds when its target is a friend of the player with the enchantment (see
+  [Conditions](/docs/writing-enchantments/conditions)).
+- Doctor heals the friends an arrow reaches (see [Projectile enchantments](/docs/enchantments/projectiles)).
+- Leadership, Charge, Revenge, Commander and Angel count or help only friends (see
+  [Combat enchantments](/docs/enchantments/combat) and
+  [Movement and aura enchantments](/docs/enchantments/movement-and-auras)).
+- An ally that Tamer, Guards, Infestation, Necromancer or BeeKeeper called stands to everyone as its owner does:
+  an ally and its owner are friends, two allies of one owner are friends, and the friends of the owner are the
+  friends of the ally (see [Ally summons](/docs/enchantments/ally-summons)).
+
+### relations.scoreboard-teams
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `relations.scoreboard-teams` | `friendly-fire-off` | `friendly-fire-off`, `all` or `off`: which teams make friends |
+
+```yaml title="plugins/Glintwork/config.yml"
+relations:
+  scoreboard-teams: friendly-fire-off
+```
+
+| Value | Who is a friend |
+| --- | --- |
+| `friendly-fire-off` | Players on one team count as friends only when the team has friendly fire off, as `/team modify <team> friendlyFire false` sets it. Nametag and tab list plugins often put the players of one rank on a team with friendly fire on, so such teams make no friends |
+| `all` | Every scoreboard team makes its members friends |
+| `off` | No team is read, so no one is a friend |
+
+`/glintwork reload` applies a change of this key.
+
+Details:
+
+- Teams are read from the scoreboard the player has, which is the one the server reads for friendly fire. A plugin
+  that gives each player a scoreboard of its own, such as a sidebar plugin, decides which teams that player has.
+  `/team` changes only the main scoreboard.
+- A mob, an animal or another entity that is not a player is a friend when a team holds it with the player, as
+  `/team join` does.
+- Players on a team with friendly fire off cannot hit each other, so a hit between them starts no enchantment.
+  Doctor is the exception: its arrows heal the friends they reach.
+- For a player without friends, such as one on no team, the enchantments that count only friends do nothing, and
+  `/glintwork explain` says why: the player is on no scoreboard team, the player is on no team of their own
+  scoreboard (which a plugin set in place of the main one), or the team has friendly fire on while
+  `relations.scoreboard-teams` counts only teams with friendly fire off.
+
+The Relations section of the diagnostics file shows whether teams are read (`Source`), how many reads failed
+(`Scoreboard teams failures`) and how often each answer was given (`Relation calls`: friendly, neutral, hostile and
+unknown). The console logs a line for the relation source when the server starts.
+
+## Bedrock players
+
+Glintwork detects floodgate first and Geyser-Spigot when floodgate is not there. It needs neither. The detection
+is used in one place: the Search button of the enchantment info asks a Java player for a part of a name in an
+anvil, and a Bedrock player in chat. The texts of that question are under `gui.prompt` in the language files, and
+typing the word of `gui.prompt.cancel-word` (`cancel`) stops it. See
+[Enchantment info](/docs/shop/enchantment-info).
+
+Without floodgate or Geyser-Spigot, every player is treated as a Java player. There is no setting for this.
+
+## Metrics
+
+Glintwork sends pseudonymous usage statistics and error reports to FastStats, under a random server id.
+
+| Sent | Never sent |
+| --- | --- |
+| The server and Java version | Player names |
+| The player count | Addresses |
+| The number of enchantments, and how many of them are your own files | Items |
+| How many times enchantments ran and books were applied | The content of your files |
+| Whether messages follow each player's language | |
+| Errors Glintwork handled | |
+
+The count of enchantment runs holds only the attempts that did something. An attempt that `/glintwork explain`
+shows as `unchanged`, such as a heal on a player at full health, is not counted.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `metrics.enabled` | `true` | The one switch for the statistics and the error reports. `false` sends nothing. Read when the server starts |
+
+```yaml title="plugins/Glintwork/config.yml"
+metrics:
+  enabled: false
+```
+
+Restart the server after a change. Glintwork does not report to bStats.
+
+The Metrics section of the diagnostics file shows what is running: `Not started` before the plugin finished
+starting, or the lines `bStats` (`not running`), `FastStats` (the state of the submission, or `not running` when
+the switch is off) and `FastStats error tracking` (`on` or `off`).

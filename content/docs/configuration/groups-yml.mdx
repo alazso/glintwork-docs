@@ -1,0 +1,159 @@
+---
+title: groups.yml
+description: The keys of plugins/Glintwork/groups.yml, which defines the item groups enchantments go on and the block groups the mining and farming enchantments act on.
+---
+
+`groups.yml` holds two kinds of groups:
+
+- **Item groups**, under `groups`. An item group is a named set of item types. An enchantment names the item
+  groups it goes on with the `groups` key of its own file, the enchantment info lists enchantments by item group,
+  and a protection crystal goes on any item an item group holds.
+- **Block groups**, under `block-groups`. A block group is a named set of block types that the mining and farming
+  enchantments act on.
+
+`/glintwork reload` applies the file. A file with a mistake is not applied and the last groups stay in effect, and
+at a server start a mistake disables Glintwork until it is fixed (see
+[Configuration overview](/docs/configuration)). The file is read strictly: a key it does not have is a mistake, and
+so is an id the server does not know. The message names the closest id.
+
+## Keys
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file. Leave it as it is |
+| `groups` | 20 item groups | One entry for each item group. The file needs at least one |
+| `block-groups` | 9 block groups | One entry for each block group |
+
+The id of a group is lower case letters, digits and underscores, starting with a letter.
+
+### Keys of an item group
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `materials` | None | Item ids, such as `diamond_sword` |
+| `tags` | None | Vanilla item tags, such as `swords`. The group holds every item of the tag |
+| `include` | None | Other item groups of this file. The group holds everything they hold |
+| `exclude` | None | Item ids taken out again, after the three keys above are joined |
+
+### Keys of a block group
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `materials` | None | Block ids, such as `stone` |
+| `tags` | None | Vanilla block tags, such as `logs` |
+| `include` | None | Other block groups of this section |
+| `exclude` | None | Block ids taken out again |
+
+Rules for both kinds:
+
+- Each key takes a list. Ids are read without regard to case, and a leading `minecraft:` is dropped.
+- An id that is not an item, a block or a tag of this server is a mistake. An item id in a block group is named as
+  such, and so is an item tag used as a block tag.
+- A group may not include itself, directly or through other groups.
+- A group that ends up holding nothing is a mistake. Add `materials`, `tags` or `include`, or remove the group.
+
+## Shipped item groups
+
+| Group | What it holds |
+| --- | --- |
+| `helmet` | The leather, chainmail, copper, golden, iron, diamond and netherite helmets and the turtle helmet |
+| `chestplate` | The leather, chainmail, copper, golden, iron, diamond and netherite chestplates |
+| `leggings` | The leather, chainmail, copper, golden, iron, diamond and netherite leggings |
+| `boots` | The leather, chainmail, copper, golden, iron, diamond and netherite boots |
+| `armor` | Includes `helmet`, `chestplate`, `leggings` and `boots` |
+| `sword` | The wooden, stone, copper, golden, iron, diamond and netherite swords |
+| `axe` | The wooden, stone, copper, golden, iron, diamond and netherite axes |
+| `pickaxe` | The wooden, stone, copper, golden, iron, diamond and netherite pickaxes |
+| `shovel` | The wooden, stone, copper, golden, iron, diamond and netherite shovels |
+| `hoe` | The wooden, stone, copper, golden, iron, diamond and netherite hoes |
+| `tool` | Includes `pickaxe`, `axe`, `shovel` and `hoe`, plus `shears` |
+| `bow` | `bow` |
+| `crossbow` | `crossbow` |
+| `trident` | `trident` |
+| `mace` | `mace` |
+| `spear` | The wooden, stone, copper, golden, iron, diamond and netherite spears |
+| `shield` | `shield` |
+| `elytra` | `elytra` |
+| `fishing_rod` | `fishing_rod` |
+| `damaged_items` | Everything that loses durability: includes `armor`, `tool`, `sword`, `bow`, `crossbow`, `trident`, `mace`, `spear`, `shield`, `elytra` and `fishing_rod` |
+
+```yaml title="plugins/Glintwork/groups.yml"
+groups:
+  sword:
+    materials: [wooden_sword, stone_sword, copper_sword, golden_sword, iron_sword, diamond_sword, netherite_sword]
+  armor:
+    include: [helmet, chestplate, leggings, boots]
+  tool:
+    include: [pickaxe, axe, shovel, hoe]
+    materials: [shears]
+```
+
+The enchantment info lists an enchantment under the groups its file names and under every group those include.
+The display name of an item group is `group.<id>.name` in the language file, and a group without a name there
+shows its id. The item that stands for a group in the info menu is set in `menus/info.yml` (see
+[Menus](/docs/configuration/menus)).
+
+## Shipped block groups
+
+| Block group | What it holds | Used for |
+| --- | --- | --- |
+| `ores` | The tags `coal_ores`, `copper_ores`, `iron_ores`, `gold_ores`, `redstone_ores`, `lapis_ores`, `diamond_ores` and `emerald_ores`, plus `nether_quartz_ore`: the 18 ores | The ores VeinMiner follows, and the blocks AutoSmelt, Furnace and Experience act on |
+| `tree_logs` | The tag `overworld_natural_logs`: the logs trees grow, with no stripped logs and no wood, which only players make | The logs TreeFeller fells |
+| `fungus_stems` | `crimson_stem` and `warped_stem`: the stems huge crimson and warped fungi grow | The stems TreeFeller fells |
+| `tree_leaves` | The tag `leaves` | TreeFeller fells overworld logs only under natural leaves |
+| `fungus_caps` | The tag `wart_blocks`: nether and warped wart blocks | TreeFeller fells stems only under them |
+| `blast_blocks` | The tags `base_stone_overworld`, `base_stone_nether` and `terracotta`, plus `cobblestone`, `cobbled_deepslate`, `calcite`, `dripstone_block`, `smooth_basalt`, `end_stone`, `sandstone` and `red_sandstone`, and it includes `ores` | What Blast breaks |
+| `farm_crops` | `wheat`, `carrots`, `potatoes`, `beetroots` and `nether_wart` | The crops Harvester breaks when grown, GreenThumb grows and Planter plants |
+| `tillable` | `grass_block` and `dirt` | The blocks Tiller turns into farmland |
+| `soil` | `farmland` and `soul_sand` | The blocks Planter plants on |
+
+```yaml title="plugins/Glintwork/groups.yml"
+block-groups:
+  ores:
+    tags: [coal_ores, copper_ores, iron_ores, gold_ores, redstone_ores, lapis_ores, diamond_ores, emerald_ores]
+    materials: [nether_quartz_ore]
+  blast_blocks:
+    tags: [base_stone_overworld, base_stone_nether, terracotta]
+    materials: [cobblestone, cobbled_deepslate, calcite, dripstone_block, smooth_basalt, end_stone, sandstone,
+                red_sandstone]
+    include: [ores]
+  farm_crops:
+    materials: [wheat, carrots, potatoes, beetroots, nether_wart]
+```
+
+What you can change in the shipped block groups:
+
+- `farm_crops`: these crop blocks can be added: `melon_stem`, `pumpkin_stem`, `cocoa`, `sweet_berry_bush`,
+  `torchflower_crop` and `pitcher_crop`. Sugar cane, cactus, bamboo, melons, pumpkins and hay have no ripe stage, so
+  they are never harvested, grown or planted, even when added.
+- `tillable`: `dirt_path` can be added. `coarse_dirt` and `rooted_dirt` turn into dirt under a hoe, so Tiller never
+  tills them.
+
+See [Mining and drop enchantments](/docs/enchantments/mining-and-drops) and
+[Farming enchantments](/docs/enchantments/farming) for how each enchantment uses its groups.
+
+### A block group the file leaves out
+
+A shipped block group that your file does not define keeps the plugin's default, so a `groups.yml` from before a
+block group existed keeps working. The console says which ones:
+
+```text
+groups.yml does not define the block groups farm_crops, soil, tillable; the plugin's defaults are used.
+```
+
+To change such a group, add it to `block-groups` in your file. Item groups have no such fallback: an item group
+you remove is gone, so check the enchantment files that name it with `/glintwork validate`.
+
+## Example: an item group of your own
+
+This adds a group of the two strongest swords and a group of every pickaxe except the wooden one. Name the new
+groups in the `groups` key of an enchantment file, then run `/glintwork reload`.
+
+```yaml title="plugins/Glintwork/groups.yml"
+groups:
+  strong_sword:
+    materials: [diamond_sword, netherite_sword]
+  real_pickaxe:
+    include: [pickaxe]
+    exclude: [wooden_pickaxe]
+```

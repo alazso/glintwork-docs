@@ -1,0 +1,276 @@
+---
+title: config.yml
+description: Every key of plugins/Glintwork/config.yml, grouped by section, with its shipped default, the values it accepts and what it does.
+---
+
+`config.yml` holds the settings of the plugin itself. `/glintwork reload` applies it, except the keys marked
+"read when the server starts", which need a restart. A value a key does not accept is a mistake: at a reload the
+file is not applied and the last working settings stay, and at a server start Glintwork disables itself until the
+file is fixed. `/glintwork validate` names each mistake without applying anything. See
+[Configuration overview](/docs/configuration).
+
+A key you leave out has the shipped value shown in the tables, with one exception: without
+`enchanting.base-limit`, the base is `enchanting.limit`.
+
+## Top level
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file. Leave it as it is |
+
+## locale
+
+The language of messages. Each language is a file in the `lang` folder, named by its code, such as `de.yml`. A
+key a file lacks is shown in English. Both keys are read when the server starts. See
+[Language](/docs/configuration/language).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `locale.default` | `en` | The language of the console, of item lore, and of players whose language has no file. A language code in lower case, such as `en` or `pt_br` |
+| `locale.per-player` | `true` | Whether each player gets messages in the language of their client when the `lang` folder has its file |
+
+## lore
+
+How enchantments are shown on an item. The lines are written in the language of `lang/en.yml`, or of the file
+for the default locale when one exists.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `lore.position` | `top` | Where the enchantment lines go on an item that has none yet: `top` or `bottom`. Lore from other plugins keeps its place |
+| `lore.hide-level-at-max-one` | `true` | Leaves the level out for an enchantment whose highest level is 1 |
+| `lore.color-by-category` | `true` | Colors each line by the rarest category that offers the enchantment |
+| `lore.sort` | `category` | The order of the lines: `category` (rarest first, then by name), `name` or `id` |
+| `lore.glint` | `true` | Gives an item that holds an enchantment the enchanted glint |
+
+## engine
+
+The limits of what enchantments may do at once.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `engine.budget.targets` | `16` | The most entities one activation reaches beyond the one it hit, such as those lightning and area damage strike around a place. 1 to 1024 |
+| `engine.budget.blocks` | `64` | The most blocks one Blast, VeinMiner, TreeFeller or Harvester break takes beyond the block the player mined, and the most blocks one Tiller, Planter or GreenThumb use changes. A Sticky-Shot web takes one. It is also the most such blocks one player breaks or changes with the mining and farming tools in each 50 millisecond window. 1 to 4096 |
+| `engine.mobs` | `true` | Whether mobs use the enchantments on what they wear and hold |
+| `engine.allies.per-player` | `16` | The most allies one player may have out, from Tamer, Guards, Infestation, Necromancer and BeeKeeper together. 1 to 64 |
+| `engine.allies.per-chunk` | `24` | Counts every player's allies by the chunk where each was called: no square of 3 by 3 chunks holds more allies called from it. 1 to 256 |
+
+The enchantments these limits act on are described in [Mining and drop enchantments](/docs/enchantments/mining-and-drops),
+[Farming enchantments](/docs/enchantments/farming) and [Ally summons](/docs/enchantments/ally-summons).
+
+## protection
+
+How effects that reach an entity other than the one hit respect other plugins. See
+[Protection plugins, friends and metrics](/docs/configuration/protection-and-friends) for the full rules.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `protection.unhooked-pvp-check` | `probe` | What decides a harmful potion effect given, a helpful one removed, a push, a pull or a launch on another entity when no other rule stopped it: `probe`, `deny` or `allow`. `probe` fires one damage event of 0 from the player to the target, at most once a second for each pair, and the effect happens only if no plugin cancels it. `deny` stops every such effect. `allow` lets every such effect happen, also inside WorldGuard regions that deny PvP |
+
+## relations
+
+Who counts as a friend. Effects that harm an entity other than the one hit spare friends, the `friendly`
+condition holds for them, and Doctor heals the friends an arrow reaches.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `relations.scoreboard-teams` | `friendly-fire-off` | Which scoreboard teams make their members friends: `friendly-fire-off` (only teams with friendly fire off), `all` (every team) or `off` (no team is read, so no one is a friend) |
+
+## enchanting
+
+The rules for putting an enchantment on an item. Books, commands and every other way follow them. See
+[Slot limits, slot crystals and protection crystals](/docs/shop/crystals).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `enchanting.base-limit` | `8` | The places for enchantments every item has, 0 to 1000. A slot crystal gives an item one more place, and a book for a new enchantment that fails without destroying takes one when `books.fail-takes-slot` is on. A player with the permission `glintwork.base-limit.<n>` has the highest such `n` when it is higher than this number. Without this key the base is `enchanting.limit`, a slot crystal adds no place, and a warning says so |
+| `enchanting.limit` | `10` | The most enchantments one item holds, 0 to 1000, whatever slot crystals gave it. A player with the permission `glintwork.limit.<n>` has the highest such `n` when it is higher than this number. A base above the maximum raises the maximum to the base, with a warning. Raising the level of an enchantment the item has needs no free place |
+| `enchanting.count-vanilla` | `false` | Whether vanilla enchantments take a place under the limit |
+| `enchanting.require-permission` | `false` | Whether a player needs the permission `glintwork.enchant.<id>` to add an enchantment. Where that permission is not set for a player, `glintwork.enchant.*` decides, which every player has unless you take it away |
+| `enchanting.grindstone-removes` | `false` | Whether a grindstone removes the Glintwork enchantments of an item, as it removes vanilla ones |
+
+## books
+
+Enchantment books. A book is applied by picking it up and clicking it on an item in an inventory. The success
+percent of the book is the chance that the enchantment goes on the item. A book that does not succeed fails, and
+its destroy percent is the chance that the fail destroys the item. Any other fail uses up the book without
+destroying the item. A book with 90 success and 10 destroy adds on 90 of 100 uses, destroys the item on 1 and
+fails without destroying it on 9. See [Enchantment books and lost books](/docs/shop/books).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `books.upgrade` | `true` | Whether a book of a higher level raises an enchantment the item already holds. The blacksmith follows it when it merges two items |
+| `books.upgrade-destroy` | `enchantment` | What a raise loses when it destroys: `enchantment` (the item stays, without that enchantment) or `item` |
+| `books.fail-takes-slot` | `true` | Whether a fail that does not destroy takes one place of the item's limit, for a book of a new enchantment. The player is told, with the places left, and the category buttons of the shop say so while it is on. A raise that fails never takes a place |
+| `books.creative` | `false` | Whether a player in creative mode may apply a book |
+
+## lost-books
+
+A lost book names a category, and a right click with it in the hand turns it into one random enabled book of that
+category, with a level, a success percent and a destroy percent from `categories.yml`. A single lost book changes
+where it is. A stack needs one free slot for the book.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `lost-books.sound` | `true` | Whether opening a lost book plays a sound to the player |
+| `lost-books.firework` | `false` | Whether opening a lost book sets off a firework above the player. It hurts no one |
+
+## dust
+
+Success dust raises the success percent of an enchantment book and destroy dust lowers its destroy percent, each
+by the percent of the dust. A right click with mystery dust in the hand turns it into a success, destroy or failed
+dust. See [Dust](/docs/shop/dust).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `dust.mystery.success` | `40` | The share of mystery dusts that become a success dust, 0 to 1000 |
+| `dust.mystery.destroy` | `40` | The share of mystery dusts that become a destroy dust, 0 to 1000 |
+| `dust.mystery.failed` | `20` | The share of mystery dusts that become a failed dust, 0 to 1000 |
+| `dust.mystery.lowest` | `1` | The lowest percent of the dust a mystery dust becomes, 1 to 100. The highest is the percent of the mystery dust |
+
+The three shares are parts of their sum: 40, 40 and 20 are 40 percent success dust, 40 percent destroy dust and
+20 percent failed dust. At least one of the three must be above 0.
+
+## scrolls
+
+A white scroll protects the item from the next book that would destroy it or take an enchantment off it. A black
+scroll takes one random enchantment off the item and gives it back as a book. A transmog scroll puts the
+enchantment lines of the item in order and shows how many it holds after its name. See
+[Scrolls and the scrambler](/docs/shop/scrolls).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `scrolls.black.success` | `{min: 30, max: 70}` | The range the success percent of the book a black scroll gives is drawn from, 0 to 100 |
+| `scrolls.black.destroy` | `{min: 5, max: 20}` | The range the destroy percent of that book is drawn from, 0 to 100 |
+
+A single number, such as `success: 100`, is a fixed percent. A range needs `min`, `max` or both: the one you
+leave out has its shipped value, and `min` may not be above `max`.
+
+```yaml title="plugins/Glintwork/config.yml"
+scrolls:
+  black:
+    success: {min: 30, max: 70}
+    destroy: {min: 5, max: 20}
+```
+
+## scrambler
+
+The scrambler gives an enchantment book a new success and a new destroy percent, drawn from the ranges in
+`categories.yml` of the rarest category that offers the enchantment. The book keeps its enchantment and level and
+changes at the click.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `scrambler.animation` | `true` | Whether a menu then shows a few drawn rates before it lands on the new ones. The menu only shows the book: closing it or leaving the server changes nothing |
+| `scrambler.animation-ticks` | `30` | How long the animation runs, in ticks (20 ticks are one second), 2 to 200 |
+
+## protection-crystals
+
+A protection crystal goes on an item of a type an item group in `groups.yml` holds, or one with a Glintwork
+enchantment. When the player dies, a protected item stays in the inventory and comes back on respawn. See
+[Slot limits, slot crystals and protection crystals](/docs/shop/crystals).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `protection-crystals.success` | `100` | The percent chance, 0 to 100, that a crystal protects the item. A crystal that fails is used up and the item stays as it was |
+| `protection-crystals.lose-protection-on-death` | `true` | Whether a protected item loses its protection when a death keeps it, so one crystal saves an item once |
+
+## blacksmith
+
+The blacksmith, which `/glintwork blacksmith` and the shop open, merges two equal books into one book of the next
+level, or gives the first of two items of one kind the enchantments of the second. The price is the sum of the
+prices below, and a combination that costs 0 is free. See [The blacksmith](/docs/shop/blacksmith).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `blacksmith.currency` | `xp_levels` | The currency of the price: `xp_levels`, `xp_points` or `money` |
+| `blacksmith.cost.level` | `2` | The price of each level an enchantment rises, 0 to 1000000. Two books of level II that make one of level III raise one level |
+| `blacksmith.cost.enchantment` | `5` | The price of each enchantment the first item gains from the second, 0 to 1000000. The price of `cost.level` is added for each level above I, so gaining an enchantment at level III costs `enchantment + 2 * level` |
+
+## economy
+
+The economy behind the currency `money`. Both keys are read when the server starts: after a change, restart the
+server. A reload that finds them changed logs a warning that says so. See
+[Money, XP and the review list](/docs/shop/payments).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `economy.provider` | `vault` | The economy plugin that is asked: `vault`, `playerpoints`, `coinsengine` or `none`. `vault` also covers VaultUnlocked, and an economy that registers late is picked up. `coinsengine` reads the plugin named ExcellentEconomy |
+| `economy.currency` | `""` | The ExcellentEconomy currency id. Read only when the provider is `coinsengine`. While it is empty with that provider, the currency `money` cannot be used, and a warning says so |
+
+A server crash in the middle of an exchange is not recovered, and an economy that reports success without
+charging is not detected.
+
+## shop
+
+The shop that `/glintwork` opens. Its layout is in `menus/shop.yml` (see [Menus](/docs/configuration/menus)), and
+the prices of category books and lost books are in [categories.yml](/docs/configuration/categories-yml).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `shop.enchanting-table` | `false` | Whether a right click on an enchanting table opens the shop in place of the table. A sneaking player still gets the table |
+| `shop.items` | See below | The other items the shop sells, one at a time |
+
+### shop.items
+
+Each entry under `shop.items` is one item, with these keys. A key you leave out has the shipped value.
+
+| Key | What it does |
+| --- | --- |
+| `enabled` | `false` keeps the item out of the shop |
+| `cost` | The price of one item, 0 to 1000000000. `0` gives it for free |
+| `currency` | `xp_levels`, `xp_points` or `money`. `money` needs an economy in `economy.provider` |
+| `percent` | The percent of the dust, 1 to 100. Mystery dust becomes a dust of up to this percent. Only the three dusts have it |
+
+The shipped entries:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `shop.items.success-dust` | `{enabled: true, cost: 15, currency: xp_levels, percent: 10}` | Success dust, on the dust page |
+| `shop.items.destroy-dust` | `{enabled: true, cost: 15, currency: xp_levels, percent: 10}` | Destroy dust, on the dust page |
+| `shop.items.mystery-dust` | `{enabled: true, cost: 10, currency: xp_levels, percent: 25}` | Mystery dust, on the dust page |
+| `shop.items.white-scroll` | `{enabled: true, cost: 30, currency: xp_levels}` | The white scroll, on the scrolls page |
+| `shop.items.black-scroll` | `{enabled: true, cost: 30, currency: xp_levels}` | The black scroll, on the scrolls page |
+| `shop.items.transmog-scroll` | `{enabled: true, cost: 5, currency: xp_levels}` | The transmog scroll, on the scrolls page |
+| `shop.items.slot-crystal` | `{enabled: true, cost: 50, currency: xp_levels}` | The slot crystal, on the crystals page |
+| `shop.items.protection-crystal` | `{enabled: true, cost: 40, currency: xp_levels}` | The protection crystal, on the crystals page |
+| `shop.items.scrambler` | `{enabled: true, cost: 25, currency: xp_levels}` | The scrambler, bought with one click on its button |
+
+```yaml title="plugins/Glintwork/config.yml"
+shop:
+  enchanting-table: false
+  items:
+    success-dust: {enabled: true, cost: 15, currency: xp_levels, percent: 10}
+    destroy-dust: {enabled: true, cost: 15, currency: xp_levels, percent: 10}
+    mystery-dust: {enabled: true, cost: 10, currency: xp_levels, percent: 25}
+    white-scroll: {enabled: true, cost: 30, currency: xp_levels}
+    black-scroll: {enabled: true, cost: 30, currency: xp_levels}
+    transmog-scroll: {enabled: true, cost: 5, currency: xp_levels}
+    slot-crystal: {enabled: true, cost: 50, currency: xp_levels}
+    protection-crystal: {enabled: true, cost: 40, currency: xp_levels}
+    scrambler: {enabled: true, cost: 25, currency: xp_levels}
+```
+
+Three cases under `shop.items` are warnings, not mistakes, so the file is still applied:
+
+- An entry that is not an item the shop sells is left out, and the message suggests the closest name.
+- A `lost-book` or `lost-books` entry sets no price here. The price of a lost book is under `lost-book` of each
+  category in `categories.yml`.
+- An enabled item with a cost above 0 in `money` while `economy.provider` is `none` cannot be sold.
+
+## info
+
+The enchantment info that `/glintwork info`, `/glintwork list` and the info menu show. Its layout is in
+`menus/info.yml`. See [Enchantment info](/docs/shop/enchantment-info).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `info.book-right-click` | `true` | Whether a right click with an enchantment book in the hand tells the player in chat what its enchantment does. The click changes nothing: the book is not used, and a block that answers a click still gets it |
+
+## metrics
+
+Pseudonymous usage statistics and error reports. Read when the server starts. See
+[Protection plugins, friends and metrics](/docs/configuration/protection-and-friends) for what is sent.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `metrics.enabled` | `true` | Whether usage statistics and error reports are sent. `false` sends nothing |

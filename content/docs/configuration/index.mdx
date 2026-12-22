@@ -1,0 +1,157 @@
+---
+title: Configuration overview
+description: The files Glintwork keeps in plugins/Glintwork, how a reload and a validation treat a file with a mistake, and which changes need a restart.
+---
+
+Glintwork keeps every setting in plain YAML files under `plugins/Glintwork`. Each file is written with its defaults
+the first time the server starts with the plugin, and each file explains its keys in comments. Edit a file, run
+`/glintwork validate` to check it, then `/glintwork reload` to put it in effect.
+
+## The plugin folder
+
+```text
+plugins/Glintwork/
+  config.yml
+  categories.yml
+  groups.yml
+  tinkerer.yml
+  heads.yml
+  menus/
+    shop.yml
+    info.yml
+  lang/
+    en.yml
+  enchantments/
+    example.yml
+    viper.yml
+    (one file for each enchantment)
+  received-enchantments.txt
+  transactions.log
+  crazyenchantments.state
+  backups/
+    import/
+  diagnostics/
+```
+
+### Files you edit
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `config.yml` | The settings of the plugin: language, lore, limits, books, dust, scrolls, crystals, the blacksmith, the economy, shop prices, protection, friends and metrics | [config.yml](/docs/configuration/config-yml) |
+| `categories.yml` | The tiers enchantments are sold in, with their prices and the ranges a book is drawn from | [categories.yml](/docs/configuration/categories-yml) |
+| `groups.yml` | The item groups enchantments go on and the block groups the mining and farming enchantments act on | [groups.yml](/docs/configuration/groups-yml) |
+| `tinkerer.yml` | What the tinkerer pays for books and enchanted items | [tinkerer.yml](/docs/configuration/tinkerer-yml) |
+| `heads.yml` | The heads Headless and Decapitation drop | [heads.yml](/docs/configuration/heads-yml) |
+| `menus/shop.yml` | The layout of the shop | [Menus](/docs/configuration/menus) |
+| `menus/info.yml` | The layout of the enchantment info menu | [Menus](/docs/configuration/menus) |
+| `lang/en.yml` | Every message, item name and lore line, and the names and descriptions of the enchantments. Each other `.yml` file in `lang` is one more language | [Language](/docs/configuration/language) |
+| `enchantments/*.yml` | One file for each enchantment. The file name is the id of the enchantment. `example.yml` is a commented example that is switched off | [Writing an enchantment](/docs/writing-enchantments) |
+
+### Files the plugin keeps
+
+| File or folder | What it is |
+| --- | --- |
+| `received-enchantments.txt` | The names of the default enchantment files this server received. Glintwork writes each default file once, so a file you delete stays deleted. Remove a line to get that file back at the next start. A file that exists is never replaced |
+| `transactions.log` | One line for each purchase or payout that needs a review and for each one resolved. Lines are only ever added. `/glintwork transactions` reads it (see [Money, XP and the review list](/docs/shop/payments)) |
+| `crazyenchantments.state` | Written at the first start that finds a `plugins/CrazyEnchantments` folder. It records that Glintwork keeps the CrazyEnchantments data of the items it writes in step, and that stays on after the CrazyEnchantments folder is gone (see [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments)) |
+| `backups/import/` | A copy of each file `/glintwork import crazyenchantments apply` changes, taken before the change. The newest 20 copies of each file are kept |
+| `diagnostics/` | The reports `/glintwork diagnostics` writes (see [Troubleshooting](/docs/troubleshooting)) |
+| `config.yml.v<N>.bak` | The previous `config.yml`, kept beside the file when an update brings it to a newer layout. `<N>` is the old `config-version` |
+
+## Default files
+
+A file that does not exist is written from the copy inside the plugin jar at the next start or reload, byte for
+byte. To get a file back in its shipped state, delete it and run `/glintwork reload`.
+
+Default enchantment files follow a different rule: each one is written once, at a server start, and
+`received-enchantments.txt` remembers it. An update that ships a new enchantment adds its file at the next start,
+and never touches a file you already have.
+
+## config-version
+
+Every settings file and every enchantment file holds `config-version`, the layout version of the file. Leave it as
+it is. Language files have no such key.
+
+| File | What the version does |
+| --- | --- |
+| `config.yml` | When an update ships a newer layout, the keys your file lacks are added with their comments, your own keys and values are kept, the version is raised and the previous file is kept as `config.yml.v<N>.bak`. A file without the key counts as older than every layout. A file that is newer than the plugin is read as it is, and a warning is logged |
+| `categories.yml`, `groups.yml`, `tinkerer.yml`, `heads.yml`, `menus/shop.yml`, `menus/info.yml` | A file whose version is above the one the plugin knows is not read, and counts as a file with a mistake. A file without the key reads as the current version |
+| `enchantments/*.yml` | See [Writing an enchantment](/docs/writing-enchantments) |
+
+A key you leave out of `config.yml` has its shipped value, with one exception: without
+`enchanting.base-limit` the base is `enchanting.limit` (see [config.yml](/docs/configuration/config-yml)).
+
+## Check and reload
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork validate` | `glintwork.admin.validate` | Reads every file as it is on disk and lists each problem, one line each, with the file name first. It puts nothing in effect |
+| `/glintwork reload` | `glintwork.admin.reload` | Reads every file again and puts each file that reads without an error in effect |
+
+`/gw` is an alias of `/glintwork`.
+
+`/glintwork validate` reads `groups.yml`, `categories.yml`, every file in `enchantments`, `config.yml`,
+`menus/shop.yml`, `tinkerer.yml`, `menus/info.yml` and `heads.yml`. It answers that there are no errors, or the number of problems followed by the
+lines:
+
+```text
+No errors. A reload would put every file in effect.
+```
+
+```text
+2 errors:
+```
+
+The count includes warnings, such as an enchantment in `tinkerer.yml` that matches nothing or a shop item
+priced in `money` while no economy is named. Language files are not part of the check: the console names their
+problems when they are read.
+
+### A file with a mistake
+
+Each file is judged on its own.
+
+| When | What happens to a file with a mistake |
+| --- | --- |
+| At `/glintwork reload` | The file is not applied and the last working version stays in effect. Every other file is still read and applied. The console names each mistake with its file and key, and the command answers that a file has errors |
+| At `/glintwork reload`, for a new enchantment file | The file is not loaded. An enchantment file that was in effect keeps its last working definition |
+| When the server starts, in `config.yml`, `categories.yml`, `groups.yml`, `tinkerer.yml`, `heads.yml`, `menus/shop.yml` or `menus/info.yml` | Glintwork logs the mistake and disables itself until the file is fixed |
+| When the server starts, in an enchantment file | That enchantment is left out and the others load |
+| In a language file | The file is skipped with a warning and its messages are shown in another language |
+
+`categories.yml`, `groups.yml`, `tinkerer.yml`, `heads.yml` and the two menu files are read strictly: a key the file
+does not have, such as a misspelled one, is a mistake, and the message suggests the closest key. `config.yml` ignores
+a key it does not know, except under `shop.items`, where an unknown item is a warning.
+
+After a reload that worked, the command answers:
+
+```text
+Every file is read and in effect.
+```
+
+After one that left a file out:
+
+```text
+A file has errors, listed in the console. A file that was in effect keeps what it had. A new file with errors is not loaded.
+```
+
+A reload also redraws the menus players have open, takes away the allies of enchantments that are now switched
+off or gone, and drops an enchantment whose file was deleted.
+
+## Changes that need a restart
+
+`/glintwork reload` applies everything except the following.
+
+| Change | Why |
+| --- | --- |
+| `locale.default` and `locale.per-player` in `config.yml` | Read when the server starts. The language files themselves are read again at a reload |
+| `economy.provider` and `economy.currency` in `config.yml` | Read when the server starts. A reload that finds them changed logs a warning that asks for a restart |
+| `metrics.enabled` in `config.yml` | Read when the server starts |
+| A new category in `categories.yml` | The category is in effect after a reload, but its shop button shows only after a restart |
+| A new default enchantment file from an update | Written at a server start |
+
+<Cards>
+  <Card title="config.yml" href="/docs/configuration/config-yml" description="Every key of the main settings file." />
+  <Card title="Language" href="/docs/configuration/language" description="Messages, translations and per-player language." />
+  <Card title="Protection, friends and metrics" href="/docs/configuration/protection-and-friends" description="How effects respect other plugins, who counts as a friend, and what is sent." />
+  <Card title="Troubleshooting" href="/docs/troubleshooting" description="Explain, validate, reload and diagnostics." />
+</Cards>

@@ -1,0 +1,163 @@
+---
+title: categories.yml
+description: The keys of plugins/Glintwork/categories.yml, which defines the tiers enchantments are sold in, their prices and the ranges a book is drawn from.
+---
+
+`categories.yml` defines the tiers enchantments are offered in. A category sets what one random book costs in the
+shop, the ranges its level, success percent and destroy percent are drawn from, how rare it is and the color of
+its enchantments. An enchantment names the categories it is sold in with the `categories` key of its own file
+(see [Writing an enchantment](/docs/writing-enchantments)).
+
+`/glintwork reload` applies the file. A file with a mistake is not applied and the last categories stay in
+effect, and at a server start a mistake disables Glintwork until it is fixed (see
+[Configuration overview](/docs/configuration)). The file is read strictly: a key it does not have is a mistake.
+
+## Keys
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file. Leave it as it is |
+| `categories` | Four categories | One entry for each category. The file needs at least one |
+
+Each entry under `categories` is the id of a category: lower case letters, digits and underscores, starting with a
+letter. It has these keys:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `rarity` | Required | How rare the category is, 0 to 1000000000. A higher number is rarer |
+| `cost` | Required | The price of one book, 0 to 1000000000, in the currency below |
+| `currency` | Required | `xp_levels`, `xp_points` or `money`. `money` needs an economy plugin (see [Money, XP and the review list](/docs/shop/payments)) |
+| `success` | Required | The range a book's success percent is drawn from, 0 to 100 |
+| `destroy` | Required | The range a book's destroy percent is drawn from, 0 to 100: the chance that a book that fails destroys |
+| `levels` | Required | The range a book's level is drawn from, 1 to 255 |
+| `color` | `white` | The color of the category: a color name such as `gold`, or `"#RRGGBB"` in quotes |
+| `lost-book` | The price of a book | The lost book of the category in the shop. Every key beneath it is optional |
+| `lost-book.enabled` | `true` | `false` keeps the lost book of the category out of the shop |
+| `lost-book.cost` | The `cost` of the category | The price of one lost book, 0 to 1000000000 |
+| `lost-book.currency` | The `currency` of the category | The currency of that price |
+
+A range is written as `{min: 40, max: 90}`, with both ends, or as one number for a fixed value. `max` may not be
+below `min`.
+
+## What the keys decide
+
+- **Rarity.** Item lore is colored and sorted by the rarest category that offers an enchantment (see
+  `lore.color-by-category` and `lore.sort` in [config.yml](/docs/configuration/config-yml)). The scrambler draws
+  the new rates of a book from the ranges of the rarest category that offers its enchantment. Of two categories
+  with equal rarity, the one whose id comes first in the alphabet counts as the rarer.
+- **Cost and currency.** A click on the category button of the shop buys one random enabled book of the category
+  at this price. See [The shop](/docs/shop).
+- **Success, destroy and levels.** A bought book, and the book a lost book opens into, has a level, a success
+  percent and a destroy percent drawn from these ranges. See
+  [Enchantment books and lost books](/docs/shop/books).
+- **Color.** The color of the category name and, while `lore.color-by-category` is on, of the lore line of its
+  enchantments.
+
+The display name of a category is not in this file. It is `category.<id>.name` in the language file (see
+[Language](/docs/configuration/language)).
+
+## Shipped content
+
+| Category | Rarity | Cost | Success | Destroy | Levels | Color |
+| --- | --- | --- | --- | --- | --- | --- |
+| `common` | 1 | 20 XP levels | 40 to 90 | 0 to 10 | 1 to 2 | `gray` |
+| `rare` | 2 | 40 XP levels | 35 to 70 | 10 to 25 | 2 to 3 | `aqua` |
+| `legendary` | 3 | 60 XP levels | 25 to 50 | 15 to 35 | 3 to 5 | `gold` |
+| `mythical` | 10 | 120 XP levels | 1 to 15 | 20 to 95 | 1 to 10 | `light_purple` |
+
+No shipped category has a `lost-book` section, so a lost book costs what a book of its category costs.
+
+```yaml title="plugins/Glintwork/categories.yml"
+config-version: 1
+
+categories:
+  common:
+    rarity: 1
+    cost: 20
+    currency: xp_levels
+    success: {min: 40, max: 90}
+    destroy: {min: 0, max: 10}
+    levels: {min: 1, max: 2}
+    color: gray
+  rare:
+    rarity: 2
+    cost: 40
+    currency: xp_levels
+    success: {min: 35, max: 70}
+    destroy: {min: 10, max: 25}
+    levels: {min: 2, max: 3}
+    color: aqua
+  legendary:
+    rarity: 3
+    cost: 60
+    currency: xp_levels
+    success: {min: 25, max: 50}
+    destroy: {min: 15, max: 35}
+    levels: {min: 3, max: 5}
+    color: gold
+  mythical:
+    rarity: 10
+    cost: 120
+    currency: xp_levels
+    success: {min: 1, max: 15}
+    destroy: {min: 20, max: 95}
+    levels: {min: 1, max: 10}
+    color: light_purple
+```
+
+## Example: a cheaper lost book
+
+This category sells its books for 40 XP levels and its lost book for 10. Set `enabled: false` under `lost-book`
+to keep the lost book out of the shop while the category still sells books.
+
+```yaml title="plugins/Glintwork/categories.yml"
+categories:
+  rare:
+    rarity: 2
+    cost: 40
+    currency: xp_levels
+    success: {min: 35, max: 70}
+    destroy: {min: 10, max: 25}
+    levels: {min: 2, max: 3}
+    color: aqua
+    lost-book: {cost: 10}
+```
+
+## Adding or removing a category
+
+<Steps>
+<Step>
+
+### Add the category
+
+Add an entry under `categories` with its keys.
+
+</Step>
+<Step>
+
+### Place its button
+
+Add an entry of the same id under `categories` in `menus/shop.yml`, with a `slot` and a `material` (see
+[Menus](/docs/configuration/menus)). A category with no entry there is not sold in the shop, and
+`/glintwork validate` says so.
+
+</Step>
+<Step>
+
+### Name it
+
+Add `category.<id>.name` to `lang/en.yml`.
+
+</Step>
+<Step>
+
+### Restart the server
+
+`/glintwork reload` puts the category in effect, so enchantments can name it. Its shop button shows after a
+restart.
+
+</Step>
+</Steps>
+
+A category that `menus/shop.yml` places but `categories.yml` no longer has is left out of the shop, with a warning.
+A category button shows the `unavailable` item of `menus/shop.yml` while no enchantment of the category is enabled.

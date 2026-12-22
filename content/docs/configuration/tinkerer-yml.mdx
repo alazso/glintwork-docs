@@ -1,0 +1,125 @@
+---
+title: tinkerer.yml
+description: The keys of plugins/Glintwork/tinkerer.yml, which sets what the tinkerer pays for enchantment books and enchanted items.
+---
+
+`tinkerer.yml` sets what the tinkerer pays for enchantment books and enchanted items. Players open the tinkerer
+with `/glintwork tinkerer` or the tinkerer button of the shop, pick items in their own inventory and sell them all
+with one click. See [The tinkerer](/docs/shop/tinkerer) for the menu itself.
+
+`/glintwork reload` applies the file. A file with a mistake is not applied and the tinkerer keeps its last rates,
+and at a server start a mistake disables Glintwork until it is fixed (see
+[Configuration overview](/docs/configuration)). The file is read strictly: a key it does not have is a mistake.
+
+## How a payout is counted
+
+One item pays `base`, plus `per-level` for every level of each enchantment it holds. An enchantment listed under
+`enchantments` pays its own amount per level instead. A stack pays the amount of one item for each item in it. An
+item that would pay nothing cannot be sold.
+
+With the shipped file:
+
+| Item sold | Payout |
+| --- | --- |
+| A book of level III | `25 + 3 * 25` = 100 experience points in a bottle |
+| A sword with one Glintwork enchantment at level II and Sharpness V | `0 + 2 * 10 + 5 * 10` = 70 experience points in a bottle |
+| A pickaxe with Mending | `0 + 1 * 40` = 40 experience points in a bottle |
+| An item whose only enchantment is Curse of Vanishing | Nothing, so it cannot be sold |
+
+## Keys
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file. Leave it as it is |
+| `currency` | `money` | The currency of the reward `currency`: `xp_levels`, `xp_points` or `money`. `money` needs an economy plugin (see [Money, XP and the review list](/docs/shop/payments)) |
+| `mystery-dust-percent` | `30` | The percent of each mystery dust the reward `mystery-dust` pays, 1 to 100 |
+| `books` | See below | The rates of enchantment books of Glintwork, and those of CrazyEnchantments it reads. A book holds one enchantment |
+| `items` | See below | The rates of items with enchantments of Glintwork, vanilla enchantments, or both. A vanilla enchanted book counts as an item |
+
+`books` and `items` each have these keys:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `reward` | `xp-bottle` | What the item is paid in: `xp-bottle`, `mystery-dust` or `currency`. `mystery-dust` is for `books` only |
+| `base` | `25` for books, `0` for items | The amount every such item pays, 0 to 1000000000 |
+| `per-level` | `25` for books, `10` for items | The amount for each level of an enchantment that `enchantments` does not name, 0 to 1000000000 |
+| `enchantments` | `{}` for books, three entries for items | The amount per level of single enchantments, 0 to 1000000000 each |
+
+`currency`, `mystery-dust-percent`, `books`, `items`, `reward`, `base` and `per-level` must be in the file.
+`enchantments` may be left out. Every amount is a whole number.
+
+### Rewards
+
+| Reward | What the player gets |
+| --- | --- |
+| `xp-bottle` | A bottle of experience that holds the amount in experience points. A right click drinks it |
+| `mystery-dust` | The amount in mystery dust, each of `mystery-dust-percent`. Books only (see [Dust](/docs/shop/dust)) |
+| `currency` | The amount in the currency of the `currency` key |
+
+### Naming an enchantment
+
+Under `enchantments`, name a Glintwork enchantment by its id, such as `viper`, and a vanilla one by its key, such
+as `minecraft:sharpness`. An entry that is neither a Glintwork enchantment nor an enchantment of the server
+matches nothing, so the enchantment it meant pays `per-level`. That is a warning, not a mistake: the file is still
+applied, and the console and `/glintwork validate` name the entry and suggest the key it may have meant, such as
+`minecraft:mending` for `mending`.
+
+## Shipped content
+
+```yaml title="plugins/Glintwork/tinkerer.yml"
+config-version: 1
+
+# The currency of the reward currency: xp_levels, xp_points or money. money needs an economy plugin.
+currency: money
+
+# The percent of each mystery dust the reward mystery-dust pays, 1 to 100.
+mystery-dust-percent: 30
+
+# Enchantment books of Glintwork, and those of CrazyEnchantments it reads. A book holds one enchantment.
+books:
+  reward: xp-bottle
+  base: 25
+  per-level: 25
+  enchantments: {}
+
+# Items with enchantments of Glintwork, vanilla enchantments, or both. A vanilla enchanted book counts as an item.
+items:
+  reward: xp-bottle
+  base: 0
+  per-level: 10
+  enchantments:
+    minecraft:mending: 40
+    minecraft:binding_curse: 0
+    minecraft:vanishing_curse: 0
+```
+
+Both kinds pay in bottles of experience, so the shipped `currency` and `mystery-dust-percent` are not used until
+you change a `reward`. Mending pays 40 a level, and the two curses pay nothing.
+
+## Example: books for mystery dust, items for money
+
+```yaml title="plugins/Glintwork/tinkerer.yml"
+config-version: 1
+
+currency: money
+mystery-dust-percent: 30
+
+books:
+  reward: mystery-dust
+  base: 1
+  per-level: 0
+  enchantments:
+    viper: 1
+
+items:
+  reward: currency
+  base: 0
+  per-level: 50
+  enchantments:
+    minecraft:mending: 200
+    minecraft:binding_curse: 0
+    minecraft:vanishing_curse: 0
+```
+
+Every book pays one mystery dust of 30 percent, and a Viper book pays one more for each of its levels. An
+enchanted item pays 50 of the economy's money for each level it holds, and 200 for Mending.
