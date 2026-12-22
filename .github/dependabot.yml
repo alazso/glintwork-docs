@@ -1,0 +1,25 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      docs-stack:
+        patterns:
+          - "*"
+    ignore:
+      # @types/node follows the Node 24 base image of the Dockerfile.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # fumadocs-ui is the npm alias npm:@fumadocs/base-ui, which Dependabot does not update, and it requires
+      # the exact fumadocs-core version of its own release. Both move together by hand.
+      - dependency-name: "fumadocs-core"
+      # fumadocs-mdx moves with fumadocs-core and fumadocs-ui.
+      - dependency-name: "fumadocs-mdx"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
