@@ -1,0 +1,235 @@
+---
+title: Slot limits, slot crystals and protection crystals
+description: How many enchantments an item holds and where that number comes from, how slot crystals raise it, and how protection crystals keep an item through a death.
+---
+
+Each item holds a limited number of enchantments. A slot crystal gives one item one more place, and a protection
+crystal keeps one item with its player through a death.
+
+## Slot limits
+
+Three numbers make the limit of an item:
+
+| Number | Where it comes from | Default |
+| --- | --- | --- |
+| Base | The places every item has: `enchanting.base-limit`, or the highest `glintwork.base-limit.<n>` the player has when that is higher | 8 |
+| Item value | Stored on the item: one up for each slot crystal, one down for each fail of a book for a new enchantment that did not destroy, while `books.fail-takes-slot` is on | 0 |
+| Maximum | The most an item ever holds: `enchanting.limit`, or the highest `glintwork.limit.<n>` the player has when that is higher, and at least the base | 10 |
+
+The limit is the base plus the item value, but never more than the maximum and never below 0. With the defaults a
+fresh item holds 8 enchantments, two slot crystals raise that to 10, and a third is refused.
+
+- Raising the level of an enchantment the item already has needs no free place.
+- `enchanting.count-vanilla` makes vanilla enchantments take places too.
+- Books, `/glintwork add`, `/glintwork give`, slot crystals and the blacksmith all ask the same rules.
+
+### Config keys
+
+These keys are in the `enchanting` and `books` sections of `config.yml`. `/glintwork reload` applies them.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `enchanting.base-limit` | `8` | The places for enchantments every item has, 0 to 1000 |
+| `enchanting.limit` | `10` | The most enchantments one item holds, 0 to 1000, whatever slot crystals gave it |
+| `enchanting.count-vanilla` | `false` | Whether vanilla enchantments take a place under the limit |
+| `books.fail-takes-slot` | `true` | Whether a book for a new enchantment that fails without destroying takes one place of the item. A raise that fails never takes a place |
+
+```yaml title="plugins/Glintwork/config.yml"
+enchanting:
+  base-limit: 8
+  limit: 10
+  count-vanilla: false
+```
+
+Two cases produce a console warning on each load and reload:
+
+- **`enchanting.base-limit` is missing.** The base is then `enchanting.limit`, so every item has that many places and
+  a slot crystal adds none. Set `enchanting.base-limit` below `enchanting.limit` for slot crystals to add places.
+- **`enchanting.base-limit` is above `enchanting.limit`.** The maximum becomes the base, an item without lost places
+  has that many, and a slot crystal only gives back places failed books took.
+
+### Limit permissions
+
+A permission only raises a number, never lowers it.
+
+| Permission | What it does |
+| --- | --- |
+| `glintwork.base-limit.<n>` | Sets the base to `n` for this player when `n` is higher than `enchanting.base-limit` |
+| `glintwork.limit.<n>` | Sets the maximum to `n` for this player when `n` is higher than `enchanting.limit` |
+
+- Give a VIP group `glintwork.base-limit.10` and `glintwork.limit.15`, and their items start at 10 and reach 15 with
+  crystals. Under the defaults `glintwork.limit.5` changes nothing.
+- A base above the maximum lifts the maximum to the base: `glintwork.base-limit.12` alone gives 12 places, and slot
+  crystals then add none until a `glintwork.limit.<n>` above 12 raises the maximum.
+- Only permissions a player has with the value true count. Where a player has several, the highest number wins.
+- The number is a whole number from 0 to 1000, written in digits. Anything else, such as `glintwork.limit.ten`, is
+  ignored.
+- The numbers count for the player who applies the book or the crystal, or who combines at the blacksmith, so an
+  item handed to another player follows that player's numbers. Slot crystals used beyond a player's maximum give a
+  player with a lower maximum nothing.
+- `/glintwork add` and `/glintwork give` use the numbers of the player whose item it is, while the bypass and
+  enchantment permissions are those of the sender.
+
+These permissions are not listed in the plugin's permission list, so a permissions plugin does not suggest them.
+Type them by hand.
+
+### /glintwork limit
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork limit` | `glintwork.player.limit` | Shows the limit of the item in your main hand and where its numbers come from |
+| `/glintwork limit <player>` | `glintwork.admin.limit` | Shows the same for the item another player holds, with that player's permissions |
+
+Every player has `glintwork.player.limit` unless you take it away. Operators have `glintwork.admin.limit`. The
+command prints five lines:
+
+```text
+Enchantment limit of the diamond_sword Steve holds
+Base: 8 from enchanting.base-limit in config.yml
+Item: +1 from slot crystals and failed books
+Maximum: 10 from enchanting.limit in config.yml
+Limit: 9, used 3, free 6
+```
+
+The base and the maximum lines name the config key or the permission that set the number, or say that the base
+lifted the maximum. A player who holds nothing gets a line saying so, and an item with data of a newer Glintwork
+shows a line saying so in place of the numbers. The command only reads, so it also works while Glintwork stands by.
+The lines are in `lang/en.yml` under `command.limit`.
+
+When a book or a command is refused because an item is full, the message names the same numbers: the limit, the
+base, the item value and the maximum.
+
+## Slot crystals
+
+A slot crystal (prismarine crystals) gives one item one more place. A player picks it up in the inventory and clicks
+it on a single item in their own inventory. One crystal leaves the stack on the cursor and the item keeps everything
+it has, with an item value one higher. On an item that lost places to failed books, the crystal gives one of them
+back first.
+
+| What happens | What the player gets |
+| --- | --- |
+| A slot crystal on a single item that can hold enchantments | The new limit and the maximum in a chat line. One crystal is used up |
+| A slot crystal on an item that lost more places than its base, so it still has none afterwards | A chat line with how many more crystals give it its first place. One crystal is used up and the item value goes up |
+| A slot crystal on an item whose limit is at the maximum | A chat line with the limit and the maximum. Nothing is taken |
+| A slot crystal on an item no item group holds, such as a dirt block | A chat line saying the crystal goes on an item that can hold enchantments, and the click swaps the two items as usual |
+| A slot crystal on an enchantment book | A chat line, and the click swaps the two items as usual |
+| A slot crystal on a stack, in the creative inventory, or on an item with data of a newer Glintwork | A chat line. Nothing is taken |
+| A slot crystal on an item with an enchantment, a protection or an item value in a chest, another container or the crafting grid | A chat line asking to move the item, and the click swaps the two items as usual. Any other item there swaps without a line |
+| A slot crystal on a dust, a lost book, a scroll, a scrambler, another crystal or a bottle of experience | An ordinary click |
+| A click while an exchange of the player is still running | A chat line asking to try again. Nothing is taken |
+
+An item can hold enchantments when its type is in a group of [groups.yml](/docs/configuration/groups-yml).
+
+### Giving slot crystals
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork slotcrystal [amount] [player]` | `glintwork.admin.slotcrystal` | Gives slot crystals to the named player, or to you when no player is named |
+
+`amount` is 1 to 64, and 1 when left out. The name, lore and messages of the slot crystal are in `lang/en.yml` under
+`slot-crystal`.
+
+## Protection crystals
+
+A protection crystal (an echo shard) keeps one item with its player through a death. A player picks it up in the
+inventory and clicks it on a single item in their own inventory: an item of a type that some group of `groups.yml`
+holds, or one that has a Glintwork enchantment. One crystal leaves the stack on the cursor and the item is protected
+in its slot.
+
+A protected item shows the line `lore.protection-crystal` of `lang/en.yml` ("Kept on death"). This is a different
+line and a different protection from the white scroll line ("Protected from one destroy"). An item can hold both; see
+[Scrolls and the scrambler](/docs/shop/scrolls).
+
+| What happens | What the player gets |
+| --- | --- |
+| A crystal on a single item in the inventory | A chat line. One crystal is used up and the item is protected |
+| A crystal whose success chance fails | A chat line saying it failed. One crystal is used up and the item stays as it was |
+| A crystal on an item a crystal protects already | A chat line saying so. Nothing is taken |
+| A crystal on a stack, in the creative inventory, or on an item with data of a newer Glintwork | A chat line saying why. Nothing is taken |
+| A crystal on an item in a chest, another container or the crafting grid | The click swaps the two items as usual, with a chat line when the item has a Glintwork enchantment or is protected |
+| A crystal on an enchantment book, or on an item no group holds and without a Glintwork enchantment | A chat line, and the click swaps the two items as usual |
+| A crystal on a dust, a lost book, a scroll, a scrambler, another crystal or a bottle of experience | An ordinary click |
+| A click while an exchange of the player is still running | A chat line asking to try again. Nothing is taken |
+
+### Keeping gear on death
+
+When the player dies, every protected item that would drop stays in the inventory instead, and the player has it
+again after respawning. A protected item on the cursor, or in the crafting grid of the inventory or of an open
+crafting table, is kept too when the main inventory (the 36 slots without armor and off hand) has a free slot for it
+after the death. One that finds no free slot drops like an unprotected item and keeps its protection.
+
+The protection is stored on the item alone and the server saves the kept items with the player, so a server restart
+between the death and the respawn loses nothing.
+
+### Protection crystal settings
+
+The `protection-crystals` section of `config.yml` sets the rules. `/glintwork reload` applies it.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `protection-crystals.success` | `100` | The percent chance, 0 to 100, that a crystal protects the item. A crystal that fails is used up and the item stays as it was |
+| `protection-crystals.lose-protection-on-death` | `true` | Whether a kept item loses its protection (and its line) once the death is final, so one crystal saves an item once. Off, the item stays protected for every death |
+
+```yaml title="plugins/Glintwork/config.yml"
+protection-crystals:
+  success: 100
+  lose-protection-on-death: true
+```
+
+### Other plugins and edge cases
+
+- **keepInventory and cancelled deaths.** When keepInventory is on (the game rule, or a plugin that turns it on for
+  that death at any priority), the whole inventory stays: no item is moved, nothing is duplicated, and no protection
+  is used up. A death another plugin cancels uses up no protection either. A protection is used up at the `MONITOR`
+  priority, once the death stands.
+- **Graves and death chests.** Glintwork moves the protected items out of the drops at the `HIGH` priority of the
+  death event. A plugin that collects drops at `HIGHEST` or `MONITOR` gets everything except the protected items,
+  which stay with the player. A plugin that takes the drops at a lower priority than `HIGH` takes the protected
+  items too.
+- **Plugins that copy the inventory.** A graves or death chest plugin must collect from the drops of the event. One
+  that copies the whole inventory and clears it gets a second copy of each protected item, because the server gives
+  the kept items back as well.
+- **Containers are not looked into.** A shulker box or bundle with protected items inside drops as usual, together
+  with what it holds.
+- **What is not kept.** A protected item in the input slots of another menu, such as an anvil, a grindstone or a
+  smithing table, drops as usual. An item in the inventory that the server leaves out of the drops, such as one with
+  curse of vanishing, is not kept.
+
+### Giving protection crystals
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork protectioncrystal [amount] [player]` | `glintwork.admin.protectioncrystal` | Gives protection crystals to the named player, or to you when no player is named |
+
+`amount` is 1 to 64, and 1 when left out. The name, lore and messages of the protection crystal are in
+`lang/en.yml` under `protection-crystal`.
+
+## Crystals in the shop
+
+The shop sells both crystals on its crystals page, one at a time. A player needs `glintwork.player.shop` and
+`glintwork.player.shop.crystals` to see the crystals button and to buy. Each crystal has an entry under `shop.items`
+in `config.yml`:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `shop.items.slot-crystal` | `{enabled: true, cost: 50, currency: xp_levels}` | The slot crystal the shop sells |
+| `shop.items.protection-crystal` | `{enabled: true, cost: 40, currency: xp_levels}` | The protection crystal the shop sells |
+
+Inside an entry, `enabled: false` keeps the item out of the shop, `cost` is the price of one crystal from 0 to
+1000000000 (0 gives it for free) and `currency` is `xp_levels`, `xp_points` or `money`. See [The shop](/docs/shop)
+and [Money, XP and the review list](/docs/shop/payments).
+
+## Limits
+
+- A crystal goes on one item at a time, in the player's own inventory, outside creative mode.
+- From the console, the give commands need a player name. What does not fit in the inventory of the player drops at
+  their feet. Operators have both give permissions by default.
+- Crystals cannot be placed, thrown, handed to an allay or used up in a crafting grid or any other station, and no
+  book, dust or scroll is applied to one.
+- The blacksmith does not move an item value or a protection from the second item to the first; see
+  [The blacksmith](/docs/shop/blacksmith).
+- Slot crystals and protection crystals made by CrazyEnchantments work the same way, an item from CrazyEnchantments
+  keeps the places it lost or gained there, and an item CrazyEnchantments protected is kept on death. See
+  [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+- While Glintwork stands by because CrazyEnchantments is on the server, it applies no crystal, keeps no item on
+  death and the give commands give nothing. The game still cannot use up Glintwork's own crystals.

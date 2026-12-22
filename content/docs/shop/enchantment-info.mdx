@@ -1,0 +1,146 @@
+---
+title: Enchantment info
+description: How players look up what an enchantment does with the info menu, its search, /glintwork info, /glintwork list and a right click with a book.
+---
+
+Players look up what the enchantments do in four ways: the info menu, `/glintwork info <enchantment>` in chat,
+`/glintwork list`, and a right click with an enchantment book in the hand. All four read the enchantment files in
+effect, so `/glintwork reload` shows the new numbers the next time a page is drawn or a command runs.
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork info` | `glintwork.player.info` | Opens the info menu |
+| `/glintwork info <enchantment>` | `glintwork.player.info` | Prints the details of one enchantment in chat |
+| `/glintwork list [page]` | `glintwork.player.list` | Prints the enabled enchantments, ten to a page |
+
+Every player has both permissions by default, through `glintwork.player.*`.
+
+## The info menu
+
+`/glintwork info` opens the menu, and so does the Enchantment info button of the [shop](/docs/shop). Opened from
+the shop, its Back button returns to the shop.
+
+The first page lists the item groups of `groups.yml`, each with the number of its enabled enchantments. A click on
+a group shows its enchantments, a page at a time, sorted by name. The shipped layout shows 28 entries to a page.
+
+The item of an enchantment shows:
+
+- its name, in the color of the rarest category that offers it, or in yellow when no category does,
+- what it does,
+- its levels ("1 to `<max>`", or "1 only"),
+- the item groups it goes on,
+- the categories that offer it, each in its color, or "no category",
+- the enchantments it cannot share an item with, whichever of the two files lists the conflict,
+- for each trigger, its chance at every level from level 1 up.
+
+An enchantment with no trigger says it always acts while its item is worn or held. So does one that also gives
+something for as long as its item is worn or held, through `passive` or through an `interval` trigger whose chance
+is 100 at every level; such an `interval` trigger gets no chance line of its own. A chance shows at most two
+decimals. Long lines are cut at their spaces to fit the item.
+
+### Which enchantments are listed where
+
+- An enchantment with `enabled: false` is not shown anywhere.
+- An enchantment appears once under each item group its file names and once under each group those include in
+  `groups.yml`, since it goes on their items too: one for `armor` is also under Helmets, Chestplates, Leggings and
+  Boots.
+- A group with no enabled enchantment is left out.
+- A group that an enchantment file names and `groups.yml` lacks is listed after the others.
+
+### Search
+
+The Search button asks for a part of a name. A Java player types it into the name field of an anvil. A Bedrock
+player who joined through Floodgate or Geyser types it in chat. The menu then shows every enabled enchantment
+whose name in the language of the player, or whose id, holds the text, in any case. Searching again from a result
+page starts with the last text.
+
+- An empty answer is refused with "Type at least one letter."
+- The question ends after 30 seconds, when the player closes the anvil or types the cancel word (`cancel`), or
+  when the player leaves. After a cancel or the 30 seconds, the menu the search started from opens again.
+- When nothing matches, the menu shows the "Nothing to show" item.
+
+Searching needs `glintwork.player.info`.
+
+## /glintwork info in chat
+
+`/glintwork info <enchantment>` prints the same details in chat: the name and the id, the description, the levels,
+the item groups, the categories, the conflicts and the chances. The id completes with Tab, from the enabled
+enchantments.
+
+```text
+/glintwork info viper
+```
+
+An unknown id gets "There is no enchantment `<enchantment>`.", and a switched off enchantment gets
+"`<enchantment>` is switched off."
+
+From the console, `/glintwork info` without an id opens no menu and asks for an enchantment instead.
+
+## /glintwork list
+
+`/glintwork list [page]` prints the enabled enchantments, ten to a page, sorted by name, each with its highest
+level. The header shows the number of enchantments, the page and the number of pages.
+
+- Hovering a name shows its details.
+- A click on a name runs `/glintwork info` for it. For a player without `glintwork.player.info`, a name still
+  shows its details, but a click runs nothing.
+- While there is a next page, the last line shows its command, and a click on the command opens that page.
+
+With no enabled enchantment the command prints "No enchantment is enabled."
+
+The full table of the shipped enchantments is on the [Enchantment list](/docs/enchantments).
+
+## Right-clicking a book
+
+A right click with an enchantment book in the main hand or the off hand tells the player in chat what the
+enchantment does:
+
+```text
+Viper III: <what the enchantment does>
+```
+
+This works for a Glintwork book and for a CrazyEnchantments book that Glintwork reads. For a book whose
+enchantment no file defines, or whose file has `enabled: false`, the line says so instead.
+
+- The click changes nothing else: the book is not used.
+- A block that answers a click (a chest, a door, a lectern) still gets the click, and the line is not shown unless
+  the player sneaks.
+- The line shows at most once a second for each player.
+- Lost books, dust, scrolls and vanilla books are not affected.
+- It needs `glintwork.player.info`, and a spectator gets no line.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `info.book-right-click` | `true` | Whether a right click with a book shows its description. `/glintwork reload` applies it |
+
+```yaml title="plugins/Glintwork/config.yml"
+info:
+  book-right-click: true
+```
+
+## While Glintwork stands by
+
+The menu, `/glintwork info` and `/glintwork list` only read, so they keep working while Glintwork stands by
+because CrazyEnchantments is on the server. The right click with a book says nothing in that state.
+
+## Layout and texts
+
+`menus/info.yml` places the menu: the rows, the filler, the item of an enchantment, the item of each item group
+under `groups`, the slots of the list, the item and the slot shown when nothing matches, and the Back, page,
+Search and Close buttons. It holds no text. See
+[menus/shop.yml and menus/info.yml](/docs/configuration/menus).
+
+The texts are in `lang/en.yml`:
+
+| Section | What it holds |
+| --- | --- |
+| `gui.info` | The titles of the menu, the group button, the Search button, the question and the "Nothing to show" item |
+| `gui.footer` | The Back, Previous page, Next page and Close buttons |
+| `gui.prompt` | The lines of the search question: the hint, the cancel word, and the lines for a cancelled or timed out question |
+| `info` | The details of an enchantment, the names of the triggers under `info.trigger`, the line of a right click (`info.book`) and the list (`info.list`) |
+| `group` | The names of the item groups |
+| `enchant.<id>` | The name and the description of each enchantment |
+
+`/glintwork reload` applies both files, and `/glintwork validate` checks `menus/info.yml`. At a reload, a
+`menus/info.yml` with a mistake is not applied and the menu keeps its last layout. When the server starts, a
+mistake in it disables Glintwork until it is fixed, as one in `menus/shop.yml` does. The log names the mistake.

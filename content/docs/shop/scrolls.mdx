@@ -1,0 +1,208 @@
+---
+title: Scrolls and the scrambler
+description: White, black and transmog scrolls change the item they are clicked on, and the scrambler gives an enchantment book new success and destroy percents.
+---
+
+A scroll changes the item it is clicked on, and a scrambler gives an enchantment book new rates. All four are used
+the same way: a player picks the item up in the inventory and clicks it on a single item in their own inventory.
+
+## The three scrolls
+
+| Kind | Item | What it does |
+| --- | --- | --- |
+| White scroll | Paper | Protects the item: the next book that would destroy it or take an enchantment off it uses up the protection and leaves the item as it was |
+| Black scroll | Black dye | Takes one random enchantment off the item and gives it back as a book at its level |
+| Transmog scroll | Amethyst shard | Puts the enchantment lines of the item in order and shows their number after its name |
+
+One scroll leaves the stack on the cursor and the item changes in its slot.
+
+### White scroll
+
+A white scroll goes on an item of a type that some group of `groups.yml` holds, or on any item that has a Glintwork
+enchantment. While the item is protected it shows the line `lore.white-scroll` of `lang/en.yml` ("Protected from one
+destroy").
+
+The protection works once. The next book that fails and whose fail would destroy the item, or would take off the
+enchantment it raises (see `books.upgrade-destroy` in [config.yml](/docs/configuration/config-yml)), takes the
+protection and its line away instead, and the item stays as it was. The book is still used up. A book that succeeds,
+or fails without destroying, leaves the protection in place.
+
+A white scroll protection and a protection crystal are different protections. An item can hold both; see
+[Slot limits, slot crystals and protection crystals](/docs/shop/crystals).
+
+### Black scroll
+
+A black scroll draws one of the Glintwork enchantments of the item that are known and enabled, each as likely as the
+others, takes it off the item and gives a book of it at the level the item had. The success and destroy percents of
+the book are drawn from `scrolls.black` in `config.yml`. The book needs one free slot in the inventory.
+
+### Transmog scroll
+
+A transmog scroll writes the enchantment lines of the item again in the order of `lore.sort`, in the place they
+had, and leaves the lore of other plugins where it is. After the name of the item it shows the number of Glintwork
+enchantments, as `lore.count` of `lang/en.yml` writes it (` [3]` by default).
+
+- From then on the number follows every change: a book, a black scroll, a grindstone or a command.
+- When the last Glintwork enchantment goes, the number goes too and the item has the name it had before.
+- A transmog scroll on an item without an enchantment that still shows the number takes the number off and uses one
+  scroll.
+- A name that already ends with a number in the form of `lore.count`, such as an anvil name that kept it or a name
+  typed with the number, shows the number once. A transmog scroll on such a name uses one scroll and makes Glintwork
+  keep the number in step from then on.
+- An anvil name without the number, or a name cleared in the anvil, stops the number: later changes leave that name
+  alone until the next transmog scroll.
+
+### What a click with a scroll does
+
+| What happens | What the player gets |
+| --- | --- |
+| A white scroll on an item that is protected already | A chat line saying so. Nothing is taken |
+| A black scroll with no free slot for the book | A chat line asking for room. Nothing is taken |
+| A transmog scroll on an item that shows its lines in order and its number already | A chat line saying so. Nothing is taken |
+| A transmog scroll on an item whose Glintwork lines another plugin changed | A chat line saying so. Nothing is taken |
+| A scroll on a stack, in the creative inventory, or on an item that holds data of a newer Glintwork | A chat line saying why. Nothing is taken |
+| A scroll on an item in a chest, another container or the crafting grid | The click swaps the two items as usual, with a chat line when the item has a Glintwork enchantment or is protected |
+| A scroll on an enchantment book | A chat line, and the click swaps the two items as usual |
+| A white scroll on an item no group holds and without a Glintwork enchantment | A chat line, and the click swaps the two items as usual |
+| A black scroll on an item without a Glintwork enchantment that is known and enabled | A chat line, and the click swaps the two items as usual |
+| A transmog scroll on an item without a Glintwork enchantment and without a number after its name | A chat line, and the click swaps the two items as usual |
+| A scroll on a dust, a lost book, another scroll or another such item | An ordinary click |
+| A click while an exchange of the player is still running | A chat line asking to try again. Nothing is taken. One exchange runs at a time for each player |
+
+### Scroll settings
+
+The `scrolls.black` section of `config.yml` sets the book a black scroll gives. `/glintwork reload` applies it.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `scrolls.black.success` | `{min: 30, max: 70}` | The range the success percent of the book is drawn from, within 0 to 100 |
+| `scrolls.black.destroy` | `{min: 5, max: 20}` | The range the destroy percent of the book is drawn from, within 0 to 100 |
+
+A range needs `min`, `max` or both. A single number instead, such as `success: 100`, is a fixed percent. Every
+number of a range is as likely as the others.
+
+```yaml title="plugins/Glintwork/config.yml"
+scrolls:
+  black:
+    success: {min: 30, max: 70}
+    destroy: {min: 5, max: 20}
+```
+
+The white scroll and the transmog scroll have no settings of their own. The transmog scroll follows `lore.sort` and
+`lore.position`; see [config.yml](/docs/configuration/config-yml).
+
+### Giving scrolls
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork scroll <kind> [amount] [player]` | `glintwork.admin.scroll` | Gives scrolls to the named player, or to you when no player is named |
+
+`kind` is `white`, `black` or `transmog`. `amount` is 1 to 64, and 1 when left out.
+
+```text
+/glintwork scroll white
+/glintwork scroll black 4 Steve
+```
+
+## The scrambler
+
+A scrambler (a sunflower) gives an enchantment book a new success percent and a new destroy percent. The book keeps
+its enchantment and its level. Both percents are drawn from the ranges in `categories.yml` of the rarest category
+that offers the enchantment, the category whose color the enchantment shows on items. Every number of a range is as
+likely as the others, so the new rates can be better or worse than the old ones. See
+[categories.yml](/docs/configuration/categories-yml).
+
+In the click, one scrambler leaves the stack on the cursor and the book changes in its slot, before anything else
+happens. A sound plays and a chat line names the old and the new rates.
+
+### The animation
+
+After the book has changed, a small menu opens and shows the book with a few drawn rates, one after the other, until
+it lands on the rates the book now has. The menu only shows copies: nothing can be taken out of it or put in.
+Closing it, leaving the server or a server stop changes nothing, because the book in the inventory has its new rates
+already.
+
+The menu opens only while the player has no chest or other container open. Scramblers left on the cursor go back
+into the inventory first, and what does not fit drops at the player's feet, as when the inventory is closed. A
+player who used the scrambler in the inventory part of an open chest or another container keeps that container open
+and gets the sound and the chat line without the menu.
+
+### What a click with a scrambler does
+
+| What happens | What the player gets |
+| --- | --- |
+| A scrambler on a single book in the inventory | The new rates in a chat line. One scrambler is used up |
+| A scrambler on a stack of books | A chat line asking for a single book. Nothing is taken |
+| A scrambler on a book whose enchantment is unknown or switched off, or that no category offers | A chat line saying so. Nothing is taken |
+| A scrambler on a book in the creative inventory | A chat line. Nothing is taken |
+| A scrambler on a book in a chest, another container or the crafting grid | A chat line asking to move the book, and the click swaps the two items as usual |
+| A scrambler on an item with a Glintwork enchantment or a protection in a chest, another container or the crafting grid | A chat line saying the scrambler goes on a book, and the click swaps the two items as usual. Any other item there swaps without a line |
+| A scrambler on another item in the inventory that is no book | A chat line, and the click swaps the two items as usual |
+| A scrambler on a dust, a lost book, a scroll, another scrambler or a crystal | An ordinary click |
+| A click while an exchange of the player is still running | A chat line asking to try again. Nothing is taken. One exchange runs at a time for each player |
+
+### Scrambler settings
+
+The `scrambler` section of `config.yml` shapes the animation. `/glintwork reload` applies it.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `scrambler.animation` | `true` | Whether the menu opens after a scrambler is used. Off, the sound and the chat line are all the player gets |
+| `scrambler.animation-ticks` | `30` | How long the animation runs, in ticks, 2 to 200. 20 ticks are one second. The menu shows a new frame every 2 ticks |
+
+```yaml title="plugins/Glintwork/config.yml"
+scrambler:
+  animation: true
+  animation-ticks: 30
+```
+
+### Giving scramblers
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork scrambler [amount] [player]` | `glintwork.admin.scrambler` | Gives scramblers to the named player, or to you when no player is named |
+
+`amount` is 1 to 64, and 1 when left out.
+
+## Scrolls and scramblers in the shop
+
+The shop sells scrolls on its scrolls page and scramblers from its scrambler button, one at a time. A player needs
+`glintwork.player.shop` plus `glintwork.player.shop.scrolls` for scrolls and `glintwork.player.shop.scrambler` for
+scramblers. Each item has an entry under `shop.items` in `config.yml`:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `shop.items.white-scroll` | `{enabled: true, cost: 30, currency: xp_levels}` | The white scroll the shop sells |
+| `shop.items.black-scroll` | `{enabled: true, cost: 30, currency: xp_levels}` | The black scroll the shop sells |
+| `shop.items.transmog-scroll` | `{enabled: true, cost: 5, currency: xp_levels}` | The transmog scroll the shop sells |
+| `shop.items.scrambler` | `{enabled: true, cost: 25, currency: xp_levels}` | The scrambler the shop sells |
+
+Inside an entry, `enabled: false` keeps the item out of the shop, `cost` is the price of one item from 0 to
+1000000000 (0 gives it for free) and `currency` is `xp_levels`, `xp_points` or `money`. See [The shop](/docs/shop)
+and [Money, XP and the review list](/docs/shop/payments).
+
+## Texts
+
+| Texts | Where in `lang/en.yml` |
+| --- | --- |
+| The name and lore of each scroll and every scroll message | `scroll` |
+| The line a protected item shows | `lore.white-scroll` |
+| The number after the name of an item | `lore.count` |
+| The name and lore of the scrambler and its messages | `scrambler` |
+| The title of the scrambler menu | `gui.scrambler` |
+
+See [lang/en.yml and translations](/docs/configuration/language).
+
+## Limits
+
+- A scroll or a scrambler goes on one item at a time, in the player's own inventory, outside creative mode.
+- From the console, the give commands need a player name. What does not fit in the inventory of the player drops at
+  their feet. Operators have both give permissions by default.
+- Scrolls and scramblers cannot be placed, thrown, handed to an allay or used up in a crafting grid or any other
+  station, and no book or dust is applied to one.
+- The layout of the scrambler menu is fixed: three rows with the book in the middle.
+- White, black and transmog scrolls and scramblers made by CrazyEnchantments work the same way, also on books and
+  items CrazyEnchantments made. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+- While Glintwork stands by because CrazyEnchantments is on the server, it applies no scroll and no scrambler, the
+  menu does not open and the give commands give nothing. The game still cannot use up Glintwork's own scrolls and
+  scramblers.

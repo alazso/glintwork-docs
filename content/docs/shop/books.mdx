@@ -1,0 +1,203 @@
+---
+title: Enchantment books and lost books
+description: How an enchantment book is applied, what its success and destroy percents do, what a failed book costs, and how lost books open.
+---
+
+An enchantment book holds one enchantment, a level, a success percent and a destroy percent. Players get books from
+the [shop](/docs/shop), from lost books, from a black scroll, from the blacksmith or from an admin command. A lost
+book names a category and opens into one random book of it.
+
+## What a book holds
+
+A book is a book item with the enchanted glint. Its name is the enchantment and the level, and the shipped lore
+reads:
+
+```text
+90% success
+10% destroy if it fails
+<what the enchantment does>
+Pick it up and click it on an item.
+```
+
+- The **success percent** is the chance that the enchantment goes on the item.
+- A book that does not succeed fails. The **destroy percent** is the chance that the fail destroys. Any other fail
+  uses up the book without destroying.
+
+The two are rolled in that order, so the destroy percent counts only among the fails. A book with 90 success and 10
+destroy adds its enchantment on 90 of 100 uses, destroys on 1 and fails without destroying on 9.
+
+A book of 100 success never fails, so its destroy percent never counts.
+
+The level of a shop book comes from the `levels` range of its category in `categories.yml`, and never goes above
+the highest level of the enchantment. The two percents come from the `success` and `destroy` ranges of the same
+category. The name and the lore of a book are under `book` in `lang/en.yml`.
+
+## Applying a book
+
+A player picks the book up on the cursor and clicks it on a single item in an inventory, with a left or a right
+click. The whole change happens at that click: there is no menu and no confirmation. A book also goes on a worn
+item, by a click on the armor slot.
+
+A click with a book does nothing special, and stays an ordinary click that swaps the two items, when:
+
+- the enchantment of the book does not fit the item (the item is in none of its item groups),
+- no file defines the enchantment, or its file has `enabled: false`,
+- the clicked item is another book, a lost book, a dust, a scroll or another Glintwork item,
+- Glintwork stands by because CrazyEnchantments is on the server.
+
+### What happens
+
+| What happens | What the player gets |
+| --- | --- |
+| The book succeeds on an item without the enchantment | The enchantment at the level of the book. The book is used up |
+| The book succeeds on an item that holds the enchantment at a lower level | The enchantment rises to the level of the book. The book is used up |
+| A fail that does not destroy, of a book for a new enchantment, with `books.fail-takes-slot` on (the default) | The book is used up and the item loses one place for an enchantment. The chat line says so and how many places are free |
+| Any other fail that does not destroy, such as a failed raise | The book is used up and the item keeps everything |
+| A fail that destroys, on an item with a white scroll | The protection is used up and the item stays as it was. The chat line says whether the book would have destroyed the item or taken the enchantment it raises |
+| A fail that destroys a raise, with `books.upgrade-destroy: enchantment` (the default) | The item stays, without that enchantment |
+| A fail that destroys otherwise | The item is gone |
+
+A book that adds or raises plays the level-up sound to the player. Any other book that is used up plays the sound
+of an item that breaks.
+
+### What a book refuses
+
+A refused book is not used up and the item is not changed. The player gets a chat line that says why.
+
+| Why | Chat line (shipped text) |
+| --- | --- |
+| The book is in a stack | "Apply one book at a time." |
+| The item is in a stack | "A book goes on a single item, not a stack." |
+| The player is in creative mode while `books.creative` is off | "Books cannot be applied in creative mode." |
+| The item holds the enchantment at the level of the book or higher, or holds it at any level while `books.upgrade` is off | "The item holds `<enchantment>` at level `<held>` already." |
+| An enchantment on the item conflicts with the one of the book | "`<enchantment>` cannot share an item with `<other>`." |
+| The level of the book is above the highest level of the enchantment | "`<enchantment>` goes from level 1 to `<max>`." |
+| The item has no free place for a new enchantment | "This item has no free place", with its limit and where the numbers come from |
+| The player lacks `glintwork.enchant.<id>` while `enchanting.require-permission` is on | "You may not use `<enchantment>`." |
+
+Raising the level of an enchantment the item already holds needs no free place. Slot limits, and the slot crystal
+that gives a lost place back, are on [Slot limits, slot crystals and protection crystals](/docs/shop/crystals).
+
+### Settings
+
+The `books` section of `config.yml` shapes all of this, and `/glintwork reload` applies it:
+
+```yaml title="plugins/Glintwork/config.yml"
+books:
+  upgrade: true
+  upgrade-destroy: enchantment
+  fail-takes-slot: true
+  creative: false
+```
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `books.upgrade` | `true` | Whether a book of a higher level raises an enchantment the item already holds. The blacksmith follows it when it merges two items |
+| `books.upgrade-destroy` | `enchantment` | What a raise loses when it destroys: `enchantment` (the item stays, without that enchantment) or `item` |
+| `books.fail-takes-slot` | `true` | Whether a fail that does not destroy takes one place of the limit of the item, for a book of a new enchantment. A raise that fails never takes a place. While it is on, the category buttons of the shop say so |
+| `books.creative` | `false` | Whether a player in creative mode may apply a book |
+
+Every key of the file is on [config.yml](/docs/configuration/config-yml).
+
+### Changing the rates of a book
+
+Three items change a book before it is applied: success dust raises its success percent, destroy dust lowers its
+destroy percent, and a scrambler draws both again. Destroy dust is not used on a book of 100 success. See
+[Dust](/docs/shop/dust) and [Scrolls and the scrambler](/docs/shop/scrolls). The blacksmith combines two equal
+books into one of the next level; see [The blacksmith](/docs/shop/blacksmith).
+
+### Reading a book
+
+A right click with a book in the hand tells the player in chat what its enchantment does. See
+[Enchantment info](/docs/shop/enchantment-info).
+
+### What a book cannot be used for
+
+A book is not used up as the plain item of its material. An anvil, a grindstone, an enchanting table, a villager
+trade, a crafting grid, a crafter, a smithing table and the other stations do not take it, and neither do a
+composter or a dispenser. The same holds for lost books and every other Glintwork item.
+
+While the input of a villager trade, an anvil, a grindstone, a cartography table, a loom or a stonecutter holds a
+book or another Glintwork item, the result cannot be taken, and a double click that gathers items to the cursor
+does nothing in that menu. Take the Glintwork item out of the input and the station works again. Plain books and
+vanilla enchanted books are not Glintwork items and work in every station as before.
+
+## Lost books
+
+A lost book is a book item that names a category of `categories.yml`. A player holds it in the main hand or the
+off hand and right-clicks. It becomes one random enabled enchantment book of that category, with a level, a
+success percent and a destroy percent drawn from the ranges of the category, exactly as a book bought in the shop.
+Opening costs nothing and needs no permission.
+
+The shop sells lost books on its lost books page; the price is the `lost-book` key of the category in
+`categories.yml`, or the price of the book of the category without that key. See [The shop](/docs/shop).
+
+| What happens | What the player gets |
+| --- | --- |
+| One lost book is held | The book takes its place in the same slot. This works with a full inventory. The chat line names the enchantment, the level and the two percents |
+| A stack of lost books is held | One lost book leaves the stack and the book goes to a free slot |
+| A stack is held and the inventory is full | A chat line asking to free one slot. Nothing is taken |
+| The category is not in `categories.yml` | A chat line naming the category. Nothing is taken |
+| No enchantment of the category is enabled | A chat line saying so. Nothing is taken |
+| A second click while the first is still running | Nothing. One lost book opens at a time for each player |
+
+### Which clicks open a lost book
+
+- A right click in the air opens it.
+- A right click on a block opens it, unless the block answers a click. A chest, a door or a crafting table gets
+  the click and the lost book stays closed. The server counts a few blocks that do nothing among them, such as a
+  fence or a pumpkin.
+- Sneaking while clicking opens it on any block.
+- A left click never opens it, and neither does a click by a spectator.
+
+A lost book cannot be placed, thrown or used up in an anvil, a grindstone, a crafting grid or any other station.
+
+### Sound and firework
+
+Two settings in the `lost-books` section of `config.yml` shape the moment a lost book opens, and
+`/glintwork reload` applies both:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `lost-books.sound` | `true` | Plays the enchanting table sound to the player |
+| `lost-books.firework` | `false` | Sets off a firework above the player, in the color of the category. It hurts no one |
+
+The name and the lore of the item and every message are in `lang/en.yml` under `lost-book`.
+
+### Lost books from CrazyEnchantments
+
+A lost book made by CrazyEnchantments opens the same way when Glintwork has a category with its name. The name is
+read in lower case as a category id. Without such a category the player gets the chat line that names the
+category, and nothing is taken. While Glintwork stands by,
+a right click with a lost book does nothing in Glintwork.
+
+## Admin commands
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork book <enchantment> [level] [amount] [player] [success] [destroy]` | `glintwork.admin.book` | Gives enchantment books |
+| `/glintwork lostbook <category> [amount] [player]` | `glintwork.admin.lostbook` | Gives lost books of a category |
+
+Both permissions belong to `glintwork.admin.*`, which operators have. Without `[player]` the items go to the player
+who runs the command, and the console has to name a player. Items that do not fit in the inventory drop at the feet
+of the player. Neither command runs while Glintwork stands by.
+
+`/glintwork book`:
+
+- `level` is 1 without the argument. A level above the highest level of the enchantment is refused.
+- `amount` is 1 to 64, and 1 without the argument. Each book is drawn on its own.
+- `success` and `destroy` are 0 to 100. A percent you leave out is drawn, for each book, from the range of the
+  rarest category that offers the enchantment. An enchantment in no category gets 100 success and 0 destroy.
+- The enchantment id completes with Tab. The command also gives a book of an enchantment whose file has
+  `enabled: false`; such a book goes on no item until the enchantment is switched on.
+
+```text
+/glintwork book viper 3
+/glintwork book viper 3 1 Steve 100 0
+/glintwork lostbook legendary 5 Steve
+```
+
+`/glintwork lostbook` takes an `amount` of 1 to 64 and gives one stack. A category that `categories.yml` does not
+have is refused.
+
+Every command is on [Commands and permissions](/docs/commands).

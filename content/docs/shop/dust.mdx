@@ -1,0 +1,131 @@
+---
+title: Dust
+description: Success, destroy, mystery and failed dust change the success and destroy percents of an enchantment book.
+---
+
+Dust changes the two rates of an enchantment book. Success dust raises the success percent, destroy dust lowers the
+destroy percent, and mystery dust turns into one of the other kinds when a player opens it. For what the two rates
+of a book mean, see [Enchantment books and lost books](/docs/shop/books).
+
+## The four kinds
+
+| Kind | Item | What it does |
+| --- | --- | --- |
+| Success dust | Glowstone dust | Raises the success percent of a book by the percent of the dust, up to 100 |
+| Destroy dust | Redstone | Lowers the destroy percent of a book by the percent of the dust, down to 0 |
+| Mystery dust | Blaze powder | Turns into success, destroy or failed dust on a right click |
+| Failed dust | Gunpowder | Nothing. Every failed dust is the same item, so they stack |
+
+Every dust except failed dust holds a percent from 1 to 100. Two dusts of the same kind and percent are equal items
+and stack.
+
+## Using success and destroy dust
+
+A player picks the dust up in the inventory and clicks it on a single book in their own inventory. One dust leaves
+the stack on the cursor and the book shows its new rate. The book keeps its enchantment and its level.
+
+| What happens | What the player gets |
+| --- | --- |
+| Success dust on a book under 100% success | The new success percent in a chat line. One dust is used up |
+| Destroy dust on a book under 100% success and above 0% destroy | The new destroy percent in a chat line. One dust is used up |
+| Success dust on a book at 100% success | A chat line saying so. Nothing is taken |
+| Destroy dust on a book at 0% destroy, or at 100% success (such a book never fails) | A chat line saying so. Nothing is taken |
+| Dust on a stack of books | A chat line asking for a single book. Nothing is taken |
+| Dust on a book in a chest or another inventory | A chat line asking to move the book. Nothing is taken |
+| Failed or mystery dust on a book | A chat line saying why. Nothing is taken |
+| Success or destroy dust on an item that is no book | A chat line, and the click swaps the two items as usual |
+| Dust on a book in the creative inventory | A chat line. Nothing is taken |
+| Dust on another dust, or failed or mystery dust on an item that is no book | An ordinary click |
+| A second click while the first is still running | Nothing. One exchange runs at a time for each player |
+
+## Opening mystery dust
+
+A player holds mystery dust in the main hand or the off hand and right-clicks. The percent of a mystery dust is the
+highest percent of the dust it can become.
+
+- One mystery dust alone changes in its own slot, which works with a full inventory.
+- A stack loses one mystery dust and the new dust goes to a free slot. With no free slot the player is told and
+  nothing is taken.
+- A right click on a block that answers a click, such as a chest, uses the block. Sneak while clicking to open the
+  dust instead.
+- A player in spectator mode opens nothing.
+
+The `dust.mystery` section of `config.yml` sets what a mystery dust becomes. `/glintwork reload` applies it.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `dust.mystery.success` | `40` | The share of mystery dusts that become success dust, 0 to 1000 |
+| `dust.mystery.destroy` | `40` | The share that become destroy dust, 0 to 1000 |
+| `dust.mystery.failed` | `20` | The share that become failed dust, 0 to 1000 |
+| `dust.mystery.lowest` | `1` | The lowest percent of the new dust, 1 to 100. The highest is the percent of the mystery dust |
+
+The three shares are parts of their sum, so 40, 40 and 20 are 40, 40 and 20 percent, and 1, 1 and 0 are half
+success dust and half destroy dust. At least one share must be above 0. The percent of the new dust is drawn evenly
+between `lowest` and the percent of the mystery dust. A mystery dust whose percent is below `lowest` becomes a dust
+of its own percent.
+
+```yaml title="plugins/Glintwork/config.yml"
+dust:
+  mystery:
+    success: 40
+    destroy: 40
+    failed: 20
+    lowest: 1
+```
+
+## Dust in the shop
+
+The shop sells success, destroy and mystery dust on its dust page, one at a time. A player needs
+`glintwork.player.shop` and `glintwork.player.shop.dust` to see the dust button and to buy. Each kind has an entry
+under `shop.items` in `config.yml`:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `shop.items.success-dust` | `{enabled: true, cost: 15, currency: xp_levels, percent: 10}` | The success dust the shop sells |
+| `shop.items.destroy-dust` | `{enabled: true, cost: 15, currency: xp_levels, percent: 10}` | The destroy dust the shop sells |
+| `shop.items.mystery-dust` | `{enabled: true, cost: 10, currency: xp_levels, percent: 25}` | The mystery dust the shop sells. It becomes a dust of up to this percent |
+
+Inside an entry, `enabled: false` keeps the item out of the shop, `cost` is the price of one dust from 0 to
+1000000000 (0 gives it for free), `currency` is `xp_levels`, `xp_points` or `money`, and `percent` is the percent of
+the dust from 1 to 100. A key you leave out has the value shown here. Failed dust is not sold. See
+[The shop](/docs/shop) for the menu and [Money, XP and the review list](/docs/shop/payments) for the currencies.
+
+The tinkerer can also pay for books in mystery dust; see [The tinkerer](/docs/shop/tinkerer).
+
+## Giving dust
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork dust <kind> [percent] [amount] [player]` | `glintwork.admin.dust` | Gives dust to the named player, or to you when no player is named |
+
+- `kind` is `success`, `destroy`, `mystery` or `failed`.
+- `percent` is 1 to 100, and 10 when left out. For mystery dust it is the highest percent of the dust it can become.
+- `amount` is 1 to 64, and 1 when left out.
+- Failed dust has no percent, but the command still reads the first number as one, so
+  `/glintwork dust failed 1 16` gives 16 failed dust.
+
+```text
+/glintwork dust success 25 8 Steve
+/glintwork dust mystery 50
+/glintwork dust failed 1 16
+```
+
+What does not fit in the inventory of the player drops at their feet. From the console, name a player. Operators
+have `glintwork.admin.dust` by default. All commands are listed in
+[Commands and permissions](/docs/commands).
+
+## Texts
+
+The name and the lore of each kind and every message are in `lang/en.yml` under `dust`. The placeholder
+`<percent>` in a name or a lore line is the percent of the dust. See
+[lang/en.yml and translations](/docs/configuration/language).
+
+## Limits
+
+- Dust goes on one book at a time, in the player's own inventory, outside creative mode.
+- Dust cannot be placed, thrown, brewed or used up in a crafting grid or any other station.
+- Success, destroy and mystery dust made by CrazyEnchantments work the same way with the percent they hold, and a
+  CrazyEnchantments mystery dust becomes a Glintwork dust. See
+  [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+- While Glintwork stands by because CrazyEnchantments is on the server, it applies no dust and opens no mystery
+  dust, and `/glintwork dust` gives nothing. The game still cannot use up Glintwork's own dust.

@@ -1,0 +1,224 @@
+---
+title: The tinkerer
+description: The tinkerer buys enchantment books and enchanted gear and pays in bottles of experience, mystery dust or a currency, at the rates set in tinkerer.yml.
+---
+
+The tinkerer buys enchantment books and enchanted items. A player picks stacks in their own inventory, sees what
+each pays and the total, and sells them all with one click. What the tinkerer pays is set in `tinkerer.yml`.
+
+## Opening the tinkerer
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork tinkerer` | `glintwork.player.tinkerer` | Opens the tinkerer. Players only |
+
+The tinkerer button of the shop opens the same menu. Both need `glintwork.player.tinkerer`, which every player has
+unless you take it away. A player without it does not see the button. From the console the command answers that only
+a player can open the tinkerer.
+
+## Selling
+
+The menu sits above the player's own inventory.
+
+<Steps>
+<Step>
+
+### Pick stacks
+
+A click on a stack in the inventory picks it, and a second click lets it go. The stack never moves. The menu shows a
+copy of each pick with what it pays. A click on a copy in the menu lets that pick go.
+
+</Step>
+<Step>
+
+### Check the payout
+
+The Payout item in the bottom row shows the total in each reward and the number of stacks picked.
+
+</Step>
+<Step>
+
+### Sell or close
+
+The Sell button sells every picked stack for the payout shown. The Close button closes the menu and sells nothing.
+
+</Step>
+</Steps>
+
+Nothing is taken until the player clicks Sell, so closing the menu, leaving the server or stopping the server before
+then changes nothing. A whole stack is sold: a stack of three books pays three times.
+
+The menu shows only picks whose slot still holds the stack that was picked, priced by the rates in effect. After a
+sale, or one whose stacks stay taken, the picks leave the menu and only a click picks again. After a refusal or a
+declined payout every pick stays picked.
+
+Only the 36 storage slots of the inventory can be picked. Armor that is worn and the item in the off hand cannot.
+
+### What cannot be sold
+
+These cannot be picked, and the player is told why:
+
+- a lost book, dust, a scroll, a scrambler, a slot crystal, a protection crystal or a bottle of experience,
+- an item that holds data of a newer Glintwork,
+- an item without an enchantment,
+- an item that pays nothing under the rates in effect,
+- a stack that would take a total past what one sale pays (see [Limits](#limits)).
+
+The protection of a white scroll or of a protection crystal does not stop a sale: the protection goes with the item.
+A payout the economy declines puts the item back with its protection.
+
+### What a click on Sell does
+
+A click on Sell is one exchange. Every picked slot must still hold the stack it held when it was picked, and the
+bottle and the dust must fit once the picks are taken out. Otherwise nothing is taken and the player is told why.
+Then the picks are taken, the bottle and the dust are given and the currency is paid last.
+
+| What happens | What the player gets |
+| --- | --- |
+| The sale goes through | A chat line with the number of stacks sold and one line for each reward. The picks are gone and leave the menu |
+| Nothing is picked | A chat line asking to pick books or enchanted items first. Nothing is taken |
+| A picked slot changed after it was picked | That pick leaves the menu and is not sold. When a slot changes while the sale runs, the player is told that their items changed and nothing is taken |
+| The bottle and the dust do not fit | That the inventory has no room. Nothing is taken and the picks stay |
+| The economy declines the payout | That the payout did not go through, with the reason. Every stack is back in its own slot, or in a free slot when that slot was filled in the meantime, and the bottle and the dust that were given are taken back |
+| The economy declines the payout and the goods cannot all be taken back | A reference to give an admin. Nothing is taken back, and the sale is listed in `/glintwork transactions` |
+| The outcome of the payout is unknown, such as when the economy plugin throws an error | A reference to give an admin. The picks stay taken, and the sale is listed in `/glintwork transactions` |
+| `tinkerer.yml` was reloaded after the picks were priced | That the rates changed. The menu shows the new payout, and nothing is taken until the next click on Sell |
+| A click on Sell while another exchange of the player is running | A chat line asking to try again. Nothing is taken |
+
+For the review list and the references, see [Money, XP and the review list](/docs/shop/payments).
+
+## tinkerer.yml
+
+`plugins/Glintwork/tinkerer.yml` sets the payout. `/glintwork reload` applies it. A file with a mistake is not
+applied at a reload and the tinkerer keeps its last rates. See also
+[tinkerer.yml](/docs/configuration/tinkerer-yml).
+
+```yaml title="plugins/Glintwork/tinkerer.yml"
+config-version: 1
+
+currency: money
+
+mystery-dust-percent: 30
+
+books:
+  reward: xp-bottle
+  base: 25
+  per-level: 25
+  enchantments: {}
+
+items:
+  reward: xp-bottle
+  base: 0
+  per-level: 10
+  enchantments:
+    minecraft:mending: 40
+    minecraft:binding_curse: 0
+    minecraft:vanishing_curse: 0
+```
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file |
+| `currency` | `money` | The currency of the reward `currency`: `xp_levels`, `xp_points` or `money`. `money` needs an economy plugin |
+| `mystery-dust-percent` | `30` | The percent of each mystery dust the reward `mystery-dust` pays, 1 to 100 |
+| `books.reward` | `xp-bottle` | What an enchantment book is paid in: `xp-bottle`, `mystery-dust` or `currency` |
+| `books.base` | `25` | The amount every book pays |
+| `books.per-level` | `25` | The amount for each level of the enchantment of a book that `books.enchantments` does not list |
+| `books.enchantments` | `{}` | The amount per level of single enchantments, by id or key |
+| `items.reward` | `xp-bottle` | What an enchanted item is paid in: `xp-bottle` or `currency` |
+| `items.base` | `0` | The amount every enchanted item pays |
+| `items.per-level` | `10` | The amount for each level of an enchantment that `items.enchantments` does not list |
+| `items.enchantments` | mending 40, both curses 0 | The amount per level of single enchantments, by id or key |
+
+### How a stack is priced
+
+A stack pays `base` plus, for each enchantment, its level times its amount, all times the size of the stack.
+
+- The amount of an enchantment is its entry under `enchantments`, and `per-level` for any enchantment not listed
+  there.
+- Name a Glintwork enchantment by its id, such as `viper`, and a vanilla one by its key, such as
+  `minecraft:sharpness`.
+- A book pays by `books`, any other item by `items`. `books` covers the enchantment books of Glintwork and those of
+  CrazyEnchantments it reads. A vanilla enchanted book counts as an item.
+- An item counts its Glintwork enchantments and its vanilla enchantments together.
+
+With the defaults, a level III book pays 25 + 3 x 25 = 100 experience points, and a sword with a level II Glintwork
+enchantment and Mending pays 0 + 2 x 10 + 1 x 40 = 60 experience points. An item that holds only a curse pays
+nothing and cannot be sold.
+
+### Rewards
+
+| Reward | What the player gets |
+| --- | --- |
+| `xp-bottle` | One bottle of experience that holds the total in experience points |
+| `mystery-dust` | That many mystery dust of `mystery-dust-percent`, in stacks of 64. Books only |
+| `currency` | The total in the currency named by `currency` |
+
+`books` and `items` can pay in different rewards. One sale then pays each total in its own reward.
+
+### Validation
+
+Every amount is a whole number from 0 to 1000000000. These are mistakes that the console names with the key and a
+fix, and that `/glintwork validate` lists:
+
+- a missing `currency`, `mystery-dust-percent`, `books`, `items`, `reward`, `base` or `per-level` (only
+  `enchantments` can be left out),
+- a negative amount, an amount above 1000000000 or an amount that is no whole number,
+- a `mystery-dust-percent` outside 1 to 100,
+- an unknown reward or currency, or `items.reward: mystery-dust`,
+- a number where a group of keys belongs,
+- a key under `enchantments` that is neither an id nor a key in the form `namespace:name`,
+- a key the file does not know.
+
+A key under `enchantments` that is neither a Glintwork enchantment nor an enchantment of the server is a warning,
+not a mistake: the entry matches nothing, so the enchantment it meant pays `per-level`. The console names it on
+start and on reload, and so does `/glintwork validate`. A vanilla name without its namespace, such as `sharpness`,
+is named with the fix `minecraft:sharpness`.
+
+A mistake in `tinkerer.yml` when the server starts disables Glintwork until it is fixed. See
+[Configuration overview](/docs/configuration) and [Troubleshooting](/docs/troubleshooting).
+
+## Bottles of experience
+
+A bottle of experience holds a number of experience points. A right click with it in the main hand or the off hand
+drinks one bottle of the stack and gives its points. Bottles of the same amount stack. As with other items that
+open in the hand, a right click on a block that answers a click, such as a chest, uses the block unless the player
+sneaks.
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork xpbottle <amount> [count] [player]` | `glintwork.admin.xpbottle` | Gives bottles of experience to the named player, or to you when no player is named |
+
+`amount` is the experience points one bottle holds, 1 or more. `count` is the number of bottles, 1 to 64, and 1
+when left out. Operators have the permission by default. From the console, name a player. What does not fit in the
+inventory drops at the player's feet.
+
+```text
+/glintwork xpbottle 500
+/glintwork xpbottle 1000 3 Steve
+```
+
+## Texts
+
+| Texts | Where in `lang/en.yml` |
+| --- | --- |
+| The chat lines of a sale and the reasons a stack is not picked | `tinkerer` |
+| The title, buttons and lines of the menu | `gui.tinkerer` |
+| The name, lore and message of a bottle of experience | `xp-bottle` |
+| The lines of a payout that did not go through, and the names of the currencies | `exchange` |
+
+See [lang/en.yml and translations](/docs/configuration/language).
+
+## Limits
+
+- One sale pays at most one bottle of 1,000,000,000 points, 2,304 mystery dust (a full inventory of stacks of 64),
+  2,147,483,647 levels in `xp_levels` and 2,147,604,551 points in `xp_points`. A pick that would take a total past
+  one of these is not picked, and the player is told to sell what is picked first.
+- The layout of the tinkerer menu is fixed: six rows, with the picks in the first four and Close, Payout and Sell in
+  the last. Only the slot and the item of its button in the shop are set in `menus/shop.yml`; see
+  [menus/shop.yml and menus/info.yml](/docs/configuration/menus).
+- A bottle of experience is not thrown as a vanilla bottle: a right click drinks it.
+- A tinkerer bottle made by CrazyEnchantments is read and drunk the same way. See
+  [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+- While Glintwork stands by because CrazyEnchantments is on the server, the tinkerer does not open, no bottle is
+  drunk and `/glintwork xpbottle` gives nothing.

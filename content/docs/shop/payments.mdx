@@ -1,0 +1,245 @@
+---
+title: Money, XP and the review list
+description: The currencies Glintwork charges and pays in, the economy plugins behind money, bottles of experience, and what happens when a payment fails.
+---
+
+Every price and every payout in Glintwork is in one of three currencies. The shop and the blacksmith charge a
+price, the tinkerer and a bottle of experience pay out. Glintwork stores no balances: experience is the player's
+own, and money stays with your economy plugin.
+
+## Currencies
+
+A file names a currency by its id, never by the text players see:
+
+| Id | What is taken or paid |
+| --- | --- |
+| `xp_levels` | Experience levels. The bar keeps its fill, as it does at an enchanting table |
+| `xp_points` | Experience points, counted exactly as the game counts them. The level and the bar are set to the new number of points |
+| `money` | The balance with your economy plugin |
+
+The ids appear in `categories.yml` (`currency` of a category and of its `lost-book`), in `config.yml`
+(`shop.items.<item>.currency` and `blacksmith.currency`) and in `tinkerer.yml` (`currency`). The shipped files
+set every price in `xp_levels`. The shipped `tinkerer.yml` pays in bottles of experience, and its `currency` key,
+read only for the reward `currency`, is `money`.
+
+The names players see are under `exchange.currency` in `lang/en.yml`:
+
+```yaml title="plugins/Glintwork/lang/en.yml"
+exchange:
+  currency:
+    xp_levels: "levels"
+    xp_points: "experience points"
+    money: "money"
+```
+
+### Limits of the XP currencies
+
+- An amount in `xp_levels` or `xp_points` is a whole number above zero.
+- `xp_levels` goes up to 2,147,483,647 levels.
+- `xp_points` goes up to 2,147,604,551 points, which is level 21863 with one point missing to the next. A player
+  above level 21863 cannot pay or be paid in `xp_points`: the payment is declined.
+- Both need the player on the server.
+
+A price of 0 is free: nothing is charged and no currency is asked, so a free item priced in `money` sells without
+an economy.
+
+## The economy behind money
+
+`economy.provider` in `config.yml` picks the economy behind `money`:
+
+```yaml title="plugins/Glintwork/config.yml"
+economy:
+  # The economy behind the currency "money": vault, playerpoints, coinsengine or none.
+  provider: vault
+  # The ExcellentEconomy currency id. Read only when provider is coinsengine.
+  currency: ""
+```
+
+| `economy.provider` | Economy |
+| --- | --- |
+| `vault` (default) | The economy registered with the Vault API, on Vault or VaultUnlocked. An economy that registers after Glintwork is picked up, and one that leaves is followed |
+| `playerpoints` | PlayerPoints |
+| `coinsengine` | The plugin named ExcellentEconomy, with the currency id in `economy.currency`. With an empty `economy.currency` no economy is asked, and the console says so |
+| `none` | No economy. `money` cannot be used |
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `economy.provider` | `vault` | Which economy `money` is |
+| `economy.currency` | `""` | The ExcellentEconomy currency id. Read only when the provider is `coinsengine` |
+
+<Callout type="warn" title="Read when the server starts">
+Both keys are read when the server starts. `/glintwork reload` does not apply a change to them, and the console
+says to restart the server.
+</Callout>
+
+All of these plugins are optional. While no economy is in use, a price in `money` is refused with the line that
+the currency cannot be used right now, and nothing is taken. An enabled item of `shop.items` with a cost above 0
+priced in `money` while the provider is `none` gets a warning in the console when the file is read.
+
+An amount in `money` has to be above zero and may not have more decimals than the economy keeps.
+
+The state of the economy is the `Economy` line of the file `/glintwork diagnostics` writes; see
+[Troubleshooting](/docs/troubleshooting).
+
+## How an exchange runs
+
+Every purchase, sale and combination is one exchange, and a player has one exchange in flight at a time. A second
+click while the first is still running either does nothing or gets a line asking to try again.
+
+An exchange with a price runs in this order:
+
+<Steps>
+<Step>
+
+### The checks
+
+Glintwork does not stand by, the inventory has room and the items are where they
+were, the currency can be asked, and the amount is one the currency can move.
+
+</Step>
+<Step>
+
+### The price
+
+The balance is read and the price is withdrawn.
+
+</Step>
+<Step>
+
+### The goods
+
+The checks of the goods run again, then the items change hands.
+
+</Step>
+<Step>
+
+### The refund
+
+Only when the goods did not change hands: the price is paid back.
+
+</Step>
+</Steps>
+
+A payout, such as the money of a tinkerer sale or the points of a bottle of experience, runs the other way: the
+goods change hands first and the currency is paid last.
+
+### The six ways an exchange ends
+
+| Outcome | What happened | What the player is told |
+| --- | --- | --- |
+| Success | The price is taken and the player has the goods | The line of the feature, such as what was bought |
+| Refused | A check said no before anything was touched | Why. Nothing was taken |
+| Payment failed | The economy declined. Nothing is taken and nothing is given | The amount, the currency and the reason the economy gave |
+| Reverted | The price was taken but the goods could not be given, for example because another plugin filled the inventory during the payment. The price is refunded and items go back to the slots they came from | That the exchange could not be finished and what was taken is back |
+| Payment unknown | The economy plugin threw an error during the payment, so nobody knows whether it charged. Nothing is given, nothing is refunded and nothing is tried again | A reference to give an admin |
+| Needs review | The goods could not be given and the refund failed too, or items could not be put back | A reference to give an admin |
+
+The checks that refuse, with the shipped line of each:
+
+| Check | Chat line |
+| --- | --- |
+| Glintwork stands by | "Glintwork stands by, so nothing can be bought or exchanged." |
+| The player is not on the server | "You have to be on the server for this." |
+| An item moved or changed | "Your items changed. Nothing was taken. Try again." |
+| The inventory has no room | "Your inventory has no room. Nothing was taken." |
+| The currency cannot be asked, such as `money` without an economy | "`<currency>` cannot be used right now. Nothing was taken." |
+| The amount cannot be moved in the currency | "A price of `<amount>` cannot be paid in `<currency>`. Nothing was taken." |
+| The balance is too low | "You need `<amount>` `<currency>`. Nothing was taken." |
+| A step could not be run, as while the server stops | "This cannot be done right now. Nothing was taken." |
+| A check threw an error | "Something went wrong before anything was taken. Tell an admin." |
+
+### Payouts
+
+A payout ends in the same six ways, read from the other side:
+
+- A payout the currency declines takes the goods back, and the player is told that the payout did not go through
+  and that what was taken is back. For a bottle of experience, the bottle is back in its slot.
+- A payout whose result is unknown, because the currency threw an error, is not undone: what the player gave stays
+  taken. It is listed for an admin, and the player gets a reference.
+- A payout that never ran, such as one a server stop interrupts, takes the goods back. When they cannot be taken
+  back, the exchange is listed for an admin.
+
+Every line is in `lang/en.yml` under `exchange`.
+
+## Bottles of experience
+
+A bottle of experience is an experience bottle item that holds a number of experience points. The tinkerer pays in
+them with the reward `xp-bottle`; see [The tinkerer](/docs/shop/tinkerer).
+
+A right click with a bottle in the main hand or the off hand drinks one bottle of the stack and gives its points,
+as a payout in `xp_points`. The bottle is not thrown. Bottles of the same amount stack.
+
+- A right click in the air drinks it, and so does a right click on a block that does not answer a click. A chest
+  or a door gets the click instead, unless the player sneaks.
+- A player above level 21863, or one who cannot hold more points, keeps the bottle and is told that the payout
+  did not go through.
+- A tinkerer bottle made by CrazyEnchantments is read and drunk the same way.
+- While Glintwork stands by, a bottle is not drunk, and one in Glintwork's own format is not thrown either.
+- A bottle is not used up by an anvil, a crafting grid or any other station.
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork xpbottle <amount> [count] [player]` | `glintwork.admin.xpbottle` | Gives bottles of experience |
+
+`amount` is the experience points of one bottle, 1 or more; Tab offers 100, 1000 and 10000. `count` is the number
+of bottles, 1 to 64, and 1 without the argument. Without `[player]` the bottles go to the player who runs the
+command, and the console has to name a player. The command does not run while Glintwork stands by.
+
+```text
+/glintwork xpbottle 1000
+/glintwork xpbottle 500 16 Steve
+```
+
+The name and the lore of the item and the line of a drunk bottle are in `lang/en.yml` under `xp-bottle`.
+
+## The review list
+
+Two outcomes need you: payment unknown and needs review. Each one:
+
+- warns in the console,
+- adds a line to `plugins/Glintwork/transactions.log`,
+- stays in `/glintwork transactions` until you mark it resolved.
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork transactions` | `glintwork.admin.transactions` | Lists the transactions that need an admin, oldest first |
+| `/glintwork transactions resolve <reference>` | `glintwork.admin.transactions` | Marks one resolved |
+
+A reference is six letters and digits, such as `K7QM2X`. The player was shown the same reference. The case does
+not matter in the command, and open references complete with Tab.
+
+The console line of a new entry:
+
+```text
+Transaction K7QM2X needs an admin: PAYMENT_UNKNOWN, Steve (<uuid>), shop, 20 xp_levels, items: <items>, error: <error>. See /glintwork transactions.
+```
+
+A line of `/glintwork transactions` holds the same fields:
+
+| Field | What it is |
+| --- | --- |
+| Reference | The name of the entry |
+| Time | When the exchange ended, in UTC |
+| Outcome | `payment unknown` or `needs review` |
+| Player | The name of the player |
+| Kind | What asked for the exchange: `shop`, `blacksmith`, `tinkerer`, `lost-book`, `xp-bottle`, `dust`, `mystery-dust`, `scroll`, `scrambler`, `slot-crystal` or `protection-crystal` |
+| Amount and currency | The price and the id of its currency. A payout shows as `payout <amount>`. An exchange without a price shows `-` |
+| Items | The goods, in one line |
+| Error | What went wrong: what the economy threw, or which of the steps give, undo and refund failed |
+
+<Callout type="warn" title="Glintwork does not correct the balance for you">
+Look at the entry, set things right with your economy plugin or by giving the item, then run
+`/glintwork transactions resolve <reference>`. Resolving only takes the entry off the list.
+</Callout>
+
+The list survives a restart: it is read from `transactions.log` when the server starts. The file is only ever
+added to, one line for each listing and each resolution, with the fields separated by tabs. A line that cannot be
+read is left out of the list, and the console says how many were.
+
+The number of open entries is the `Transactions to review` line of the file `/glintwork diagnostics` writes.
+
+## Known limits
+
+- A server crash in the middle of an exchange is not recovered, because the economy and the player data are saved
+  separately.
+- An economy that reports success without charging cannot be detected.

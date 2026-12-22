@@ -1,0 +1,219 @@
+---
+title: The shop
+description: How players open the Glintwork shop, what each button does, which permission it needs and where its prices come from.
+---
+
+The shop is one menu that sells enchantment books by category and leads to everything else a player can buy or
+use: lost books, dust, scrolls, crystals, the scrambler, the blacksmith, the tinkerer and the enchantment info.
+The menu holds no item of a player. A bought item goes to the inventory of the buyer.
+
+## Opening the shop
+
+A player opens the shop in one of two ways:
+
+- `/glintwork` (or `/gw`) with no subcommand.
+- A right click on an enchanting table, when `shop.enchanting-table` is `true` in `config.yml`. The shop opens in
+  place of the table. A sneaking player still gets the table. The setting is off by default and
+  `/glintwork reload` applies it.
+
+Both ways need `glintwork.player.shop`, which every player has unless you take it away. A player without it who
+runs `/glintwork` gets the command list of `/glintwork help` instead (with `glintwork.player.help`), and a right
+click on an enchanting table opens the table. The console gets the command list too.
+
+```yaml title="plugins/Glintwork/config.yml"
+shop:
+  # Whether a right click on an enchanting table opens the shop in place of the table.
+  # A sneaking player still gets the table.
+  enchanting-table: false
+```
+
+While Glintwork stands by because CrazyEnchantments is on the server, the shop does not open: `/glintwork` answers
+that nothing can be bought or exchanged, and an enchanting table stays a table. See
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
+## The buttons
+
+The shipped layout has six rows. The four category buttons sit in the third row, the feature buttons in the fifth
+and the info button in the last.
+
+| Button | Key in `menus/shop.yml` | Permission (besides `glintwork.player.shop`) | A click |
+| --- | --- | --- | --- |
+| A category | `categories.<id>` | none | Buys one random book of the category |
+| Lost books | `buttons.lost-books` | `glintwork.player.shop.lost-books` | Opens the page of lost books |
+| Dust | `buttons.dust` | `glintwork.player.shop.dust` | Opens the page of dust |
+| Scrolls | `buttons.scrolls` | `glintwork.player.shop.scrolls` | Opens the page of scrolls |
+| Crystals | `buttons.crystals` | `glintwork.player.shop.crystals` | Opens the page of crystals |
+| Scrambler | `buttons.scrambler` | `glintwork.player.shop.scrambler` | Buys one scrambler |
+| Blacksmith | `buttons.blacksmith` | `glintwork.player.blacksmith` | Opens the blacksmith |
+| Tinkerer | `buttons.tinkerer` | `glintwork.player.tinkerer` | Opens the tinkerer |
+| Enchantment info | `buttons.info` | `glintwork.player.info` | Opens the enchantment info, whose Back button returns to the shop |
+
+Every player has all of these permissions by default, through `glintwork.player.*`. A player without the
+permission of a button sees the filler item in its slot, and a click there does nothing. The lost books, dust,
+scrolls, crystals and scrambler buttons also show the filler while every item they sell is switched off.
+
+A button that buys ends its lore with a green "Click to buy" line under its price. A button that opens a page or a
+menu ends with a yellow "Click to open." line.
+
+## Buying a book by category
+
+A click on a category button buys one book: one random enabled enchantment of that category, with a level, a
+success percent and a destroy percent drawn from the ranges of the category.
+
+- Every enabled enchantment of the category is as likely as the others.
+- The level is drawn from the `levels` range of the category and never goes above the highest level of the
+  enchantment. An enchantment whose highest level is below the lowest level of the category comes at its highest
+  level.
+- Every number of a range is as likely as the others.
+
+The button shows the price, the currency and the three ranges by itself, so they are written in one place only:
+`categories.yml`. While `books.fail-takes-slot` is on (the default), the button also says that a book that fails
+without destroying takes one place for an enchantment from the item. What the two percents mean is on
+[Enchantment books and lost books](/docs/shop/books).
+
+A category with no enabled enchantment shows the item named by `unavailable` in `menus/shop.yml` (a barrier in the
+shipped file) and says it is not for sale. A click on it does nothing.
+
+### Prices from categories.yml
+
+```yaml title="plugins/Glintwork/categories.yml"
+categories:
+  common:
+    rarity: 1
+    cost: 20
+    currency: xp_levels
+    success: {min: 40, max: 90}
+    destroy: {min: 0, max: 10}
+    levels: {min: 1, max: 2}
+    color: gray
+```
+
+The shipped categories:
+
+| Category | Cost | Currency | Success | Destroy | Levels |
+| --- | --- | --- | --- | --- | --- |
+| `common` | 20 | `xp_levels` | 40 to 90 | 0 to 10 | 1 to 2 |
+| `rare` | 40 | `xp_levels` | 35 to 70 | 10 to 25 | 2 to 3 |
+| `legendary` | 60 | `xp_levels` | 25 to 50 | 15 to 35 | 3 to 5 |
+| `mythical` | 120 | `xp_levels` | 1 to 15 | 20 to 95 | 1 to 10 |
+
+`currency` is `xp_levels`, `xp_points` or `money`. A category with `cost: 0` gives its book for free. A player in
+creative mode pays like everyone else. Every key of the file is on
+[categories.yml](/docs/configuration/categories-yml), and the currencies are on
+[Money, XP and the review list](/docs/shop/payments).
+
+## The pages of other items
+
+The lost books, dust, scrolls and crystals buttons each open a page of three rows that lists what the shop sells
+of that kind, one item at a time, with its price under it:
+
+| Page | Items |
+| --- | --- |
+| Lost books | A lost book of each category, in the order of `categories.yml` |
+| Dust | Success dust, destroy dust and mystery dust |
+| Scrolls | The white, black and transmog scrolls |
+| Crystals | The slot crystal and the protection crystal |
+
+The item a page shows is the item the player gets, with the lines "Price" and "Click to buy one." added to its
+lore. A click buys one, exactly as a book is bought. A page has a Back button to the shop and a Close button, and
+it gets pages of its own when it holds more than seven items. The scrambler button has no page: a click buys one
+scrambler at once, and its lore shows the price.
+
+The prices of these items are in two places.
+
+`config.yml` holds one entry for each item under `shop.items`:
+
+```yaml title="plugins/Glintwork/config.yml"
+shop:
+  items:
+    success-dust: {enabled: true, cost: 15, currency: xp_levels, percent: 10}
+    destroy-dust: {enabled: true, cost: 15, currency: xp_levels, percent: 10}
+    mystery-dust: {enabled: true, cost: 10, currency: xp_levels, percent: 25}
+    white-scroll: {enabled: true, cost: 30, currency: xp_levels}
+    black-scroll: {enabled: true, cost: 30, currency: xp_levels}
+    transmog-scroll: {enabled: true, cost: 5, currency: xp_levels}
+    slot-crystal: {enabled: true, cost: 50, currency: xp_levels}
+    protection-crystal: {enabled: true, cost: 40, currency: xp_levels}
+    scrambler: {enabled: true, cost: 25, currency: xp_levels}
+```
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `enabled` | `true` | `false` keeps the item out of the shop |
+| `cost` | see above | The price of one item, 0 to 1000000000. 0 gives it for free |
+| `currency` | `xp_levels` | `xp_levels`, `xp_points` or `money`. `money` needs an economy in `economy.provider` |
+| `percent` | 10, 10 and 25 | Dust only: the percent of the dust, 1 to 100. Mystery dust becomes a dust of up to this percent |
+
+A key you leave out has the value shown here. The console warns about three things under `shop.items`, and none of
+them stops the file from loading:
+
+- An enabled item with a cost above 0 priced in `money` while `economy.provider` is `none`, since the shop cannot
+  sell it.
+- An entry that is not an item the shop sells. It is left out, and the warning names the closest item id.
+- A `lost-book` or `lost-books` entry. It sets no price: the price of a lost book is in `categories.yml`.
+
+`categories.yml` gives each category an optional `lost-book` key with `enabled`, `cost` and `currency`, such as
+`lost-book: {cost: 10}`. A key left out takes the value of the book of the category, so a lost book costs what
+its book costs unless you say otherwise. The lost book of a category with no enabled enchantment shows the
+`unavailable` item on the page and cannot be bought.
+
+`/glintwork reload` applies both files.
+
+## What a player sees after a click
+
+| What happened | What the player sees |
+| --- | --- |
+| The book is bought | A chat line with the enchantment, its level, the price, and the success and destroy percents. The book is in the inventory |
+| An item other than a book is bought | A chat line that names the item and the price. The item is in the inventory |
+| The inventory is full | "Your inventory has no room. Nothing was taken." This is checked before the payment |
+| The balance is too low | The price that is needed. Nothing is taken |
+| The price is in `money` and no economy is in use | That the currency cannot be used right now. Nothing is taken |
+| The economy declines the payment | That the payment did not go through, with the reason the economy gave. Nothing is taken |
+| The item cannot be given after the payment | That the exchange could not be finished. The price is refunded |
+| The economy plugin throws an error during the payment | A reference to give an admin. Nothing is given |
+| Glintwork hits an error before anything is taken | "Something went wrong before anything was taken. Tell an admin." |
+| The item cannot be given and the refund fails too | A reference to give an admin |
+| A category emptied by a reload while the menu is open | That the category has no book for sale right now. Nothing is taken |
+| The category was changed by a reload after the menu drew its button | That the category changed, and to look at the price and click again. Nothing is taken |
+| An item was switched off by a reload after the page drew it | That the item is not for sale right now. Nothing is taken |
+| The price or the percent of an item was changed by a reload after the page drew it | That the item changed, and to look at the price and click again. Nothing is taken |
+| The lost book of a category emptied by a reload while the page is open | That the lost book is not for sale. Nothing is taken |
+| A second click while a purchase is still running | Nothing. One purchase runs at a time for each player, so a double click buys one item |
+
+`/glintwork reload` redraws every open shop menu and page, so the rows about a reload take a click in the same
+moment as the reload. A player who leaves the server before the result arrives gets no chat line. The two rows that
+give a reference are kept in `/glintwork transactions`; see
+[Money, XP and the review list](/docs/shop/payments).
+
+## The files that shape the shop
+
+| File | What it sets |
+| --- | --- |
+| `categories.yml` | What a category costs, the currency, the success, destroy and level ranges, and the price of its lost book |
+| `config.yml` | `shop.enchanting-table` and the prices of the other items under `shop.items` |
+| `menus/shop.yml` | The number of rows, the filler item, the `unavailable` item, and the slot and the item of each button. Slots count from 0 at the top left, 9 to a row |
+| `lang/en.yml` | Every text. The menu is under `gui.shop`, the pages under `gui.shop-items`, the chat lines under `shop` and `exchange` |
+
+`menus/shop.yml` holds no names and no lore, and a key the file does not have, such as `name` or `lore`, is a
+mistake. So is an entry under `buttons` that is not one of the eight buttons, and two buttons on one slot. A
+category with no entry under `categories` in that file is not sold in the menu, and the console says so. An entry
+for a category that `categories.yml` does not have is left out with a warning. A `menus/shop.yml` with a mistake
+is not applied at a reload: the console names the key and a fix, and the shop keeps its last layout.
+
+<Callout type="warn" title="A new category needs a restart for its button">
+A category you add to `categories.yml` and place in `menus/shop.yml` gets its book button after a restart. Until
+then the console says so at each reload. Its lost book is on the lost books page after the reload.
+</Callout>
+
+## The item pages
+
+<Cards>
+  <Card title="Enchantment books and lost books" href="/docs/shop/books" description="Success and destroy rates, applying a book, what a fail does, and lost books." />
+  <Card title="Enchantment info" href="/docs/shop/enchantment-info" description="The info menu, search, /glintwork info and /glintwork list." />
+  <Card title="Dust" href="/docs/shop/dust" description="Success, destroy and mystery dust." />
+  <Card title="Scrolls and the scrambler" href="/docs/shop/scrolls" description="White, black and transmog scrolls, and new rates for a book." />
+  <Card title="Slot limits and crystals" href="/docs/shop/crystals" description="How many enchantments an item holds, slot crystals and protection crystals." />
+  <Card title="The blacksmith" href="/docs/shop/blacksmith" description="Combine two equal books or two items of one kind." />
+  <Card title="The tinkerer" href="/docs/shop/tinkerer" description="Sell books and enchanted items for a reward." />
+  <Card title="Money, XP and the review list" href="/docs/shop/payments" description="Currencies, economy plugins, failed payments and /glintwork transactions." />
+</Cards>
