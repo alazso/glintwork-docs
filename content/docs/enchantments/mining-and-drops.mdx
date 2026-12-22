@@ -1,0 +1,342 @@
+---
+title: Mining and drop enchantments
+description: How Blast, VeinMiner, TreeFeller, AutoSmelt, Furnace, Telepathy and Experience behave, the limits they share, and the settings and block groups that govern them.
+---
+
+Seven shipped enchantments change what happens when a player breaks a block. Blast, VeinMiner and TreeFeller break more blocks. AutoSmelt, Furnace, Telepathy and Experience change what a broken block gives. The second group also acts on every block the first group breaks.
+
+| Enchantment | File | Goes on | Max level | Chance | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Blast | `blast.yml` | pickaxe | 3 | always | Breaks the blocks around the mined one, 3 by 3, one layer deeper with each level |
+| VeinMiner | `veinminer.yml` | pickaxe | 6 | always | Breaks the ores connected to the mined ore, one step further with each level |
+| TreeFeller | `treefeller.yml` | axe | 5 | always | Fells the logs of the tree above the chopped log, up to 5 logs a level |
+| AutoSmelt | `autosmelt.yml` | pickaxe | 5 | 25% at level 1, 25 more with each level, always from level 4 | Smelts the drops of an ore, with up to one bonus item more with each level |
+| Furnace | `furnace.yml` | pickaxe | 1 | always | Smelts the drops of an ore |
+| Telepathy | `telepathy.yml` | pickaxe, axe, shovel, hoe, shears | 1 | always | Puts the drops of a broken block into the inventory |
+| Experience | `experience.yml` | pickaxe | 3 | 25% at level 1, 25 more with each level | Adds 3 XP to a mined ore, and 1 more with each further level |
+
+All seven are offered in the categories `common`, `rare` and `legendary`. The files are in `plugins/Glintwork/enchantments/`. A change to a file applies after `/glintwork reload`.
+
+## Mining enchantments
+
+### Blast
+
+Blast breaks a square of blocks around the mined block, in the plane of the face the player dug, then the same square one layer further into the block for each level. The shipped file uses `radius: 1`, which is 3 by 3, and a depth of 1 layer at level 1, 2 at level 2 and 3 at level 3. The layer of the mined block counts as the first layer.
+
+Blast breaks only blocks of the block group `blast_blocks`, and the mined block must be in that group too. A position in the square that holds another block is passed over, and the rest of the square still breaks.
+
+### VeinMiner
+
+VeinMiner breaks the ores connected to the mined ore through faces, edges and corners, nearest first. The reach is 1 step from the mined block at level 1 and 1 more with each level. One break takes at most 8 blocks at level 1 and 8 more with each level, up to 48, the mined block included.
+
+The shipped file takes any block of the group `ores`, so a coal vein that touches an iron vein is mined as one. VeinMiner conflicts with Blast, so a pickaxe holds one of the two.
+
+### TreeFeller
+
+TreeFeller fells the logs connected to the chopped log, never below it, up to 5 logs at level 1 and 5 more with each level, up to 25, the chopped log included. It follows connected logs of the chopped kind only, and fells them only under the crown of a tree. The file has two bindings: one for tree logs under leaves, and one for crimson and warped stems under wart blocks.
+
+TreeFeller tells a tree from a build by its crown. A log above the chopped one carries a crown when all of these hold:
+
+- natural leaves lie in one of the nine places right above it,
+- no log lies in any of those nine places,
+- the place right on top of it holds natural leaves or a block without collision.
+
+Without a crown only the chopped log breaks. Leaves a player placed never count, and neither do leaves or wart blocks beside a log. At the level of the chopped log, only logs with a log on top of them fall. A single row of logs that touches a trunk at its foot, such as a fence or the edging of a tree farm, stays when the tree is felled. Only logs of the chopped kind fall, so a platform of another kind of log joined to a tree stays too. Stripped logs and wood are never felled, because the group `tree_logs` does not hold them.
+
+### What the three share
+
+Each extra block is broken as if the player broke it. The server fires its own break and drop events for it, so:
+
+- Fortune, Silk Touch, block XP and the drop enchantments of this page apply to each block once.
+- Each block wears the tool as a normal break does. An unbreakable tool takes no damage.
+- Plugins that react to block breaks, such as job, skill and logging plugins, see every block.
+
+A run starts only from a block the player dug, and only when no plugin cancelled that break. A break that an enchantment caused never starts another run. The three effects work only for a player with the tool in the main hand.
+
+**The tool.** Before each extra block, Glintwork reads the tool again. The run stops:
+
+- before a block that could break the tool, so the tool keeps the durability to break the mined block,
+- when the tool leaves the main hand or the player picks another hotbar slot,
+- when the tool changes in anything but its damage, or no longer holds the enchantment at the level the run started with.
+
+A plugin that changes the tool on each break, such as one that counts blocks in the lore, ends each run after one extra block. With `durability: once` in the definition, only the mined block wears the tool.
+
+**Blocks that stay.** These blocks are left in place, and the run goes on with the others:
+
+- a block that holds a block entity, such as a chest or a furnace,
+- a block next to a block entity on one of its six faces, such as the wall behind a sign,
+- a block an item frame or a painting hangs on (a fixed item frame needs no block behind it, so that block breaks),
+- a block that cannot be broken, such as bedrock,
+- a block the tool cannot harvest,
+- a block in a chunk that is not loaded, or whose entities are not loaded,
+- a block that changed between the plan and its turn.
+
+**Connected runs.** VeinMiner and TreeFeller break a block only next to the mined block or next to a block the same run broke. When a block in the middle of a vein or a trunk does not break, the blocks beyond it stay. Blast has no such rule: it passes over the block and breaks the rest of its area.
+
+**Search limits.** One plan reads at most 4,096 positions, and a vein or a tree is followed at most 16 blocks from the mined block on x and on z.
+
+### Budget and limits
+
+| Limit | Value | Set by |
+| --- | --- | --- |
+| Extra blocks of one run | `engine.budget.blocks`, 64 by default | `config.yml` |
+| Extra blocks one player breaks or changes in each 50 millisecond window, mining and farming tools together | `engine.budget.blocks` | `config.yml` |
+| Blocks of one break, the mined block included | `max-blocks`, 1 to 256 | the definition file |
+
+A block that did not break counts toward neither the budget nor the player's window. `max-blocks` never lifts the budget: with the default budget of 64, one run breaks at most 64 blocks beyond the mined one, whatever the definition says.
+
+### Protection
+
+Protection decides on each block.
+
+- **Before any event.** Glintwork leaves a block without a message when WorldGuard denies building there for the player, when the block is under spawn protection, when the player is in a game mode that cannot build, or when the block lies outside the world border. Blast still breaks the rest of its area. A vein or a tree that runs into such a place stops there.
+- **Through the break event.** Every other block goes through the server's own break. The first extra block whose break a plugin cancels ends the run, so a claim border sends at most one message per mined block. A WorldGuard `block-break` deny flag works this way and shows WorldGuard's own message.
+- **A failed region check.** When a WorldGuard call fails, Glintwork denies the block.
+
+Claims and regions keep other players from breaking a build with these enchantments. They do not stop the owner or the players the owner trusts.
+
+See [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends) for the hooks.
+
+### Folia
+
+Each run stays on the thread that owns the player. A block in a chunk another region owns is left, and so is a block on the edge of its chunk when the chunk across that edge is not loaded or belongs to another region. An item frame or a painting is seen only in a chunk whose entities are loaded and that the region of the mined block owns.
+
+### Options of the mining effects
+
+The three effects are `area_break` (Blast), `vein_break` (VeinMiner) and `tree_break` (TreeFeller). They run under the trigger `block_mined` only, and never with `on-generated: true`.
+
+| Option | Effects | Default | What it does |
+| --- | --- | --- | --- |
+| `blocks` | all three | required | The block group that is broken. The mined block must be in it |
+| `exclude` | all three | none | Block groups that are never broken, even when `blocks` holds them |
+| `max-blocks` | all three | the whole area for `area_break`; `{base: 8, per-level: 8, max: 48}` for `vein_break`; `{base: 5, per-level: 5, max: 25}` for `tree_break` | The most blocks one break takes, the mined block included, from 1 to 256 |
+| `durability` | all three | `per_block` | `per_block`: each block wears the tool. `once`: only the mined block does |
+| `radius` | `area_break` | `1` | How many blocks the square reaches from the mined block, from 0 to 3. 1 is 3 by 3 |
+| `depth` | `area_break`, `vein_break` | `{base: 1, per-level: 1}` | Layers deep for `area_break`, the layer of the mined block included. Steps from the mined block for `vein_break`. From 1 to 16 |
+| `match` | `vein_break`, `tree_break` | `group` | `group`: any block of `blocks`. `type`: only blocks of the type of the mined block |
+| `through` | `tree_break` | none | The block group whose natural blocks right above a log show a tree, such as `tree_leaves`. It is never broken or walked across. Without this option, connected logs are taken with no crown check |
+
+The shipped definition of VeinMiner:
+
+```yaml title="plugins/Glintwork/enchantments/veinminer.yml"
+config-version: 1
+max-level: 6
+groups: [pickaxe]
+categories: [common, rare, legendary]
+conflicts: [blast]
+triggers:
+  - trigger: block_mined
+    conditions:
+      - {type: block_group, groups: [ores]}
+    effects:
+      - type: vein_break
+        blocks: ores
+        depth: {base: 1, per-level: 1}
+        max-blocks: {base: 8, per-level: 8, max: 48}
+        durability: per_block
+```
+
+To use another block group, change both `blocks` and the `groups` of the `block_group` condition. To switch Blast or VeinMiner off, set `enabled: false` in its file instead of deleting the file.
+
+## Drop enchantments
+
+### AutoSmelt and Furnace
+
+AutoSmelt and Furnace smelt the drops of a mined ore as a furnace would. They use the furnace recipes of the server, datapack and plugin recipes included, so raw iron becomes an iron ingot that stacks with one from a furnace. Blasting, smoking and campfire recipes are not used.
+
+- AutoSmelt works by chance and rolls a number of bonus items for each block, from 0 up to its level. The bonus items are more of what smelted, and they are added only when a drop smelts.
+- Furnace always smelts and adds no bonus.
+- With both on one pickaxe, the drops smelt once and the bonus of AutoSmelt still counts.
+- Silk Touch keeps the ore block, so nothing smelts.
+- A drop that carries a custom name or other item data is not smelted.
+- Both work only with the pickaxe in the main hand.
+
+The blocks come from the `block_group` condition of each file, which names `ores`. To smelt the drops of other blocks, such as ancient debris, add the block to a block group and name that group in the condition.
+
+Glintwork reads the furnace recipes when it starts, when another plugin is enabled or disabled, after the datapacks are reloaded with `/minecraft:reload`, and after `/glintwork reload`. A recipe another plugin adds or removes at any other time applies after `/glintwork reload`.
+
+### Telepathy
+
+Telepathy puts the drops of a broken block into the inventory, after any smelting. What does not fit stays on the ground at the block.
+
+- A block that held items, such as a filled chest, a furnace with items, a campfire with food or a loot chest that was never opened, drops everything on the ground as usual.
+- A shulker box goes into the inventory with its contents inside it.
+- Items another plugin has already dropped on the ground stay there.
+- The drops of a player who left the server or died during the break stay at the block.
+- On Folia, when another region thread handles the player, the drops stay at the block.
+
+The shipped file sets no block condition, so Telepathy works for every block, on any tool of the item group `tool`.
+
+### Experience
+
+Experience may add XP to an ore the player mines, on top of the XP the ore drops. It adds 3 at level 1, 4 at level 2 and 5 at level 3. The chance is 25% at level 1, 50% at level 2 and 75% at level 3. It also pays on ores that drop no XP of their own, such as iron, copper and gold ore.
+
+A break in creative mode, with Silk Touch, or with a tool that cannot harvest the block gets no added XP. Experience works only with the pickaxe in the main hand. To add XP for other blocks, change the groups of the `block_group` condition in `experience.yml`.
+
+### Order and timing
+
+The four files set `on-generated: true`, so they act on every block that Blast, VeinMiner and TreeFeller break, once per block. Telepathy also acts on every crop that Harvester breaks (see [Farming enchantments](/docs/enchantments/farming)).
+
+The drops change in a fixed order, whatever the order of the enchantments on the item:
+
+1. Smelt.
+2. Add the bonus items.
+3. Move the drops into the inventory.
+
+Smelting and the bonus items apply when the trigger `block_drop` runs, after other plugins have handled the drop at the normal priorities. Its `block_group` condition tests the block as it was before it broke. The drops go into the inventory only after every plugin that may cancel the drop has run. When a plugin cancels the drop, nothing is moved. Items another plugin adds to the drop after Glintwork stay at the block.
+
+### Options of the drop effects
+
+| Option | Effect | Default | What it does |
+| --- | --- | --- | --- |
+| `bonus` | `smelt_drops` | `0` | The most bonus items, 0 to 64, rolled from 0 for each block where a drop smelts |
+| `amount` | `block_xp` | required | The XP added to the block's own XP, from 1 to 1000 |
+
+`pickup_drops` has no options. `smelt_drops` and `pickup_drops` run under `block_drop` only, and `block_xp` under `block_break` only. `smelt_drops` and `block_xp` work only with the tool in the main hand.
+
+The shipped definition of AutoSmelt:
+
+```yaml title="plugins/Glintwork/enchantments/autosmelt.yml"
+config-version: 1
+max-level: 5
+groups: [pickaxe]
+categories: [common, rare, legendary]
+triggers:
+  - trigger: block_drop
+    chance: {base: 25, per-level: 25}
+    on-generated: true
+    conditions:
+      - {type: block_group, groups: [ores]}
+    effects:
+      - {type: smelt_drops, bonus: {base: 1, per-level: 1}}
+```
+
+## Settings in config.yml
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `engine.budget.blocks` | `64` | The most blocks one Blast, VeinMiner or TreeFeller break takes beyond the block the player mined. It is also the most such blocks one player breaks or changes with the mining and farming tools in each 50 millisecond window |
+| `engine.mobs` | `true` | Whether mobs use the enchantments on what they wear and hold. The mining effects act only for players, whatever this says |
+
+A change to `config.yml` applies after `/glintwork reload`. See [config.yml](/docs/configuration/config-yml) for the whole file.
+
+## Block groups
+
+The blocks come from `block-groups` in `groups.yml`. A block group lists block ids under `materials` and vanilla block tags under `tags`, may `include` other block groups and `exclude` block ids. A shipped block group the file leaves out keeps its default. See [groups.yml](/docs/configuration/groups-yml).
+
+| Block group | Used by | Holds |
+| --- | --- | --- |
+| `ores` | VeinMiner, AutoSmelt, Furnace, Experience | The tags `coal_ores`, `copper_ores`, `iron_ores`, `gold_ores`, `redstone_ores`, `lapis_ores`, `diamond_ores` and `emerald_ores`, and `nether_quartz_ore` |
+| `tree_logs` | TreeFeller | The tag `overworld_natural_logs`: the logs trees grow, without stripped logs and wood |
+| `fungus_stems` | TreeFeller | `crimson_stem` and `warped_stem` |
+| `tree_leaves` | TreeFeller | The tag `leaves` |
+| `fungus_caps` | TreeFeller | The tag `wart_blocks` |
+| `blast_blocks` | Blast | The tags `base_stone_overworld`, `base_stone_nether` and `terracotta`; `cobblestone`, `cobbled_deepslate`, `calcite`, `dripstone_block`, `smooth_basalt`, `end_stone`, `sandstone` and `red_sandstone`; and the block group `ores` |
+
+```yaml title="plugins/Glintwork/groups.yml"
+block-groups:
+  ores:
+    tags: [coal_ores, copper_ores, iron_ores, gold_ores, redstone_ores, lapis_ores, diamond_ores, emerald_ores]
+    materials: [nether_quartz_ore]
+  blast_blocks:
+    tags: [base_stone_overworld, base_stone_nether, terracotta]
+    materials: [cobblestone, cobbled_deepslate, calcite, dripstone_block, smooth_basalt, end_stone, sandstone,
+                red_sandstone]
+    include: [ores]
+```
+
+## Explain and diagnostics
+
+`/glintwork explain <player> <enchantment>` shows the last attempts of one enchantment for one player, newest first, at most 10. It needs the permission `glintwork.admin.explain`. Each line has this shape:
+
+```text
+<ago> ago <trigger> level <level> <outcome> <detail>
+```
+
+For the mining effects the detail says how many extra blocks broke and why the others were left. These are the sentences it uses:
+
+```text
+vein_break broke 7 of 9 more blocks.
+Protection stopped 2 of them; the first: WorldGuard denies building here.
+The break of one of them was refused (a plugin cancelled the break or the block cannot be broken here), so the rest was left.
+1 changed before its turn and was left.
+2 lay beyond a block that did not break and were left.
+Left in place: 1 holding a block entity, 2 the tool cannot harvest.
+1 chunk was not loaded, so the blocks there were left.
+The plan reached max-blocks, 16.
+The search stopped after 4096 blocks read.
+The player's mining limit for this moment ran out, so the rest was left.
+It stopped so the tool keeps the durability to break the mined block.
+It stopped because the enchanted tool left the main hand, changed or broke.
+vein_break does not run on a break an enchantment caused.
+vein_break works only with the tool in the main hand.
+The mined block stone is not in the block group ores, so nothing more broke.
+No log above the mined one has a natural canopy on top of it, so the logs are taken for a build and only the mined log broke.
+```
+
+TreeFeller has two bindings, so `/glintwork explain` shows two attempts for each chop. One of them is stopped by its `block_group` condition.
+
+For the drop effects the detail says when the drops were left as they were, or no XP was added, and why:
+
+```text
+Rolled 2 of up to 3 bonus items, added only when a drop smelts.
+The tool has Silk Touch, so the drops are not smelted.
+The block held items, so its drops are left as they are.
+smelt_drops works only with the tool in the main hand.
+The player left or died during the break, so the drops stay at the block.
+The player is handled by another region thread, so the drops stay at the block.
+Added 3 XP to the 2 the block drops.
+Blocks broken in creative mode drop no XP, so none is added.
+The tool cannot harvest this block, so no XP is added.
+The tool has Silk Touch, so no XP is added.
+```
+
+`/glintwork diagnostics` writes a diagnostics file. It needs the permission `glintwork.admin.diagnostics`. The file has a Mining section and a Drops section.
+
+| Mining line | Counts |
+| --- | --- |
+| Runs | The runs of the three mining effects |
+| Blocks | The extra blocks broken, of those planned |
+| Refused | The blocks protection refused, and the breaks a plugin cancelled |
+| Changed before their turn | The blocks that changed between the plan and their turn |
+| Beyond a block that did not break | The blocks of a vein or a tree left behind a block that stayed |
+| Left | The blocks left for one of the reasons under "Blocks that stay" |
+| Chunks passed over | The chunks that were not loaded or that another region owns |
+| Stops | The runs that ended early, by reason: budget, player limit, tool, cancelled |
+
+| Drops line | Counts |
+| --- | --- |
+| Furnace recipes | The furnace recipes read |
+| Smelted | The items smelted, the blocks they came from, and the bonus items |
+| Nothing to smelt | The blocks that asked for smelting and had no drop that smelts |
+| Picked up | The items moved into the inventory, left at the block, and already on the ground |
+| Left as they were | The blocks that held items, the breaks with Silk Touch, on another thread, and after the player left or died |
+| Experience | The XP points added and the blocks they were added to |
+| No XP added | The breaks in creative mode, with the wrong tool, and with Silk Touch |
+
+The Drops section counts a drop only when it stands. The Engine section counts two `block_mined` attempts for each chop with TreeFeller, one for each binding. See [Troubleshooting](/docs/troubleshooting) for the commands.
+
+## Known limits
+
+TreeFeller cannot tell a build from a tree in these cases:
+
+- logs with nothing solid on top, under or beside the natural leaves of a tree, such as an open wall, a palisade, a log roof, or the sill of an open window or a doorway,
+- logs of the tree's kind joined to the tree above the level where it is chopped, or at that level in two or more courses,
+- a log of the tree's kind that touches the trunk, such as a fence, edging or floor log beside it: chopping that log fells the tree from that level up,
+- a build of crimson or warped stems topped with wart blocks, which always count as natural,
+- leaves that a world editor, a command or another plugin set, which count as natural.
+
+A build loses only the chopped log as long as each of its logs with nothing solid on top lies away from natural leaves. A roof, a slab or glass right on top of a log is enough.
+
+These trees lose only the chopped log:
+
+- a tree whose leaves on top were cleared, and a fallen tree,
+- a tree with a solid block other than leaves right on top of each of its top logs,
+- a trunk chopped right below a log that stays, such as a log with a bee nest on one of its faces, a log an item frame or a painting hangs on, or a stripped log.
+
+Other limits:
+
+- Blast and VeinMiner do not tell a build from natural blocks. VeinMiner breaks an ore display, and Blast breaks a build of the blocks in `blast_blocks`, such as stone, cobblestone, sandstone or terracotta. Protection plugins keep other players out, not the owner.
+- A plugin that fires the server's break event for the block the player is digging cannot be told apart from the player's own break, so it starts a run.
+- Hanging entities other than item frames and paintings, such as leash knots, are not looked for. They drop as when the player breaks the block they hang on.
+- A pale oak that grew with a creaking heart keeps the heart, because it is a block entity, and the logs right beside it. They can be left in the air when the rest of the tree falls.

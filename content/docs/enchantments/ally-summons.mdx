@@ -1,0 +1,223 @@
+---
+title: Ally summons
+description: How Tamer, Guards, Infestation, Necromancer and BeeKeeper call allies that fight for the wearer, whom those allies attack, the caps that limit them, and their options, diagnostics and known limits.
+---
+
+Tamer, Guards, Infestation, Necromancer and BeeKeeper are armor that calls allies when a mob or a player hits the
+wearer in melee or with a projectile and the hit stands. Wolves, iron golems, endermites and silverfish, zombies or
+bees appear next to the wearer and fight the attacker. Each enchantment acts at most once every 30 seconds for each
+wearer, and a hit that calls no ally does not use the wait.
+
+| Enchantment | Highest level | Allies | At the highest level |
+| --- | --- | --- | --- |
+| Tamer | V | 1 wolf, 1 more with each level | 5 wolves |
+| Guards | III | 1 iron golem, 1 more with each level | 3 iron golems |
+| Infestation | II | 3 endermites and 3 silverfish, 3 more of each with each level | 6 endermites and 6 silverfish |
+| Necromancer | III | 2 zombies, 2 more with each level | 6 zombies |
+| BeeKeeper | II | 1 bee, 1 more with each level | 2 bees |
+
+- **Tamer.** The wolves fight the attacker for 30 seconds. They are wild and angry, not tamed, so no one can sit,
+  feed, breed or keep them.
+- **Guards.** The iron golems fight the attacker for 30 seconds. They are not player-made golems, so they also
+  fight players who are foes. They never attack creepers, as no iron golem does, and need room 3 blocks high next
+  to the wearer.
+- **Infestation.** The endermites and silverfish fight the attacker for 30 seconds. The silverfish never enter or
+  break blocks. On Peaceful difficulty none comes.
+- **Necromancer.** The zombies fight the attacker for 30 seconds. They are adults that do not burn in daylight,
+  break no doors, pick up nothing and never turn into drowned. On Peaceful difficulty none comes.
+- **BeeKeeper.** Each bee stings the attacker once. A sting poisons on Normal and Hard difficulty, as a bee's does,
+  and the bee goes right after. A bee that has not stung goes after 30 seconds. Ally bees enter no hive, grow no
+  crop and never call the bees of a farm.
+
+All five are armor enchantments with the trigger `damage_taken`, limited to the damage causes `entity_attack`,
+`entity_sweep_attack` and `projectile`, and a `cooldown` of 30 seconds. Every number on this page is the shipped
+value of the file in `plugins/Glintwork/enchantments`. Edit the file and run `/glintwork reload` to change it.
+
+## Rules every summon shares
+
+- Only a player in survival or adventure mode calls allies. A mob, an armor stand or a mannequin wearing these
+  calls none, also with `engine.mobs` on.
+- Allies spawn without the random gear and traits of a natural spawn and are never saved with the world.
+- Each ally takes one of `engine.budget.targets` from the hit that called it.
+- Worn on several pieces, each enchantment calls once, at its highest level.
+- A hit that kills the wearer still calls allies, and they go with the wearer's death.
+
+## Who allies fight
+
+Allies fight only the wearer's foes. The attacker whose hit called them is one. So, for 30 seconds, is whoever
+hurts the wearer, and each player, hostile mob or mob that has the wearer as its target that hurts one of the
+wearer's allies or that the wearer hits. Only a hit that stands makes a foe. A mob whose target is the wearer is a
+foe for as long as it is. An ally without a target takes on
+a new foe within 16 blocks of the hit that made it. Glintwork keeps at most 8 foes for one player: one more takes
+the place of the foe recorded longest ago.
+
+Allies never attack:
+
+- the wearer, the wearer's own pets, the mount the wearer rides and the others on it;
+- friends (see [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends)), and the
+  allies of the wearer and of friends;
+- armor stands, mannequins and non-player characters, such as a Citizens shopkeeper.
+
+A target that is not a hostile mob, such as a player, another player's pet or a villager, asks protection first, as
+an aura does: the built-in rules, then `protection.unhooked-pvp-check`. So allies leave alone a player in a
+WorldGuard region that denies PvP. An ally that picks a target it may not have, as a zombie picks the nearest
+player, is turned away, and a hit by an ally on such a target is stopped.
+
+The wearer, friends and the animals either of them tamed cannot hurt allies: such a hit is stopped too. Area
+damage, auras and the extra arrows of MultiArrow spare the player's own allies, and an ally of a friend counts as a
+friend.
+
+## When allies go
+
+Each ally stays for the 30 seconds of its file's `lifetime`. It goes sooner, on the next tick, when the wearer:
+
+- leaves the server;
+- dies;
+- goes to another world;
+- goes into creative or spectator mode.
+
+A bee goes on the tick after its sting stands. Standby (CrazyEnchantments on the server), a reload that turns an
+ally's enchantment off and disabling Glintwork remove allies too. Allies are never saved, so none is left after a
+restart. A mob that still carries the mark of an ally, such as after a crash, is removed when its chunk loads and
+at the next start.
+
+An ally drops nothing and no XP when it dies, and its death starts no `kill` or `death` trigger. A kill by an ally
+is not the wearer's kill either, so it starts no `kill` trigger of the wearer's.
+
+## Caps
+
+The two `engine.allies` keys of `config.yml` cap the allies that are out at once, and three more keys bear on
+allies. See [config.yml](/docs/configuration/config-yml) for the whole file. `/glintwork reload` applies a change.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `engine.allies.per-player` | `16` | The most allies one player has out, from every enchantment together. Takes 1 to 64 |
+| `engine.allies.per-chunk` | `24` | The most allies of every player together that were called from any square of 3 by 3 chunks. Takes 1 to 256 |
+| `engine.budget.targets` | `16` | The most entities one activation reaches beyond the one it hit. Each ally a hit calls takes one |
+| `relations.scoreboard-teams` | `friendly-fire-off` | Who counts as a friend: `friendly-fire-off`, `all` or `off`. Allies never attack friends, and friends cannot hurt them |
+| `protection.unhooked-pvp-check` | `probe` | How an attack of an ally on a target that is not a hostile mob is checked when no built-in rule decides: `probe`, `deny` or `allow` |
+
+```yaml title="plugins/Glintwork/config.yml"
+engine:
+  allies:
+    per-player: 16
+    per-chunk: 24
+```
+
+A summon that would pass a cap calls only as many as fit, and none once the cap is reached. A slot counts for the
+chunk the summon was called from, wherever the ally stands afterwards. A value outside the range is a mistake in
+`config.yml`.
+
+No permission is specific to the ally enchantments. `glintwork.deny.<id>` withholds one of them from a player, as
+for every enchantment (see [Commands and permissions](/docs/commands)).
+
+## Allies and player builds
+
+Allies are kept from changing what players built:
+
+- A silverfish enters no stone and wakes no infested block, a bee grows no crop, and a zombie breaks no door.
+- Allies press no pressure plate, trip no tripwire, and trample no farmland or turtle egg.
+- A bee enters no hive, and a hurt ally bee or zombie calls no other bee or zombie, so the bees of a farm and the
+  zombies of a cave stay as they were.
+- Allies ride nothing and nothing rides them, they go through no portal, and a teleport that would take one to
+  another world is refused. A zombie never turns into a drowned.
+- A right click on an ally does nothing, so no one leashes, names, feeds, tames, breeds, dresses, repairs or rides
+  one, and allies pick up no item.
+- The death of an ally drops nothing, plants no wither rose and spreads no sculk.
+
+### Where allies appear
+
+An ally appears on one of 8 spots 2 blocks around the wearer, at the height of the wearer's feet, one block up or
+one block down: on the ground, out of liquid, with room for its body, and never inside the wearer. Each spot asks
+protection as the wearer placing a mob there: allies appear only where the wearer may build, and through the
+server's spawn event, which WorldGuard's `mob-spawning` and `deny-spawn` flags can stop. A refused spot is skipped
+for the next, and when no spot is left, no ally comes and the wait is not used. On Folia only the spots in the part
+of the world the wearer's thread runs are used.
+
+## The summon effect
+
+`summon` calls allies of one kind next to the player who has the enchantment and sends them against the target. It
+loads under `damage_taken`, `melee_hit` and `projectile_hit` only, and a file that uses it under a trigger with
+`on-generated: true` is not loaded. It reports that it changed nothing when no ally came, which gives the cooldown of the attempt back. See
+[Effects and targets](/docs/writing-enchantments/effects) for the full reference.
+
+| Option | Effect | Default | What it does |
+| --- | --- | --- | --- |
+| `mob` | `summon` | required | The kind of ally: `wolf`, `iron_golem`, `zombie`, `silverfish`, `endermite` or `bee` |
+| `count` | `summon` | required | How many allies appear, by level, from 1 to 16. Each takes one of `engine.budget.targets` |
+| `lifetime` | `summon` | `30s` | How long each ally stays, from 5 seconds to 2 minutes |
+| `target` | `summon` | `attacker` | The entity the allies fight first |
+
+The shipped Infestation trigger holds two `summon` effects:
+
+```yaml title="plugins/Glintwork/enchantments/infestation.yml"
+triggers:
+  - trigger: damage_taken
+    cooldown: 30s
+    conditions:
+      - {type: damage_cause, causes: [entity_attack, entity_sweep_attack, projectile]}
+    effects:
+      - {type: summon, mob: endermite, count: {base: 3, per-level: 3}}
+      - {type: summon, mob: silverfish, count: {base: 3, per-level: 3}}
+```
+
+## What /glintwork explain shows
+
+`/glintwork explain <player> <enchantment>` names why a summon called fewer allies than its count, or none (see
+[Troubleshooting](/docs/troubleshooting)). The notes include lines such as these:
+
+```text
+Only players summon allies.
+The wearer is in creative or spectator mode, so no ally came.
+Allies never attack a friend, so none came.
+Allies never attack an armor stand, mannequin or NPC, so none came.
+Peaceful difficulty removes zombies at once, so none came.
+The wearer has the most allies one player may have (16), so none came.
+No free spot near the wearer, so no ally came.
+Protection stopped the spawn: <reason>.
+Protection stopped allies from attacking <name>: <reason>.
+The wearer or <name> is in a part of the world another thread runs, so no ally came.
+```
+
+When only some of the allies came, one line gives the number that came out of the number wanted, such as
+`Only 2 of 5 wolves came:`, followed by the reasons: a cap, the budget of targets running out, or protection
+stopping a spawn.
+
+## Diagnostics
+
+`/glintwork diagnostics` has an Ally summons section after the Movement and auras section, with these lines in
+order:
+
+| Line | What it counts |
+| --- | --- |
+| `Allies alive` | The allies out now and the number of players they fight for |
+| `Allies summoned` | The allies that came, by kind |
+| `Allies not summoned` | The allies that did not come, by reason: `player cap`, `chunk cap`, `peaceful`, `no room`, `protection`, `cancelled` (a plugin cancelled the spawn) |
+| `Allies removed` | Why allies went: `lifetime`, `quit`, `death`, `world change`, `game mode`, `stung`, `standby`, `reload`, `disable`, `owner gone` (the wearer was gone when the ally chose a target or hit), `killed`, `other` (it left the world another way, as when its chunk unloaded) |
+| `Ally targets refused` | The targets allies were kept from |
+| `Ally hits stopped` | The hits by allies that were stopped |
+| `Hits on allies stopped` | The hits on allies by their wearer or friends that were stopped |
+| `Stray allies removed` | Mobs that still carried the mark of an ally with no ally behind it, such as after a crash, removed when their chunk loaded or at the next start |
+
+## Known limits
+
+- Allies do not follow the wearer: they fight where they appeared and go after 30 seconds, or when their chunk
+  unloads.
+- Village iron golems attack ally zombies, silverfish and endermites, which are hostile mobs, and the allies do not
+  fight back, since such a golem is no foe of the wearer.
+- Guards golems never attack creepers, as no iron golem does.
+- On Peaceful, Necromancer and Infestation call nothing, and allies of those kinds that are out when a world turns
+  Peaceful vanish. On Easy a bee's sting does not poison.
+- Endermite allies draw endermen, and an enderman that hits an ally becomes a foe.
+- Allies ignore whoever hurts them unless that is a foe of the wearer, and call no other mob of their kind.
+- Kills by allies are not the wearer's: they start no `kill` trigger, and the death message names the mob.
+- A plugin that stacks or merges mobs may merge allies.
+- Under the default `protection.unhooked-pvp-check: probe`, each player, pet or other mob that is not hostile an
+  ally goes for is checked with a zero-damage probe from the wearer, which combat-tag plugins may count as a hit
+  between the two.
+- `Ally targets refused` climbs fast near zombie allies: a zombie keeps choosing the nearest player, often the
+  wearer, and is turned away each time.
+- Allies find friends only through scoreboard teams, and Glintwork reads no party, clan or faction plugin.
+- On Folia, an ally whose wearer is in a part of the world another thread runs attacks no one until it goes, and an
+  ally that such a thread runs when Glintwork is disabled stays until its chunk unloads or the next start.
+- While CrazyEnchantments is on the server, Glintwork stands by and no ally is called.

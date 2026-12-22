@@ -1,0 +1,244 @@
+---
+title: Farming enchantments
+description: How Harvester, GreenThumb, Planter and Tiller behave on a hoe, which crops they know, the limits and protection checks they share, and the block groups that govern them.
+---
+
+Four shipped enchantments go on a hoe. Harvester breaks grown crops around a crop the player breaks. Tiller tills the ground around a block the player tills. Planter plants seeds on the soil around a block the player clicks. GreenThumb grows the crop the player clicks.
+
+| Enchantment | File | Max level | Chance | What it does |
+| --- | --- | --- | --- | --- |
+| Harvester | `harvester.yml` | 1 | always | Breaking a grown crop also breaks the grown crops around it, 3 by 3 |
+| Tiller | `tiller.yml` | 1 | always | Using the hoe on grass or dirt also tills the grass and dirt around it, 3 by 3 |
+| Planter | `planter.yml` | 1 | always | Using the hoe on farmland or soul sand plants it and the soil around it, 3 by 3 |
+| GreenThumb | `greenthumb.yml` | 3 | 10% at level 1, 20% at 2, 30% at 3 | Using the hoe on a crop grows it 3 stages, for 1 durability |
+
+All four go on the item group `hoe` and are offered in the categories `common`, `rare` and `legendary`. The files are in `plugins/Glintwork/enchantments/`. A change to a file applies after `/glintwork reload`.
+
+Harvester, Tiller and Planter act on the 3 by 3 square at the level of the block the hoe is used on, or of the crop it breaks, whatever face was clicked. Every block of the block group in the square counts, joined to the centre or not. GreenThumb acts on the clicked crop only. All four work only for a player with the hoe in the main hand.
+
+## What each one does
+
+### Harvester
+
+Breaking a grown crop also breaks the grown crops around it. Young crops stay, and a young crop starts nothing. Each crop breaks as if the player broke it, so Fortune, Telepathy and plugins that react to breaks see each one.
+
+The default crops have a hardness of 0, so breaking them wears no tool and Harvester takes no durability. Cocoa, if you add it, wears the hoe by 1 per pod as a hand break does, unless the definition sets `durability: once`.
+
+Harvester starts only from a crop the player broke, and only when no plugin cancelled that break.
+
+### Tiller
+
+Using the hoe on grass or dirt also tills the grass and dirt around it into farmland, wherever a hoe could till: with air on top.
+
+- Each block tilled takes 1 durability from the hoe, and Unbreaking applies. Creative mode and an unbreakable hoe take none.
+- The run stops before the hoe would break, so the clicked block is still tilled with it.
+- The farmland is dry, as a hoe leaves it.
+- Tiller works only on a hoe, because the server tills the clicked block itself.
+- Tiller does nothing when the block is used from below, or when the clicked block has a block on top.
+- On Minecraft 26.3 and later, a hoe does not till while the off hand holds an item that blocks attacks, such as a shield, and the player is not sneaking. Tiller follows that rule.
+
+These blocks around the clicked one are left, so nothing falls off:
+
+- a block with something on top,
+- a block that holds a block entity, or with a block entity on one of its six faces, such as a chest or a hanging sign,
+- a block an item frame or a painting hangs on,
+- a block with something hanging on one of its four sides, such as a wall torch, a ladder, a button, a lever, a wall sign or a vine.
+
+Coarse dirt, rooted dirt, podzol, mud and moss are never tilled. A dirt path is tilled only when you add `dirt_path` to the block group `tillable`.
+
+### Planter
+
+Using the hoe on farmland or soul sand plants the place on top of it and on top of the soil around it, where that place is air.
+
+- Seeds come from the off hand first, then from the hotbar from left to right. The selected slot holds the hoe and is left out.
+- Each place gets the first seed that can grow there, so wheat seeds go on farmland and nether wart on soul sand.
+- Each planted block takes exactly one item, from the slot that planted it, and only once the server's place event for it stands. Creative mode takes none.
+- Only plain stacks are used. An item with a custom name, lore or other data from another plugin is never used, and nothing but a crop is ever placed.
+- When the seeds run out, the rest is left.
+- When another plugin changes the seed stack during the place event of a block, that block is planted without taking a seed and the rest is left.
+- Planter does nothing when the block is used from below.
+
+Nothing is planted under carpet, a slab, a pressure plate, snow or water, because the place on top of the soil is not air.
+
+### GreenThumb
+
+Using the hoe on a crop may grow it 3 stages, never past the last stage of the table below.
+
+- A use that grows the crop takes 1 durability, and Unbreaking applies.
+- A fully grown crop is left and takes nothing.
+- GreenThumb never breaks the hoe: a hoe with no more durability left than the cost grows nothing.
+- The server's grow event and fertilize event fire for it, as for bone meal, and the bone meal particles show.
+- When a plugin leaves the crop at its stage during those events, the hoe takes no damage.
+
+### Tiller and Planter together
+
+A hoe with both works with two clicks: the first click tills, the second plants. When the off hand holds seeds, the server would also plant the clicked block from it, as without the enchantment. Planter plants it first, so only one seed is used there.
+
+## Crops
+
+The crop table is fixed in the plugin. A block type without a row is never harvested, grown or planted, whatever block group holds it. That covers sugar cane, cactus, bamboo, melons, pumpkins, hay and flowers.
+
+| Crop | Block id | Grown for Harvester | GreenThumb grows it | Planted from |
+| --- | --- | --- | --- | --- |
+| Wheat, carrots, potatoes | `wheat`, `carrots`, `potatoes` | at stage 7 | up to stage 7 | wheat seeds, carrot, potato |
+| Beetroots | `beetroots` | at stage 3 | up to stage 3 | beetroot seeds |
+| Nether wart | `nether_wart` | at stage 3 | up to stage 3 | nether wart, on soul sand |
+| Melon and pumpkin stems (not by default) | `melon_stem`, `pumpkin_stem` | never | up to stage 7, no fruit | melon and pumpkin seeds |
+| Cocoa (not by default) | `cocoa` | at stage 2 | up to stage 2 | never |
+| Sweet berry bush (not by default) | `sweet_berry_bush` | never | up to stage 3; past stage 1 only while sneaking, because a click without sneaking picks the berries | sweet berries |
+| Torchflower crop (not by default) | `torchflower_crop` | never | up to stage 1 | torchflower seeds |
+| Pitcher crop (not by default) | `pitcher_crop` | at stage 4; mining either half starts the harvest | up to stage 2 | pitcher pod |
+
+To add a crop, add its block id from this table to `farm_crops` in `groups.yml` and run `/glintwork reload`.
+
+## Rules they share
+
+### Budget and limits
+
+| Limit | Value | Set by |
+| --- | --- | --- |
+| Blocks one use changes | `engine.budget.blocks`, 64 by default | `config.yml` |
+| Blocks one player breaks or changes in each 50 millisecond window, mining and farming tools together | `engine.budget.blocks` | `config.yml` |
+| Reach of the square | `radius`, 0 to 3 | the definition file |
+
+A block that protection refuses or a plugin cancels costs no seed, no durability and nothing from `engine.budget.blocks`. A use another plugin denies changes nothing.
+
+### The tool
+
+Before each block, Glintwork reads the hoe again. The run stops when the hoe leaves the main hand, when the player picks another hotbar slot, when the hoe changes in anything but its damage, or when it no longer holds the enchantment at the level the run started with.
+
+### Protection
+
+Protection decides on each block, as for the [mining enchantments](/docs/enchantments/mining-and-drops).
+
+- **Before any event.** A block where WorldGuard denies building for the player is left without a message, and the rest of the area is changed. The same holds for a block outside the world border and for a player in a game mode that cannot build.
+- **Spawn protection.** Blocks under spawn protection are left, and the rest of the area is changed.
+- **Through the server's events.** Harvester breaks each crop through the server's own break. Tiller and Planter fire the server's place event for each block. GreenThumb fires the grow event and the fertilize event. The first block whose event a plugin cancels ends the use, so a claim border sends at most one message.
+- **WorldGuard flags.** Where the player may build, a `block-break` deny flag stops Harvester and Tiller, and a `block-place` deny flag stops Tiller, Planter and GreenThumb, each at the first such block through WorldGuard's own listener, which shows its message. The `crop-growth` deny flag, or `dynamics.disable-crop-growth` in WorldGuard's world configuration, stops GreenThumb without a message for every player, region owners included.
+- **A failed region check.** When a WorldGuard call fails, Glintwork denies the block.
+
+Claims and regions protect a farm from other players, never from its owner.
+
+A seed from the hotbar is planted as if from the main hand: the server's place event names the main hand and carries the seed. A plugin that looks up the main-hand item itself finds the hoe instead.
+
+### Folia
+
+Each use stays on the thread that owns the player. Blocks in a chunk another region owns are left, and so are blocks on the edge of a chunk whose neighbour is not loaded or belongs to another region. When the clicked crop or the place above the clicked block cannot be read for that reason, the use changes nothing.
+
+## Options of the farming effects
+
+The four effects are `crop_break` (Harvester), `soil_till` (Tiller), `seed_plant` (Planter) and `crop_grow` (GreenThumb). `crop_break` runs under the trigger `block_mined`. The other three run under `block_use` only. None of them runs with `on-generated: true`, and `soil_till` works only with a hoe.
+
+| Option | Effects | Default | What it does |
+| --- | --- | --- | --- |
+| `blocks` | all four | required | The block group the effect acts on. The used or mined block must be in it |
+| `exclude` | all four | none | Block groups that are never acted on, even when `blocks` holds them |
+| `radius` | `crop_break`, `soil_till`, `seed_plant` | `1` | How many blocks the square reaches from the used block, from 0 to 3. 1 is 3 by 3 |
+| `durability` | `crop_break`, `soil_till` | `per_block` | `per_block`: each block wears the tool as the vanilla action does, which is nothing for a crop of hardness 0 and 1 for a block tilled. `once`: only the used or mined block does |
+| `max-blocks` | `crop_break` | the whole square | The most blocks one break takes, the mined crop included, from 1 to 256 |
+| `crops` | `seed_plant` | required | The block group of the crops it plants. An item is used when the block it places is in that group and is a crop the table above plants |
+| `stages` | `crop_grow` | `3` | How many stages one success grows the crop, from 1 to 7, never past its last stage |
+| `cost` | `crop_grow` | `1` | The durability one use that grows the crop takes from the tool, before Unbreaking, from 0 to 64. 0 takes none |
+
+The shipped definition of Planter:
+
+```yaml title="plugins/Glintwork/enchantments/planter.yml"
+config-version: 1
+max-level: 1
+groups: [hoe]
+categories: [common, rare, legendary]
+triggers:
+  - trigger: block_use
+    conditions:
+      - {type: block_group, groups: [soil]}
+    effects:
+      - type: seed_plant
+        blocks: soil
+        crops: farm_crops
+        radius: 1
+```
+
+To use another block group, change both `blocks` and the `groups` of the `block_group` condition.
+
+## Settings in config.yml
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `engine.budget.blocks` | `64` | The most blocks one Harvester break takes beyond the crop the player broke, and the most blocks one Tiller, Planter or GreenThumb use changes. It is also the most such blocks one player breaks or changes with the mining and farming tools in each 50 millisecond window |
+
+A change to `config.yml` applies after `/glintwork reload`. See [config.yml](/docs/configuration/config-yml) for the whole file.
+
+## Block groups
+
+The blocks come from `block-groups` in `groups.yml`. A shipped block group the file leaves out keeps its default. See [groups.yml](/docs/configuration/groups-yml).
+
+| Block group | Used by | Holds |
+| --- | --- | --- |
+| `farm_crops` | Harvester, GreenThumb, Planter | `wheat`, `carrots`, `potatoes`, `beetroots` and `nether_wart`. These can be added: `melon_stem`, `pumpkin_stem`, `cocoa`, `sweet_berry_bush`, `torchflower_crop` and `pitcher_crop` |
+| `tillable` | Tiller | `grass_block` and `dirt`. `dirt_path` can be added |
+| `soil` | Planter | `farmland` and `soul_sand` |
+
+```yaml title="plugins/Glintwork/groups.yml"
+block-groups:
+  farm_crops:
+    materials: [wheat, carrots, potatoes, beetroots, nether_wart]
+  tillable:
+    materials: [grass_block, dirt]
+  soil:
+    materials: [farmland, soul_sand]
+```
+
+## Explain and diagnostics
+
+`/glintwork explain <player> <enchantment>` shows the last attempts of one enchantment for one player, newest first, at most 10. It needs the permission `glintwork.admin.explain`. For the farming effects, the detail of each line says what the use changed and why the rest was left. These are some of the sentences it uses:
+
+```text
+crop_break broke 6 of 8 more blocks.
+Left in place: 2 not grown.
+The mined crop wheat is not grown, so nothing more broke.
+soil_till tilled 5 of 8 more blocks.
+Left as they are: 2 with something on top, 1 with something hanging on a side.
+It stopped so the hoe keeps the durability to till the clicked block.
+seed_plant planted 9 of 9 blocks.
+It took 9 seeds: 4 from the off hand and 5 from the hotbar.
+It ran out of seeds, so 3 blocks were left.
+No plain seed of a crop in farm_crops is in the off hand or the hotbar, so nothing was planted.
+crop_grow grew wheat from stage 2 to 5.
+The crop wheat is fully grown, so nothing grew and the tool took no damage.
+Protection stopped 3 of them; the first: WorldGuard denies building here.
+The place event of one of them was cancelled (a plugin cancelled the place event), so the rest was left.
+The player's mining limit for this moment ran out, so the rest was left.
+```
+
+`/glintwork diagnostics` writes a diagnostics file. It needs the permission `glintwork.admin.diagnostics`. The file has a Farming section.
+
+| Farming line | Counts |
+| --- | --- |
+| Harvested | The runs of `crop_break`, the crops broken of those planned, and the crops left because they were not grown |
+| Tilled | The runs of `soil_till` and the blocks tilled of those planned |
+| Planted | The runs of `seed_plant` and the blocks planted of those planned |
+| Seeds taken | The seeds taken from the off hand and from the hotbar, the blocks planted in creative mode, and the blocks planted with no seed taken |
+| Grown | The uses of `crop_grow`, the stages grown, the crops grown, and the crops that were already grown |
+| Refused | The blocks protection refused, and the events a plugin cancelled |
+| Changed before their turn | The blocks that changed between the plan and their turn |
+| Left | The blocks of the group that were left in place |
+| Chunks passed over | The chunks that were not loaded or that another region owns |
+| Stops | The runs that ended early, by reason: budget, player limit, tool, cancelled, out of seeds, seeds changed |
+
+See [Troubleshooting](/docs/troubleshooting) for the commands.
+
+## Known limits
+
+The farming enchantments cannot tell a farm from a build in these cases:
+
+- Grown crops in a display bed within the square of a grown crop the player breaks are harvested.
+- With cocoa added, ripe pods at the level of a mined ripe pod and within its square are harvested, on a build too.
+- Grass or dirt of a lawn or a garden within the square of the clicked grass or dirt is tilled. Within 4 blocks of water, at its level or one above, the tilled lawn stays farmland until it is replaced.
+- Farmland or soul sand within the square of the clicked soil is planted when the player carries a seed that grows there, such as nether wart over a soul sand floor.
+- The square is plain: with `radius` 2 or 3 it reaches across a path, a fence or a wall into the next lawn, bed or floor.
+
+Events other plugins may expect:
+
+- Tiller and Planter fire only the server's place event for each block they change. A plugin that refuses planting or tilling only through another event, such as `BlockCanBuildEvent` or `EntityChangeBlockEvent`, does not stop them.
+- Tiller tills the blocks around the clicked one before the server tills the clicked block. A plugin that refuses only the server's own till of the clicked block leaves the blocks around it tilled.
+- GreenThumb is refused under spawn protection before any event fires.
