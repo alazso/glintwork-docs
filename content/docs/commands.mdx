@@ -1,9 +1,11 @@
 ---
 title: Commands and permissions
-description: "Every subcommand of /glintwork with its arguments, its permission and whether the console may run it, and every permission node with its default."
+description: "Every subcommand of /glintwork with its arguments, its permission and whether the console may run it, the command names of CrazyEnchantments, and every permission node with its default."
 ---
 
 Glintwork has one command, `/glintwork`, with the alias `/gw`. Both take the same subcommands, so `/gw reload` is `/glintwork reload`. This page writes the long form, as the messages of the plugin do.
+
+From Glintwork 0.4.0, a server that moved from CrazyEnchantments can also have `/ce` and the other command names of CrazyEnchantments run Glintwork commands. They are off in a new install. See [CrazyEnchantments command names](#crazyenchantments-command-names).
 
 ## How to read a command
 
@@ -29,6 +31,8 @@ These permissions default to every player.
 | `/glintwork limit` | `glintwork.player.limit` | Shows how many enchantments the item in your main hand may hold, and where each number comes from. See [Slot limits](/docs/shop/crystals). |
 
 `/glintwork info` and `/glintwork list` only read, so they also work while Glintwork stands by.
+
+An admin can open the blacksmith and the tinkerer for another player. See [Menus for another player](#menus-for-another-player).
 
 ## Admin commands
 
@@ -63,6 +67,20 @@ Details that the table leaves out:
 
 More on each item: [books and lost books](/docs/shop/books), [dust](/docs/shop/dust), [scrolls and the scrambler](/docs/shop/scrolls), [crystals](/docs/shop/crystals).
 
+### Menus for another player
+
+These two forms arrive in Glintwork 0.4.0.
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork blacksmith <player>` | `glintwork.admin.blacksmith` | Opens the blacksmith for that player. Your own blacksmith needs only `glintwork.player.blacksmith`. |
+| `/glintwork tinkerer <player>` | `glintwork.admin.tinkerer` | Opens the tinkerer for that player. Your own tinkerer needs only `glintwork.player.tinkerer`. |
+
+- **The menu opens for the named player**, not for the sender. The console can run both forms, so a plugin that runs console commands can open either menu for a player.
+- **The sender needs only the admin permission.** A sender without `glintwork.player.blacksmith` can still open the blacksmith for someone else.
+- **The command gives the named player no permission.** That player still needs `glintwork.player.tinkerer` to sell to the tinkerer and `glintwork.player.blacksmith` to combine in the blacksmith. Every player has both unless you take them away.
+- **`/glintwork help` shows one line for each menu.** A sender with the admin permission reads `blacksmith [player]` and `tinkerer [player]`, and a sender without it reads no `[player]`.
+
 ### Files and diagnosis
 
 | Command | Permission | What it does |
@@ -87,33 +105,143 @@ Glintwork does not correct a balance for you. See [Money, XP and the review list
 
 ### Import
 
-The import command arrives in Glintwork 0.4.0.
+The import command, with every form in this table, arrives in Glintwork 0.4.0.
 
 | Command | Permission | What it does |
 | --- | --- | --- |
-| `/glintwork import <source>` | `glintwork.admin.import` | Shows what an import from another plugin would change. Nothing is written. |
+| `/glintwork import <source>` | `glintwork.admin.import` | The preview. Shows what an import from another plugin would change. No setting and no item is changed. |
 | `/glintwork import <source> apply` | `glintwork.admin.import` | Makes those changes. Each file it changes is first copied to `plugins/Glintwork/backups/import`. Run `/glintwork reload` afterwards to put the changed files in effect. |
+| `/glintwork import <source> permissions` | `glintwork.admin.import` | Lists the Glintwork permissions that stand for the permissions of the other plugin. With LuckPerms on the server, it prints the LuckPerms commands that give them wherever a group or a player holds one. It changes nothing itself. |
+| `/glintwork import <source> permissions table` | `glintwork.admin.import` | Always prints the table: each permission of the other plugin with the Glintwork permissions that stand for it. |
+| `/glintwork import finalize` | `glintwork.admin.import` and `glintwork.admin.import.finalize` | Explains what a finalize does and shows a code. Nothing changes yet. |
+| `/glintwork import finalize <code>` | `glintwork.admin.import` and `glintwork.admin.import.finalize` | Ends the fallback to CrazyEnchantments. This cannot be undone. |
 
-The one source is `crazyenchantments`, and it is offered only while the folder `plugins/CrazyEnchantments` exists. Any other source answers that there is nothing to import. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+Details that the table leaves out:
+
+- **The source.** The one source is `crazyenchantments`. Write it in lower case. Tab completion offers it only while the folder `plugins/CrazyEnchantments` exists, and without that folder the preview and `apply` answer `There is nothing to import from crazyenchantments.` Any other source gets the same answer with its own name. The two `permissions` forms do not read the folder, so they also work once it is gone.
+- **The report.** Every preview and every apply writes its full report to a new file in `plugins/Glintwork/imports` and names that file in chat. Chat shows at most 12 lines of each kind (`+` for a value the import writes, `-` for one it does not import, `!` for a note) and says how many more the file holds. The report file is the only thing a preview writes.
+- **The command names.** An apply also sets `import.ce-aliases` to `true` in `config.yml`, unless it is `true` already, and the preview shows that line. When it cannot edit `config.yml`, the report says that the key is not set. See [CrazyEnchantments command names](#crazyenchantments-command-names).
+- **The permissions.** Glintwork reads no permission of CrazyEnchantments. See [Permissions of CrazyEnchantments](#permissions-of-crazyenchantments).
+- **`finalize` takes no source and is optional.** Until a finalize, Glintwork keeps the CrazyEnchantments data of every item it changes in step, so CrazyEnchantments can be put back. A finalize ends that: Glintwork stops writing that data and removes it from items, right away from the players who are online and after that as players join, open containers and use items. Only a restore of a server backup brings it back.
+- **The code** has six characters, is read in either letter case, and is good for 60 seconds, for the sender it was shown to. A wrong or late code changes nothing and needs a new one.
+- **Two permissions for `finalize`.** A sender with `glintwork.admin.import` and without `glintwork.admin.import.finalize` does not have the `finalize` form at all.
+- **The result comes a moment after the command.** The import runs in the background, and a player or the console gets the answer when it is done.
+
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the whole path: what each file of CrazyEnchantments becomes, how to read the report, and what a finalize does to items.
+
+## CrazyEnchantments command names
+
+The command names of CrazyEnchantments arrive in Glintwork 0.4.0.
+
+With `import.ce-aliases` set to `true` in `config.yml`, eight command names of CrazyEnchantments 2.9.0 run Glintwork commands, so the lines players and staff typed before the switch still work.
+
+| Name | What it runs |
+| --- | --- |
+| `/ce`, `/enchanter`, `/crazyenchantments` | `/glintwork`, with the arguments in the order CrazyEnchantments took them |
+| `/tinkerer`, `/tinker` | `/glintwork tinkerer` |
+| `/blacksmith`, `/bsmith`, `/bs` | `/glintwork blacksmith` |
+
+`/gkitz` is not among them, because Glintwork has no kits.
+
+```yaml title="plugins/Glintwork/config.yml"
+import:
+  ce-aliases: false
+```
+
+The key is described on [config.yml](/docs/configuration/config-yml).
+
+- **Off in a new install.** `import.ce-aliases` ships as `false`. `/glintwork import crazyenchantments apply` sets it to `true`, and you can set it by hand.
+- **Read when the server starts.** A change of the setting counts from the next start. `/glintwork reload` does not apply it.
+- **Never beside CrazyEnchantments.** While CrazyEnchantments is on the server, Glintwork stands by and takes none of the names. They work after a restart without CrazyEnchantments.
+- **A name another plugin has stays with that plugin.** Glintwork takes only the names no command has yet, after the other plugins registered theirs.
+- **Glintwork permissions.** Each name asks for the permission of the Glintwork command it runs: `/ce book` needs `glintwork.admin.book`, and `/tinkerer` needs `glintwork.player.tinkerer`. A permission of CrazyEnchantments gives nothing. See [Permissions of CrazyEnchantments](#permissions-of-crazyenchantments).
+
+At the start the console lists the names Glintwork took:
+
+```text
+[Glintwork] /ce, /enchanter, /crazyenchantments, /tinkerer, /tinker, /blacksmith, /bsmith, /bs run Glintwork commands (import.ce-aliases).
+```
+
+A name another plugin has is missing from that line and gets a line of its own:
+
+```text
+[Glintwork] Another plugin has /bs, so import.ce-aliases leaves it alone.
+```
+
+### The arguments of /ce
+
+`/ce`, `/enchanter` and `/crazyenchantments` take the same subcommands. This table writes `/ce`.
+
+| Command | What it runs |
+| --- | --- |
+| `/ce` | `/glintwork`: opens the shop, or lists the commands |
+| `/ce help` | `/glintwork help` |
+| `/ce info [enchantment]` | `/glintwork info` |
+| `/ce limit` | `/glintwork limit`, for the item you hold. It takes no player |
+| `/ce reload` | `/glintwork reload` |
+| `/ce add <enchantment> [level] [player]` | `/glintwork add` |
+| `/ce remove <enchantment> [player]` | `/glintwork remove` |
+| `/ce book <enchantment> [level] [amount] [player] [success] [destroy]` | `/glintwork book` |
+| `/ce lostbook <category> [amount] [player]` | `/glintwork lostbook`. `/ce lb` is a second name for it |
+| `/ce dust <kind> [amount] [player] [percent]` | `/glintwork dust`. The percent comes last here, and right after the kind in `/glintwork dust` |
+| `/ce scroll <kind> [amount] [player]` | `/glintwork scroll` |
+| `/ce crystal [amount] [player]` | `/glintwork protectioncrystal` |
+| `/ce scrambler [amount] [player]` | `/glintwork scrambler` |
+| `/ce slotcrystal [amount] [player]` | `/glintwork slotcrystal` |
+| `/ce bottle <player> <amount> [count]` | `/glintwork xpbottle`. The player comes first and is required. `amount` is the experience points of one bottle |
+| `/ce check [player]` | `/glintwork inspect`. `/ce checkenchants` is a second name for it |
+| `/ce spawn`, `/ce debug`, `/ce migrate` | Nothing. Each answers that Glintwork has no such command, as in `Glintwork has no /ce spawn. /glintwork help lists its commands.` |
+
+A line such as `/ce book Gears 1 1 Steve` works as it did in CrazyEnchantments.
+
+- **Enchantment names.** These commands take the keys of CrazyEnchantments, such as `Gears` or `Sticky-Shot`, without regard to letter case, and Tab completion offers those keys. `Sticky-Shot` runs as the Glintwork id `sticky_shot`. An id of Glintwork works as well.
+- **Dust kinds.** `s` or `success`, `d` or `destroy`, `m` or `mystery`, `f` or `failed`, in any letter case, and `SuccessDust`, `DestroyDust`, `MysteryDust` and `FailedDust`.
+- **Scroll kinds.** `b`, `black` or `blackscroll`, `w`, `white` or `whitescroll`, and `t`, `transmog` or `transmogscroll`, in any letter case.
+- **Categories.** `/ce lostbook` takes a category id of `categories.yml`, such as `rare`.
+- **Numbers.** The ranges are those of `/glintwork`: a level is 1 to 255, an amount or a count 1 to 64, a success or destroy percent 0 to 100, a dust percent 1 to 100, and the points of a bottle 1 or more. A number outside its range is refused.
+- **Not under `/ce`.** `give`, `list`, `validate`, `explain`, `diagnostics`, `status`, `transactions` and `import` have no name there. Use `/glintwork` for those.
+
+### The menu names
+
+`/tinkerer` and `/tinker` open the tinkerer, and `/blacksmith`, `/bsmith` and `/bs` open the blacksmith, for the player who runs them. With `-p <player>` or `--player <player>` they open the menu for that player, which needs `glintwork.admin.tinkerer` or `glintwork.admin.blacksmith`:
+
+```text
+/tinkerer -p Steve
+/bs --player Steve
+```
+
+The rules are those of [Menus for another player](#menus-for-another-player).
 
 ## From the console
 
-The console may run every subcommand except the ones that open a menu.
+The console may run every subcommand. It has no menu of its own, so it opens a menu only for a player it names.
 
 | Command | From the console |
 | --- | --- |
 | `/glintwork` | Lists the commands, as `/glintwork help` does. |
 | `help`, `list`, `info <enchantment>` | Work as for a player. |
 | `info` without an enchantment | Answers `Name an enchantment at the end of the command.`, because the console cannot open a menu. |
-| `blacksmith` | Not available. |
-| `tinkerer` | Answers `Only a player can open the tinkerer.` |
+| `blacksmith` | Needs the `player` argument, which arrives in 0.4.0, and opens the blacksmith for that player. Without it the console gets `Name a player at the end of the command.` |
+| `tinkerer` | Needs the `player` argument, which arrives in 0.4.0, and opens the tinkerer for that player. Without it the console gets `Only a player can open the tinkerer.` |
 | `limit`, `inspect` | Need the `player` argument. |
 | `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal`, `xpbottle` | Need the `player` argument, and so every optional argument before it. |
 | `explain`, `reload`, `validate`, `diagnostics`, `status`, `transactions`, `import` | Work as for a player. |
 
+Two more rules from 0.4.0:
+
+- **`import finalize` from the console.** The console gets a code of its own and confirms with it. A code belongs to the sender it was shown to: the code of the console finalizes only for the console, and the code of a player only for that player.
+- **The command names of CrazyEnchantments** follow the same rules from the console. `/ce book Gears 1 1 Steve` names its player, and `/tinkerer -p Steve` opens the tinkerer for Steve. `/ce limit` takes no player, so from the console use `/glintwork limit <player>`.
+
 ## While Glintwork stands by
 
-Glintwork stands by while CrazyEnchantments is on the same server. In that state `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal` and `xpbottle` answer with the standby message and change nothing. `inspect` and `explain` print the standby message first and then their report. `help`, `status`, `limit`, `info`, `list`, `validate`, `reload`, `diagnostics`, `transactions` and `import` are not refused. The shop, the blacksmith and the tinkerer do not open. See [standby](/docs/troubleshooting#status-and-standby).
+Glintwork stands by while CrazyEnchantments is on the same server. In that state `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal` and `xpbottle` answer with the standby message and change nothing. `inspect` and `explain` print the standby message first and then their report. `help`, `status`, `limit`, `info`, `list`, `validate`, `reload`, `diagnostics`, `transactions` and `import` are not refused. The shop, the blacksmith and the tinkerer do not open, also not for a player an admin names. See [standby](/docs/troubleshooting#status-and-standby).
+
+Two parts of the import do not work in standby, both from 0.4.0:
+
+- `/glintwork import finalize` is refused, with or without a code: `CrazyEnchantments is on this server, so Glintwork stands by and nothing is finalized. Remove CrazyEnchantments and restart the server first.`
+- The command names of CrazyEnchantments stay with CrazyEnchantments. Glintwork takes none of them, whatever `import.ce-aliases` says.
+
+The preview, `apply` and the two `permissions` forms of `/glintwork import` work in standby.
 
 ## Permissions
 
@@ -143,9 +271,12 @@ All default to operators.
 | `glintwork.admin.diagnostics` | op | `/glintwork diagnostics` |
 | `glintwork.admin.status` | op | `/glintwork status` |
 | `glintwork.admin.transactions` | op | `/glintwork transactions` and `/glintwork transactions resolve` |
-| `glintwork.admin.import` | op | `/glintwork import` |
+| `glintwork.admin.import` | op | `/glintwork import <source>`, with `apply`, `permissions` and `permissions table` |
+| `glintwork.admin.import.finalize` | op | `/glintwork import finalize`. Needs `glintwork.admin.import` too. From 0.4.0 |
+| `glintwork.admin.tinkerer` | op | `/glintwork tinkerer <player>`, the tinkerer for another player. From 0.4.0 |
+| `glintwork.admin.blacksmith` | op | `/glintwork blacksmith <player>`, the blacksmith for another player. From 0.4.0 |
 
-The children of `glintwork.admin.*` are the twenty permissions listed under it.
+The children of `glintwork.admin.*` are the twenty-three permissions listed under it.
 
 ### Player permissions
 
@@ -256,3 +387,83 @@ To block one enchantment and leave the rest allowed, set only that one to false:
 ```
 
 LuckPerms lets the more specific node win, so `glintwork.deny.<id>` set to true still denies that one enchantment. `/glintwork inspect <player>` shows each enchantment a deny permission stops as `inactive, denied by permission`.
+
+### Permissions of CrazyEnchantments
+
+Glintwork reads no permission of CrazyEnchantments. A `crazyenchantments.*` permission gives nothing, also for `/ce` and the other [command names of CrazyEnchantments](#crazyenchantments-command-names). Give the Glintwork permission that stands for it.
+
+From 0.4.0 one command lists them. It changes nothing itself:
+
+```text
+/glintwork import crazyenchantments permissions
+```
+
+**With LuckPerms on the server**, the command reads LuckPerms and prints the LuckPerms commands that give the Glintwork permission wherever a group or a player holds a CrazyEnchantments one. Groups come first, and each command keeps the value and the contexts of the permission it stands for. Run the ones you want in the console:
+
+```text
+lp group new permission set glintwork.deny.sticky_shot true
+lp group vip permission set glintwork.limit.7 true
+lp group vip permission set glintwork.player.tinkerer true
+lp user Steve permission set glintwork.admin.book true
+```
+
+After the commands comes one line for each held permission that gets no command, with the reason: it is held for a limited time, it is a wildcard, no Glintwork permission stands for it, its limit is not a whole number from 0 to 1000, its enchantment is not an enchantment of CrazyEnchantments 2.9.0, or CrazyEnchantments 2.9.0 does not read it. When nothing is held, the answer is `No group or player holds a CrazyEnchantments permission in LuckPerms.`
+
+**Without LuckPerms, or with `table` at the end**, the command prints the table below, one line for each row.
+
+```text
+/glintwork import crazyenchantments permissions table
+```
+
+| CrazyEnchantments 2.9.0 | Glintwork |
+| --- | --- |
+| `crazyenchantments.gui` | `glintwork.player.shop` |
+| `crazyenchantments.help` | `glintwork.player.help` |
+| `crazyenchantments.info` | `glintwork.player.info` |
+| `crazyenchantments.limit` | `glintwork.player.limit` |
+| `crazyenchantments.tinker` | `glintwork.player.tinkerer` |
+| `crazyenchantments.tinker.others` | `glintwork.admin.tinkerer` |
+| `crazyenchantments.blacksmith` | `glintwork.player.blacksmith` |
+| `crazyenchantments.blacksmith.others` | `glintwork.admin.blacksmith` |
+| `crazyenchantments.add` | `glintwork.admin.add` |
+| `crazyenchantments.remove` | `glintwork.admin.remove` |
+| `crazyenchantments.book` | `glintwork.admin.book` |
+| `crazyenchantments.lostbook` | `glintwork.admin.lostbook` |
+| `crazyenchantments.dust` | `glintwork.admin.dust` |
+| `crazyenchantments.scroll` | `glintwork.admin.scroll` |
+| `crazyenchantments.scrambler` | `glintwork.admin.scrambler` |
+| `crazyenchantments.slotcrystal` | `glintwork.admin.slotcrystal` |
+| `crazyenchantments.crystal` | `glintwork.admin.protectioncrystal` |
+| `crazyenchantments.bottle` | `glintwork.admin.xpbottle` |
+| `crazyenchantments.reload` | `glintwork.admin.reload` |
+| `crazyenchantments.check` | `glintwork.admin.inspect` |
+| `crazyenchantments.spawn` | none |
+| `crazyenchantments.debug` | none |
+| `crazyenchantments.migrate` | none |
+| `crazyenchantments.bypass.aura` | `glintwork.bypass.aura` |
+| `crazyenchantments.bypass.wings` | `glintwork.bypass.wings` |
+| `crazyenchantments.bypass.limit` | none |
+| `crazyenchantments.bypass.protectioncrystal` | none |
+| `crazyenchantments.bypass.gkitz` | none |
+| `crazyenchantments.limit.<n>` | `glintwork.limit.<n>` |
+| `crazyenchantments.base-limit.<n>` | `glintwork.base-limit.<n>` |
+| `crazyenchantments.<enchantment>.deny` | `glintwork.deny.<enchantment>` |
+| `crazyenchantments.admin` | `glintwork.bypass.aura` |
+| `crazyenchantments.player.*` | `glintwork.player.tinkerer`, `glintwork.player.blacksmith`, `glintwork.player.shop`, `glintwork.player.limit`, `glintwork.player.info` |
+| `crazyenchantments.admin.*` | `glintwork.admin.blacksmith`, `glintwork.bypass.aura`, `glintwork.bypass.wings` |
+| `crazyenchantments.gkitz` | none |
+| `crazyenchantments.gkitz.<kit>` | none |
+| `crazyenchantments.gkitz.reset` | none |
+| `crazyenchantments.gkitz.use` | none |
+| `crazyenchantments.gkitz.give` | none |
+| `crazyenchantments.reset` | none |
+| `crazyenchantments.access` | none |
+
+How to read the table:
+
+- **`<n>`** is a whole number. Glintwork reads a limit permission from 0 to 1000.
+- **`<enchantment>`** is the key of CrazyEnchantments on the left and the id of Glintwork on the right: `crazyenchantments.sticky-shot.deny` becomes `glintwork.deny.sticky_shot`.
+- **A deny permission reaches operators.** CrazyEnchantments never denies an enchantment to an operator. Glintwork denies it to whoever holds the permission.
+- **`crazyenchantments.admin`** also showed the tinkerer and blacksmith buttons of the CrazyEnchantments shop. In Glintwork those buttons follow `glintwork.player.tinkerer` and `glintwork.player.blacksmith`.
+- **none** means that no Glintwork permission stands for it, as for the kits, which Glintwork does not have.
+- **The table is part of the plugin**, not a file to edit.
