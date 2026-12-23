@@ -59,6 +59,20 @@ See [Ally summons](/docs/enchantments/ally-summons).
 
 See [Wings](/docs/enchantments/wings).
 
+### Glintwork originals
+
+The originals arrive in 0.4.0.
+
+- Eight enchantments of Glintwork's own, which CrazyEnchantments does not have: Last Stand (chestplate), Blood Pact (helmet), Frenzy (sword, axe), Blackout (axe), Tremor (mace), Updraft (crossbow, trident), Lucky Catch (fishing rod) and Spiked Hook (fishing rod). A rod with Lucky Catch or Spiked Hook counts in either hand. Each is a file in `enchantments/` that can be edited, switched off with `enabled: false` or deleted like any other.
+- The waits of Last Stand and Lucky Catch end when the player leaves the server, as every `cooldown` of a definition file does.
+- The new category `glintwork` in `categories.yml` holds them. Its books cost what legendary books cost and have the same success and destroy ranges, with levels 1 to 3, and it sells no lost book. Its button is on slot 31 of `menus/shop.yml`, and its name is `category.glintwork.name` in the language files.
+- A server that wants none of them sold removes `glintwork` under `categories` in `menus/shop.yml`: the enchantments stay loaded and work on items that hold them. Setting `enabled: false` in their files, or deleting the files, switches them off. Taking the `glintwork` block out of `categories.yml` does neither: the category then has the plugin's numbers.
+- A server that updates receives the eight files once, enabled, so they work on items that hold them. Its shop does not sell them until `menus/shop.yml` has `glintwork` with a slot and a material under `categories` and `/glintwork reload` runs. The log says so once, at the first start that finishes after the files were written. Its `categories.yml` is not changed: the category has the plugin's numbers until the file has a category named `glintwork`. A file that was deleted does not come back, and a file that exists is not replaced.
+- The CrazyEnchantments import leaves the category `glintwork`, its button and its enchantments as they are.
+- The `fallen` condition for definition files holds when the holder, or the `target` it names, has fallen at least `blocks` blocks since it last stood on the ground.
+
+See [Glintwork originals](/docs/enchantments/originals) and [categories.yml](/docs/configuration/categories-yml#the-glintwork-category).
+
 ### CrazyEnchantments import
 
 - `/glintwork import crazyenchantments` lists what an import would change, and `/glintwork import crazyenchantments apply` makes the changes. The files of CrazyEnchantments are never changed, and no item is changed.
@@ -137,6 +151,7 @@ See [Troubleshooting](/docs/troubleshooting).
 
 - `fish` fires only when the line is reeled in, and no longer also when a fish swims toward the bobber, which ran its enchantments twice for one catch.
 - Over RCON, a Glintwork command whose answer comes after it ends, such as `/glintwork import crazyenchantments`, its `apply` and `permissions`, `/glintwork diagnostics` and the commands that give items or change a held item, answers at once that the result shows in the server console, and the result goes there. Players and the console get the answer as before.
+- `/glintwork info` and the info menu show the chance of an enchantment in one line when two of its triggers are the same and have the same chance, and no longer show that line twice.
 
 ## 0.2.0
 

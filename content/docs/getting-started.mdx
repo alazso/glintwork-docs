@@ -85,7 +85,8 @@ Glintwork runs, with 106 enchantments.
 ```
 
 The count is every enchantment file that loaded, switched off ones included: the 105 shipped enchantments and
-`example.yml`.
+`example.yml`. From 0.4.0 the count is 114, with eight enchantments of Glintwork's own on top: the
+[Glintwork originals](/docs/enchantments/originals).
 
 </Step>
 </Steps>
@@ -99,19 +100,21 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 | File | Content |
 | --- | --- |
 | `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info, metrics and, from 0.4.0, the command names of CrazyEnchantments |
-| `categories.yml` | The tiers: Common, Rare, Legendary and Mythical, with the price, the rates and the color of each |
+| `categories.yml` | The tiers: Common, Rare, Legendary and Mythical, and from 0.4.0 Glintwork, with the price, the rates and the color of each |
 | `groups.yml` | The sets of items an enchantment fits, such as `sword`, and the blocks the mining and farming enchantments act on |
 | `tinkerer.yml` | What the tinkerer pays for books and enchanted items |
 | `heads.yml` | The heads Headless and Decapitation drop, by the entity killed, with their odds |
 | `menus/shop.yml` | The layout of the shop: rows, filler and the slot and item of each button |
 | `menus/info.yml` | The layout of the enchantment info menu |
 | `lang/en.yml` | Messages, menu texts, enchantment names and descriptions |
-| `enchantments/<id>.yml` | One enchantment each: 105 enchantments and the commented `example.yml`, which is switched off |
+| `enchantments/<id>.yml` | One enchantment each: 105 enchantments, 113 from 0.4.0, and the commented `example.yml`, which is switched off |
 | `received-enchantments.txt` | The names of the default enchantment files this server received |
 
 Each default enchantment file is written once. A file you delete stays deleted, and a later version of the
 plugin adds only the files that are new. To get a deleted default back, remove its line from
-`received-enchantments.txt` and restart the server.
+`received-enchantments.txt` and restart the server. See
+[Enchantments that arrive with an update](#enchantments-that-arrive-with-an-update) for what an update to 0.4.0
+brings.
 
 More entries appear later, when they are needed:
 
@@ -127,6 +130,36 @@ The last four appear only on a server that had CrazyEnchantments. See
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 
 [Configuration](/docs/configuration) describes every file.
+
+### Enchantments that arrive with an update
+
+From 0.4.0 the plugin ships the eight [Glintwork originals](/docs/enchantments/originals) in a fifth category,
+`glintwork`. A new install has them in its files and in its shop from the first start. A server that updates
+gets them this way:
+
+- The eight enchantment files are written once, at the first start after the update, and the console says
+  `Wrote 8 default enchantment files.` The enchantments are enabled and work on items that hold them. A file that
+  exists is not replaced, and a file you delete later does not come back.
+- Nothing is written to your `categories.yml`. The category `glintwork` has the price and the ranges of the plugin
+  until that file has a category named `glintwork`.
+- Nothing is written to your `menus/shop.yml`, so the shop does not sell the new books yet. The console says so
+  once, in one line:
+
+```text
+New enchantments arrived in the category glintwork: blackout, blood_pact, frenzy, last_stand, lucky_catch, spiked_hook, tremor, updraft. They are enabled and work on items that hold them, and the shop does not sell them. To sell them, add glintwork with a slot and a material under categories in menus/shop.yml, such as slot: 31 and material: WRITTEN_BOOK, and run /glintwork reload. Until categories.yml has a category glintwork, its price and ranges are those of the plugin.
+```
+
+To sell the books, add the entry the line names and run `/glintwork reload`:
+
+```yaml title="plugins/Glintwork/menus/shop.yml"
+categories:
+  glintwork:
+    slot: 31
+    material: WRITTEN_BOOK
+```
+
+See [categories.yml](/docs/configuration/categories-yml#the-glintwork-category) for the numbers of the category
+and for how to switch the enchantments off.
 
 ### Console
 
@@ -144,6 +177,8 @@ Wrote the default tinkerer.yml.
 Wrote the default menus/info.yml.
 Wrote the default heads.yml.
 ```
+
+From 0.4.0 a new install writes and loads 114 enchantment files.
 
 On a later start only the `Loaded` line is left. It also counts the files with mistakes:
 
@@ -220,6 +255,7 @@ scrambler, the blacksmith, the tinkerer and the enchantment info. The shipped ca
 | Rare | 40 XP levels | 35 to 70 | 10 to 25 | 2 to 3 |
 | Legendary | 60 XP levels | 25 to 50 | 15 to 35 | 3 to 5 |
 | Mythical | 120 XP levels | 1 to 15 | 20 to 95 | 1 to 10 |
+| Glintwork (from 0.4.0) | 60 XP levels | 25 to 50 | 15 to 35 | 1 to 3 |
 
 Prices and ranges are in `categories.yml`. See [the shop](/docs/shop) for every button and
 [categories.yml](/docs/configuration/categories-yml) for the keys.
