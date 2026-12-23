@@ -10,11 +10,26 @@ each pays and the total, and sells them all with one click. What the tinkerer pa
 
 | Command | Permission | What it does |
 | --- | --- | --- |
-| `/glintwork tinkerer` | `glintwork.player.tinkerer` | Opens the tinkerer. Players only |
+| `/glintwork tinkerer` | `glintwork.player.tinkerer` | Opens the tinkerer for the player who runs it |
+| `/glintwork tinkerer <player>` | `glintwork.admin.tinkerer` | From 0.4.0. Opens the tinkerer for the named player. The console may run it |
 
-The tinkerer button of the shop opens the same menu. Both need `glintwork.player.tinkerer`, which every player has
-unless you take it away. A player without it does not see the button. From the console the command answers that only
-a player can open the tinkerer.
+The tinkerer button of the shop opens the same menu. The button and the command without a player need
+`glintwork.player.tinkerer`, which every player has unless you take it away. A player without it does not see the
+button. From the console, the command without a player answers `Only a player can open the tinkerer.`
+
+Operators have `glintwork.admin.tinkerer` by default. `<player>` is an online player, or a selector that gives one
+player. The menu opens for that player without asking for a permission of theirs, but a pick and a sale still need
+their own `glintwork.player.tinkerer`.
+
+From 0.4.0, while `import.ce-aliases` is on in `config.yml`, the command names of CrazyEnchantments open the
+tinkerer too. They ask for the same two permissions.
+
+| Command | What it does |
+| --- | --- |
+| `/tinkerer`, `/tinker` | Opens the tinkerer for the player who runs it |
+| `/tinkerer -p <player>`, `/tinker -p <player>` | Opens the tinkerer for the named player. `--player` works in place of `-p` |
+
+See `import` on [config.yml](/docs/configuration/config-yml#import) for when the names are in use.
 
 ## Selling
 
@@ -124,11 +139,11 @@ items:
 | `books.reward` | `xp-bottle` | What an enchantment book is paid in: `xp-bottle`, `mystery-dust` or `currency` |
 | `books.base` | `25` | The amount every book pays |
 | `books.per-level` | `25` | The amount for each level of the enchantment of a book that `books.enchantments` does not list |
-| `books.enchantments` | `{}` | The amount per level of single enchantments, by id or key |
+| `books.enchantments` | `{}` | The amount per level of single enchantments, by id or key. From 0.4.0 an entry may also hold a base |
 | `items.reward` | `xp-bottle` | What an enchanted item is paid in: `xp-bottle` or `currency` |
 | `items.base` | `0` | The amount every enchanted item pays |
 | `items.per-level` | `10` | The amount for each level of an enchantment that `items.enchantments` does not list |
-| `items.enchantments` | mending 40, both curses 0 | The amount per level of single enchantments, by id or key |
+| `items.enchantments` | mending 40, both curses 0 | The amount per level of single enchantments, by id or key. From 0.4.0 an entry may also hold a base |
 
 ### How a stack is priced
 
@@ -136,6 +151,9 @@ A stack pays `base` plus, for each enchantment, its level times its amount, all 
 
 - The amount of an enchantment is its entry under `enchantments`, and `per-level` for any enchantment not listed
   there.
+- From 0.4.0, an entry may be a group with a base, such as `viper: {base: 20, per-level: 1}`. An item then pays the
+  20 once for holding the enchantment, whatever its level, and 1 for each of its levels: Viper III pays
+  20 + 3 x 1 = 23, on top of `base`. See [tinkerer.yml](/docs/configuration/tinkerer-yml#an-entry-with-a-base).
 - Name a Glintwork enchantment by its id, such as `viper`, and a vanilla one by its key, such as
   `minecraft:sharpness`.
 - A book pays by `books`, any other item by `items`. `books` covers the enchantment books of Glintwork and those of
@@ -167,6 +185,8 @@ fix, and that `/glintwork validate` lists:
 - a `mystery-dust-percent` outside 1 to 100,
 - an unknown reward or currency, or `items.reward: mystery-dust`,
 - a number where a group of keys belongs,
+- an entry under `enchantments` written as a group that lacks `base` or `per-level`, or holds any other key (from
+  0.4.0),
 - a key under `enchantments` that is neither an id nor a key in the form `namespace:name`,
 - a key the file does not know.
 

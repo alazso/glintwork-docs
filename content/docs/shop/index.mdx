@@ -20,6 +20,9 @@ Both ways need `glintwork.player.shop`, which every player has unless you take i
 runs `/glintwork` gets the command list of `/glintwork help` instead (with `glintwork.player.help`), and a right
 click on an enchanting table opens the table. The console gets the command list too.
 
+From 0.4.0, while `import.ce-aliases` is on in `config.yml`, `/ce`, `/enchanter` and `/crazyenchantments` with no
+subcommand open the shop as `/glintwork` does. See `import` on [config.yml](/docs/configuration/config-yml#import).
+
 ```yaml title="plugins/Glintwork/config.yml"
 shop:
   # Whether a right click on an enchanting table opens the shop in place of the table.
@@ -199,6 +202,11 @@ mistake. So is an entry under `buttons` that is not one of the eight buttons, an
 category with no entry under `categories` in that file is not sold in the menu, and the console says so. An entry
 for a category that `categories.yml` does not have is left out with a warning. A `menus/shop.yml` with a mistake
 is not applied at a reload: the console names the key and a fix, and the shop keeps its last layout.
+
+From 0.4.0, `/glintwork import crazyenchantments apply` carries the shop a server set up in CrazyEnchantments over
+to these four files: the values of its categories and the categories that server made itself, the items under
+`shop.items`, the layout and the texts. See
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 
 <Callout type="warn" title="A new category needs a restart for its button">
 A category you add to `categories.yml` and place in `menus/shop.yml` gets its book button after a restart. Until

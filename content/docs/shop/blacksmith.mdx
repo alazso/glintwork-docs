@@ -10,11 +10,28 @@ items of one kind give the first item the enchantments of the second. The second
 
 | Command | Permission | What it does |
 | --- | --- | --- |
-| `/glintwork blacksmith` | `glintwork.player.blacksmith` | Opens the blacksmith. Players only |
+| `/glintwork blacksmith` | `glintwork.player.blacksmith` | Opens the blacksmith for the player who runs it |
+| `/glintwork blacksmith <player>` | `glintwork.admin.blacksmith` | From 0.4.0. Opens the blacksmith for the named player. The console may run it |
 
-The blacksmith button of the shop opens the same menu. Both need `glintwork.player.blacksmith`, which every player
-has unless you take it away. A player without it does not see the button, and a confirm without it says so and takes
-nothing. There is no admin give command for the blacksmith: it is a menu, not an item.
+The blacksmith button of the shop opens the same menu. The button and the command without a player need
+`glintwork.player.blacksmith`, which every player has unless you take it away. A player without it does not see the
+button, and a confirm without it says so and takes nothing. There is no admin give command for the blacksmith: it is
+a menu, not an item.
+
+Operators have `glintwork.admin.blacksmith` by default. `<player>` is an online player, or a selector that gives one
+player. The menu opens for that player without asking for a permission of theirs, but a confirm still needs their
+own `glintwork.player.blacksmith`. From the console, the command without a player answers
+`Name a player at the end of the command.`
+
+From 0.4.0, while `import.ce-aliases` is on in `config.yml`, the command names of CrazyEnchantments open the
+blacksmith too. They ask for the same two permissions.
+
+| Command | What it does |
+| --- | --- |
+| `/blacksmith`, `/bsmith`, `/bs` | Opens the blacksmith for the player who runs it |
+| `/blacksmith -p <player>`, `/bsmith -p <player>`, `/bs -p <player>` | Opens the blacksmith for the named player. `--player` works in place of `-p` |
+
+See `import` on [config.yml](/docs/configuration/config-yml#import) for when the names are in use.
 
 ## Selecting items
 
