@@ -151,12 +151,16 @@ lines:
 | Line | What it shows |
 | --- | --- |
 | `Regions` | Whether WorldGuard is hooked |
-| `Region check failures` | How many WorldGuard calls failed, and the last one |
+| `Region check failures` | How many WorldGuard calls failed, and the kind and the time of the last one |
 | `Relation check failures` | How many times a relation could not be read |
 | `Unhooked PvP check` | The value of `protection.unhooked-pvp-check`, with a note when `allow` leaves WorldGuard's `pvp` flags unread |
 | `Damage listeners at HIGH` | Whether WorldGuard's damage handler runs before Glintwork's |
 | `Probe pairs held` | The number of probe answers held |
 | `break_block`, `place_block`, `modify_block`, `damage_entity`, `apply_effect`, `move_entity`, `spawn_entity`, `allow_flight` | How often each kind of action was allowed, denied or dealt nothing |
+
+From 0.4.0 the time of the last failure is in the time zone of the server with its offset from UTC, as in
+`2, last IllegalStateException at 2026-12-17 02:00:00 -08:00`. Before 0.4.0 it is in UTC. The
+`Scoreboard teams failures` line of the Relations section has the same form.
 
 See [Troubleshooting](/docs/troubleshooting) for the two commands.
 

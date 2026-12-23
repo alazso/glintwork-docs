@@ -219,7 +219,7 @@ A line of `/glintwork transactions` holds the same fields:
 | Field | What it is |
 | --- | --- |
 | Reference | The name of the entry |
-| Time | When the exchange ended, in UTC |
+| Time | When the exchange ended. From 0.4.0 in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`. Before 0.4.0 in UTC |
 | Outcome | `payment unknown` or `needs review` |
 | Player | The name of the player |
 | Kind | What asked for the exchange: `shop`, `blacksmith`, `tinkerer`, `lost-book`, `xp-bottle`, `dust`, `mystery-dust`, `scroll`, `scrambler`, `slot-crystal` or `protection-crystal` |
@@ -233,8 +233,9 @@ Look at the entry, set things right with your economy plugin or by giving the it
 </Callout>
 
 The list survives a restart: it is read from `transactions.log` when the server starts. The file is only ever
-added to, one line for each listing and each resolution, with the fields separated by tabs. A line that cannot be
-read is left out of the list, and the console says how many were.
+added to, one line for each listing and each resolution, with the fields separated by tabs. The times in the file
+are in UTC, in every version. A line that cannot be read is left out of the list, and the console says how many
+were.
 
 The number of open entries is the `Transactions to review` line of the file `/glintwork diagnostics` writes.
 

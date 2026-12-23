@@ -361,6 +361,8 @@ melee_hit: 1204 attempts, 311 fired, 12 unchanged, 3 cancelled, 48 ms
 
 `attempts` counts every attempt of that trigger since the server started, `fired`, `unchanged` and `cancelled` those that ended that way, and the time is what the attempts took together. A trigger with many attempts and no `fired` points at a chance, a condition or a cooldown: use `/glintwork explain` on a player.
 
+The `Region check failures` line of the Protection section and the `Scoreboard teams failures` line of the Relations section end with the kind and the time of the last failure, once there is one. Until then they hold the number alone, and the `Relation check failures` line of the Protection section always does. From 0.4.0 that time is in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`, like the time at the head of the file. Before 0.4.0 it is in UTC.
+
 <Callout type="warn" title="Read the file before you share it">
 The file holds your config files, `transactions.log` and recent console lines. Values under keys that look like secrets are hidden, and each file is cut after 256 KiB. It still shows your settings, so read it before you post it in public.
 </Callout>
@@ -414,7 +416,9 @@ Each one warns in the console, adds a line to `plugins/Glintwork/transactions.lo
 <reference> <time> <outcome> <player> <kind>, <amount> <currency>, items: <items>, error: <error>
 ```
 
-A line holds the reference (six letters and digits), the time in UTC, the outcome (`payment unknown` or `needs review`), the player, the kind of exchange, the amount and the currency, the items, and the error. An amount written as `payout <amount>` was to be paid to the player, not charged.
+A line holds the reference (six letters and digits), the time, the outcome (`payment unknown` or `needs review`), the player, the kind of exchange, the amount and the currency, the items, and the error. An amount written as `payout <amount>` was to be paid to the player, not charged.
+
+From 0.4.0 the time is in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`. Before 0.4.0 it is in UTC. `transactions.log` keeps UTC in every version.
 
 To handle one:
 
@@ -437,6 +441,8 @@ Every `/glintwork import crazyenchantments`, preview or apply, writes its full r
 ```text
 The full report is in imports/crazyenchantments-<date>-<time>-preview.txt of the plugin folder.
 ```
+
+The date and the time in the name are those of the server, and the `Time:` line at the head of the file gives them with the offset from UTC, as in `Time: 2026-12-23 09:26:47 -08:00`. The folder keeps the 10 previews and the 20 applies written last.
 
 Chat shows at most 12 lines of each kind and then says how many more the file holds, so the file is the place to look for a line. It has one section for each file of CrazyEnchantments, such as `== config.yml ==`. Inside a section, each line stands under the heading that says what to do with it:
 
@@ -474,7 +480,7 @@ Nothing to change: the files of Glintwork already hold what this import writes.
 This is not an error. There are two usual reasons:
 
 - **The import already ran.** It writes only a value that differs from what the file of Glintwork holds, so a second import changes nothing.
-- **CrazyEnchantments was at its defaults.** The import carries over only the values a server edited. A value that equals the CrazyEnchantments default is left alone, and Glintwork keeps its own default. The report still names where the defaults of the two plugins differ.
+- **CrazyEnchantments was at its defaults.** The import carries over only the values a server edited. A value that equals the default of CrazyEnchantments 2.9.0 or of 2.8.1 is left alone, and Glintwork keeps its own default. The report still names where the defaults of the two plugins differ.
 
 The head of the report file says the same, with `0 to change` in its `Totals:` line and `An apply would change no file of Glintwork.` under it.
 
@@ -534,11 +540,14 @@ If the whole import stops, the answer is `The import could not run: <reason>`, a
 Check these in order:
 
 1. **Was it only a preview?** `/glintwork import crazyenchantments` writes nothing but its report. `/glintwork import crazyenchantments apply` makes the changes.
-2. **Is it in effect?** After an apply, run `/glintwork reload`. Three changes need a restart: `import.ce-aliases`, an imported `metrics.enabled`, and the shop button of a category the import added.
-3. **Was the value edited?** Only a value that differs from the CrazyEnchantments default is carried over. A value at its default is left alone, and Glintwork keeps its own.
+2. **Is it in effect?** After an apply, run `/glintwork reload`. Three changes need a restart: `import.ce-aliases`, an imported `metrics.enabled`, and the shop button of a category the import added. The last lines of the apply name the reload, and the restart when it turned `import.ce-aliases` on.
+3. **Was the value edited?** Only a value that differs from the CrazyEnchantments default is carried over. A value at its default, that of 2.9.0 or of 2.8.1, is left alone, and Glintwork keeps its own.
 4. **Find its line in the report file.** The heading it stands under says what to do: see [Read the report file first](#read-the-report-file-first). A line under `Set by hand:` names the key of Glintwork. Set it in that file and run `/glintwork reload`.
 5. **Does Glintwork take the value?** A value Glintwork does not take, such as a negative cost or an unknown currency, is reported and left out. The other values are still written.
-6. **Is it something the import never carries over?** Kits are not imported (`GKitz.yml` and `Data.yml` are only counted), and neither are `Messages.yml`, `HeadMap.yml` and the colours of texts.
+6. **Is it a shop item or a lost book CrazyEnchantments did not sell?** `InGUI` is carried over only when you edited it. An item CrazyEnchantments left off sale by default stays on sale in Glintwork, also when you edited its cost. The report names these items and lost books under `Set by hand:`, with the key to set.
+7. **Is it the price of a shop item or a lost book?** The cost and the currency are one price. When you edited one of them, both are imported. Where the currency came along unedited and is not the one Glintwork had, the line ends with `The cost comes with money, the currency CrazyEnchantments charged it in.` When you edited neither, Glintwork keeps its own price, and where CrazyEnchantments sold the item at another price, a note names that price.
+8. **Is it the slot of a category you added?** When another button holds that slot, the category takes the first free slot, and its line names both slots. To put it on its own slot, move the other button in `menus/shop.yml`, then import again.
+9. **Is it something the import never carries over?** Kits are not imported (`GKitz.yml` and `Data.yml` are only counted), and neither are `Messages.yml`, `HeadMap.yml` and the colours of texts.
 
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) lists what each file of CrazyEnchantments becomes.
 
@@ -547,7 +556,7 @@ Check these in order:
 With `import.ce-aliases` on, `/ce`, `/enchanter`, `/crazyenchantments`, `/tinkerer`, `/tinker`, `/blacksmith`, `/bsmith` and `/bs` run Glintwork commands. When one of them is unknown or does nothing, check these in order:
 
 1. **The setting.** `import.ce-aliases` must be `true` in `config.yml`. It ships as `false`, and `/glintwork import crazyenchantments apply` sets it to `true`. An apply that could not set it says so in its report, in a line that holds `import.ce-aliases is not set`: `config.yml` could not be edited, so set the key by hand, or it changed while the import ran, so import again.
-2. **A restart.** The setting is read when the server starts. `/glintwork reload` does not apply it.
+2. **A restart.** The setting is read when the server starts. `/glintwork reload` does not apply it. The apply that turned it on ends with `Restart the server without CrazyEnchantments to put import.ce-aliases in effect.`
 3. **CrazyEnchantments.** While CrazyEnchantments is on the server, Glintwork stands by and takes none of the names. `/glintwork status` says whether it stands by.
 4. **The console at the start.** Glintwork lists the names it took:
 
@@ -641,6 +650,17 @@ The currency `money` needs an economy named in `economy.provider`, and that sett
 ### A command is unknown or missing from Tab completion
 
 The sender lacks its permission. A player sees only the subcommands they may use, and `/glintwork help` lists them. The console has no menu of its own and must name a player for commands that act on one. For `/ce` and the other command names of CrazyEnchantments, see [/ce is an unknown command](#ce-is-an-unknown-command). See [Commands and permissions](/docs/commands).
+
+### A command over RCON prints nothing or one line
+
+A remote console (RCON) hears only what a command says before it ends. Some Glintwork commands answer after that: `diagnostics`, `inspect`, `limit`, the commands that give an item or change a held one, and from 0.4.0 the import.
+
+- **From 0.4.0** such a command answers a remote console at once with one line, and the result goes to the server console. The line is `The result shows in the server console. A remote console only hears what a command says before it ends.` For the preview and `apply` of the import it is `The import runs. Its result shows in the server console, which also names its report file in the imports folder of the plugin folder.` The `permissions` form of the import answers late only on a server with LuckPerms, and it gets the first line.
+- **Before 0.4.0** a remote console gets no answer from these commands.
+- **The command runs either way.** From 0.4.0, read its result in the server console or the log of the server.
+- **`/glintwork import finalize` is refused over RCON:** `Only a player or the console can finalize the import.` Run it as a player or in the server console.
+
+See [Over RCON](/docs/commands#over-rcon) for the list of commands.
 
 ### A message shows a key or English text
 

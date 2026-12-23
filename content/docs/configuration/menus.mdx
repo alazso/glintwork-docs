@@ -82,7 +82,10 @@ From 0.4.0, `/glintwork import crazyenchantments apply` carries the shop layout 
 over to this file: `rows`, the `slot` and `material` of each category button, those of the `blacksmith`,
 `tinkerer` and `info` buttons, and those of the `scrambler` button while CrazyEnchantments sold the scrambler in its
 shop. CrazyEnchantments counts slots from 1, so its slot 11 is slot 10 here. A category, or one of the blacksmith,
-tinkerer and info buttons, that CrazyEnchantments did not show loses its entry. See
+tinkerer and info buttons, that CrazyEnchantments did not show loses its entry. A category this file has no entry
+for, such as one the import adds, gets its entry on the first free slot when another button holds its own: the
+search goes up from that slot to the last slot of the menu, then on from slot 0. A button that has its entry is not
+moved to a slot another button holds, and the report says why. See
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 
 ### Shipped file

@@ -164,6 +164,9 @@ A category button shows the `unavailable` item of `menus/shop.yml` while no ench
 
 From 0.4.0, `/glintwork import crazyenchantments apply` takes the first three steps for a category a server made in
 CrazyEnchantments: it adds the entry here with every key except `color`, gives it a button in `menus/shop.yml` from
-its `Slot` and `Item`, and writes its name to the language file. Set `color` by hand, and restart the server to see
-the button. The import also carries over the values a server edited in a category both plugins have. See
+its `Slot` and `Item`, and writes its name to the language file. When another button holds that slot, the button
+takes the first free slot of the shop, and the report names both slots. Set `color` by hand, and restart the server
+to see the button. The import also carries over the values a server edited in a category both plugins have. Of a
+lost book it carries over `enabled` only when the server edited `LostBook.InGUI`, and `cost` with `currency` as one
+price when the server edited either. See
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
