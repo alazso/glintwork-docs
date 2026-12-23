@@ -37,7 +37,8 @@ that nothing can be bought or exchanged, and an enchanting table stays a table. 
 ## The buttons
 
 The shipped layout has six rows. The four category buttons sit in the third row, the feature buttons in the fifth
-and the info button in the last.
+and the info button in the last. From 0.4.0 a fifth category button, Glintwork, sits in the middle of the fourth
+row (see [The Glintwork category](#the-glintwork-category)).
 
 | Button | Key in `menus/shop.yml` | Permission (besides `glintwork.player.shop`) | A click |
 | --- | --- | --- | --- |
@@ -99,11 +100,35 @@ The shipped categories:
 | `rare` | 40 | `xp_levels` | 35 to 70 | 10 to 25 | 2 to 3 |
 | `legendary` | 60 | `xp_levels` | 25 to 50 | 15 to 35 | 3 to 5 |
 | `mythical` | 120 | `xp_levels` | 1 to 15 | 20 to 95 | 1 to 10 |
+| `glintwork` (from 0.4.0) | 60 | `xp_levels` | 25 to 50 | 15 to 35 | 1 to 3 |
 
 `currency` is `xp_levels`, `xp_points` or `money`. A category with `cost: 0` gives its book for free. A player in
 creative mode pays like everyone else. Every key of the file is on
 [categories.yml](/docs/configuration/categories-yml), and the currencies are on
 [Money, XP and the review list](/docs/shop/payments).
+
+### The Glintwork category
+
+From 0.4.0 the shop sells the books of the eight [Glintwork originals](/docs/enchantments/originals), the
+enchantments CrazyEnchantments does not have, with a button of their own. The shipped `menus/shop.yml` places it
+on slot 31:
+
+```yaml title="plugins/Glintwork/menus/shop.yml"
+categories:
+  glintwork:
+    slot: 31
+    material: WRITTEN_BOOK
+```
+
+A new install has this entry. A server that updates from an earlier version keeps its own `menus/shop.yml`, which
+has no such entry: the new enchantments are enabled and work on items that hold them, and the shop does not sell
+their books. To sell them, add the entry above under `categories` in `menus/shop.yml` and run `/glintwork reload`.
+The console names the new enchantments and this entry once, at the first start that finishes after the files were
+written.
+
+The category sells no lost book: it ships with `lost-book: {enabled: false}` in `categories.yml`. To stop selling
+its books, remove the entry from `menus/shop.yml` and run `/glintwork reload`. See
+[categories.yml](/docs/configuration/categories-yml#the-glintwork-category).
 
 ## The pages of other items
 
@@ -200,8 +225,10 @@ give a reference are kept in `/glintwork transactions`; see
 `menus/shop.yml` holds no names and no lore, and a key the file does not have, such as `name` or `lore`, is a
 mistake. So is an entry under `buttons` that is not one of the eight buttons, and two buttons on one slot. A
 category with no entry under `categories` in that file is not sold in the menu, and the console says so. An entry
-for a category that `categories.yml` does not have is left out with a warning. A `menus/shop.yml` with a mistake
-is not applied at a reload: the console names the key and a fix, and the shop keeps its last layout.
+for a category that `categories.yml` does not have is left out with a warning. From 0.4.0 the category `glintwork`
+is the exception to both: the console says nothing when a file leaves its entry out, and its entry is used while
+`categories.yml` has no block for it, since the category then has the plugin's numbers. A `menus/shop.yml` with a
+mistake is not applied at a reload: the console names the key and a fix, and the shop keeps its last layout.
 
 From 0.4.0, `/glintwork import crazyenchantments apply` carries the shop a server set up in CrazyEnchantments over
 to these four files: the values of its categories and the categories that server made itself, the items under
