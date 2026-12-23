@@ -7,7 +7,7 @@ An enchantment is one file in `plugins/Glintwork/enchantments`. The file says wh
 
 <Cards>
   <Card title="Triggers" href="/docs/writing-enchantments/triggers" description="The 17 events an enchantment answers, their options and the order effects run in." />
-  <Card title="Conditions" href="/docs/writing-enchantments/conditions" description="The 14 tests that must hold before the effects run." />
+  <Card title="Conditions" href="/docs/writing-enchantments/conditions" description="The 14 tests that must hold before the effects run, 15 from 0.4.0." />
   <Card title="Effects and targets" href="/docs/writing-enchantments/effects" description="The 2 passive types, the 47 effects with their options and defaults, and the 3 targets." />
 </Cards>
 
@@ -79,11 +79,13 @@ Short one-line entries such as `{type: sound, sound: item.firecharge.use}` and t
 | `max-level` | required | The highest level, a whole number from 1 to 255. |
 | `groups` | required | The item groups of `groups.yml` the enchantment fits. At least one. See [groups.yml](/docs/configuration/groups-yml). |
 | `categories` | none | The categories of `categories.yml` that offer the enchantment. See [categories.yml](/docs/configuration/categories-yml). |
-| `slots` | every slot its groups allow | The slots the enchantment is active in: `head`, `chest`, `legs`, `feet`, `main_hand`, `off_hand`. |
+| `slots` | the slot the item is made for | The slots the enchantment is active in: `head`, `chest`, `legs`, `feet`, `main_hand`, `off_hand`. Without the key, an item counts in the slot it is worn or held in by itself: armor in its armor slot, a sword, a tool or a fishing rod in the main hand, a shield in the off hand. |
 | `conflicts` | none | The ids of enchantments that cannot share an item with this one. |
 | `passive` | none | What the item gives for as long as it is worn or held. A list of passive entries. |
 | `triggers` | none | What happens on an event. A list of trigger entries. |
 | `id` | the file name | Optional. When you set it, it must equal the file name without `.yml`. |
+
+An item in a slot the enchantment does not count in does nothing there. To make a held item count in either hand, list both hands. Lucky Catch and Spiked Hook, which arrive in 0.4.0, hold `slots: [main_hand, off_hand]`, so a fishing rod with one of them counts in either hand.
 
 Rules the parser enforces:
 
@@ -162,7 +164,7 @@ Most duration options have a longest accepted value, which the reference pages l
 
 `chance` is rolled once for each activation. Without it the entry always activates.
 
-`cooldown` counts for each player apart. It starts when the entry fires. It is given back in two cases: when the event ends cancelled by another plugin, and when every effect the entry ran reports that it changed nothing, such as a heal on a wearer at full health.
+`cooldown` counts for each player apart. It starts when the entry fires. It is given back in two cases: when the event ends cancelled by another plugin, and when every effect the entry ran reports that it changed nothing, such as a heal on a wearer at full health. A cooldown is not saved: it ends when the player leaves the server, so a player who joins again has no wait left.
 
 An enchantment on several worn items, such as the same enchantment on four armor pieces, counts once per trigger at its highest level: one chance roll, one cooldown, one run.
 

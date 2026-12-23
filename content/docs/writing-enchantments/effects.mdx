@@ -209,6 +209,24 @@ Puts a named mark on the target for a time. The [marked](/docs/writing-enchantme
 | `name` | required | The name of the mark. |
 | `duration` | required | How long the mark stays, `1h` at most. |
 
+A mark put on a target that already has it starts its time again. A mark ends when its time is up, and before that when the marked player leaves the server.
+
+Frenzy, which arrives in 0.4.0, sets a mark at every hit and gives Haste on a hit while the mark lasts:
+
+```yaml title="plugins/Glintwork/enchantments/frenzy.yml"
+triggers:
+  # A hit while the mark lasts gives Haste.
+  - trigger: melee_hit
+    conditions:
+      - {type: marked, name: frenzy}
+    effects:
+      - {type: potion, target: self, potion: haste, duration: 3s}
+  # Every hit sets the mark for 3 seconds.
+  - trigger: melee_hit
+    effects:
+      - {type: mark, name: frenzy, duration: 3s}
+```
+
 ## Damage effects
 
 The five effects that change the hit (`damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce`, `damage_cancel`) act on the damage the trigger carries, so they belong under `melee_hit`, `projectile_hit` or `damage_taken`. Under a trigger with no damage they do nothing, and `/glintwork explain` says that the trigger has no damage to change. They run when the trigger fires, before the other effects.

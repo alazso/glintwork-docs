@@ -31,7 +31,9 @@ The item of an enchantment shows:
 - the item groups it goes on,
 - the categories that offer it, each in its color, or "no category",
 - the enchantments it cannot share an item with, whichever of the two files lists the conflict,
-- for each trigger, its chance at every level from level 1 up.
+- for each trigger, its chance at every level from level 1 up. From 0.4.0, two triggers of the same kind with
+  the same chance at every level share one line, in the menu and in chat: Frenzy, whose file has two entries for
+  a hit, shows `Chance on a hit: 100%, 100%` once.
 
 An enchantment with no trigger says it always acts while its item is worn or held. So does one that also gives
 something for as long as its item is worn or held, through `passive` or through an `interval` trigger whose chance

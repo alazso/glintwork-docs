@@ -47,7 +47,7 @@ Whether mobs use enchantments on what they wear and hold is the `engine.mobs` ke
 | --- | --- | --- |
 | `trigger` | required | One of the 17 triggers above. |
 | `chance` | `100` | The chance to activate, in percent, from 0 to 100. Scaled. |
-| `cooldown` | none | The time before the same player can activate the entry again. |
+| `cooldown` | none | The time before the same player can activate the entry again. It ends when the player leaves the server. |
 | `on-generated` | `false` | Whether damage, block breaks and other events Glintwork caused activate it. |
 | `per` | see below | Only on the three projectile triggers. |
 | `conditions` | none | Every condition must hold. |
@@ -78,6 +78,8 @@ An armor stand, a mannequin or an ally that a `summon` effect called starts neit
 ### Fish
 
 `fish` fires when the line is reeled in, with a catch, a hooked entity, the bobber in the ground, a missed bite or nothing. It does not fire when the line is cast or when a fish bites.
+
+An enchantment on a rod in the off hand answers `fish` only when its file lists `off_hand` under `slots`. With `slots: [main_hand, off_hand]` a rod counts in either hand, whichever of two rods is cast.
 
 ### Interval
 

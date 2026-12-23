@@ -3,7 +3,7 @@ title: Conditions
 description: Every condition type a Glintwork enchantment file can use under a trigger, with its options, defaults and the triggers it works under.
 ---
 
-A condition is a test that must hold before the effects of a trigger entry run. An entry may list any number of conditions under `conditions`, and every one must hold. Glintwork has 14 condition types.
+A condition is a test that must hold before the effects of a trigger entry run. An entry may list any number of conditions under `conditions`, and every one must hold. Glintwork has 14 condition types, and 15 from 0.4.0, which adds `fallen`.
 
 ```yaml title="plugins/Glintwork/enchantments/example.yml"
 conditions:
@@ -30,6 +30,7 @@ Several conditions take a `target` option, which is `self`, `victim` or `attacke
 | `damage_cause` | The damage has one of the listed causes. | any, useful where the trigger carries damage |
 | `health_below` | The health of the target is under a share of its maximum. | any |
 | `health_at_most` | The health of the target is at or under a number of half hearts. | any |
+| `fallen` | The target has fallen at least a number of blocks since it last stood on the ground. From 0.4.0. | any |
 | `lethal` | The hit, as it stands, would take the last health of the wearer. | any, useful under `damage_taken` |
 | `sneaking` | The target is sneaking. | any |
 | `food_below` | The wearer is a player whose food level is under a number. | any |
@@ -205,6 +206,36 @@ Every one of these must be true:
 
 Walking, running, swimming, climbing and gliding count. Standing still, riding, being carried by a water stream without steering, and a key held down by a weight for longer than `turned-within` do not. `/glintwork explain` names the first rule that failed.
 
+### fallen
+
+Holds when the target has fallen at least a number of blocks since it last stood on the ground. It arrives in Glintwork 0.4.0.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who is tested. |
+| `blocks` | required | The least distance the target must have fallen, in blocks, from 0.1 to 1024. Not scaled. |
+
+The distance is the fall distance the server keeps for the entity, read when the condition is tested.
+
+Tremor uses it to act only on a hit made after a fall of 3 blocks or more:
+
+```yaml title="plugins/Glintwork/enchantments/tremor.yml"
+triggers:
+  - trigger: melee_hit
+    cooldown: 5s
+    conditions:
+      - {type: fallen, blocks: 3}
+    effects:
+      - {type: area_damage, amount: {base: 3, per-level: 1}, radius: 3, foes: hostile}
+```
+
+A fall under 3 blocks ends the attempt before the cooldown, so it does not start the 5 seconds. With `target: victim` the condition tests the fall of the entity hit instead:
+
+```yaml
+conditions:
+  - {type: fallen, target: victim, blocks: 4}
+```
+
 ## Marks
 
 ### marked
@@ -230,4 +261,4 @@ triggers:
       - {type: damage_add, amount: 2}
 ```
 
-Both entries answer the same hit, and conditions are tested before the waiting effects of that hit run, so the first hit sets the mark and only a later hit finds it. See [mark](/docs/writing-enchantments/effects#mark) for the effect.
+Both entries answer the same hit, and conditions are tested before the waiting effects of that hit run, so the first hit sets the mark and only a later hit finds it. See [mark](/docs/writing-enchantments/effects#mark) for the effect. From 0.4.0 the shipped Frenzy is built this way, with the mark on the attacker.
