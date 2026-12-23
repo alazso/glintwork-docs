@@ -266,6 +266,40 @@ The enchantment info that `/glintwork info`, `/glintwork list` and the info menu
 | --- | --- | --- |
 | `info.book-right-click` | `true` | Whether a right click with an enchantment book in the hand tells the player in chat what its enchantment does. The click changes nothing: the book is not used, and a block that answers a click still gets it |
 
+## import
+
+The command names of CrazyEnchantments, for a server that moved from it. The section arrives in Glintwork 0.4.0.
+It is read when the server starts: after a change, restart the server.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `import.ce-aliases` | `false` | Whether the command names of CrazyEnchantments run Glintwork commands. `/ce`, `/enchanter` and `/crazyenchantments` run `/glintwork`, with the arguments in the order CrazyEnchantments 2.9.0 took them. `/tinkerer` and `/tinker` open the tinkerer, and `/blacksmith`, `/bsmith` and `/bs` open the blacksmith |
+
+```yaml title="plugins/Glintwork/config.yml"
+import:
+  ce-aliases: false
+```
+
+- `/glintwork import crazyenchantments apply` sets the key to `true`, and its report says so when it could not.
+  A `config.yml` without the key reads as `false`.
+- A name another plugin has stays with that plugin.
+- None of the names is used while CrazyEnchantments is on the server. They work once the server has started
+  without it.
+- Each name asks for the Glintwork permission of the command it runs. A permission of CrazyEnchantments gives
+  nothing in Glintwork: `/glintwork import crazyenchantments permissions` lists the Glintwork permission that
+  stands for each one.
+
+When the server starts with the key on, the console says which names run Glintwork commands, and which ones
+another plugin has:
+
+```text
+/ce, /enchanter, /crazyenchantments, /tinkerer, /tinker, /blacksmith, /bsmith run Glintwork commands (import.ce-aliases).
+Another plugin has /bs, so import.ce-aliases leaves it alone.
+```
+
+See [Commands and permissions](/docs/commands) for the commands and
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) for the import.
+
 ## metrics
 
 Pseudonymous usage statistics and error reports. Read when the server starts. See

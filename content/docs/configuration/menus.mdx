@@ -78,6 +78,13 @@ The first five show the filler while every item they sell is switched off. The p
 `gui.shop.<button>` in the language files, and the texts of the pages under `gui.shop-items`. See
 [Commands and permissions](/docs/commands) for the permission nodes and [The shop](/docs/shop) for the menu.
 
+From 0.4.0, `/glintwork import crazyenchantments apply` carries the shop layout a server edited in CrazyEnchantments
+over to this file: `rows`, the `slot` and `material` of each category button, those of the `blacksmith`,
+`tinkerer` and `info` buttons, and those of the `scrambler` button while CrazyEnchantments sold the scrambler in its
+shop. CrazyEnchantments counts slots from 1, so its slot 11 is slot 10 here. A category, or one of the blacksmith,
+tinkerer and info buttons, that CrazyEnchantments did not show loses its entry. See
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
 ### Shipped file
 
 ```yaml title="plugins/Glintwork/menus/shop.yml"

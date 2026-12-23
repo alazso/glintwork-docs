@@ -16,6 +16,12 @@ at a server start a mistake disables Glintwork until it is fixed (see
 [Configuration overview](/docs/configuration)). The file is read strictly: a key it does not have is a mistake, and
 so is an id the server does not know. The message names the closest id.
 
+From 0.4.0, `/glintwork import crazyenchantments apply` writes this file for a server that edited the same lists
+in CrazyEnchantments. An item added to a type of `Enchantment-Types.yml` goes to `materials` of the item group of
+that type, and an item taken out goes to its `exclude`. An edited `BlockList.yml` makes the block group
+`blast_blocks` hold exactly the blocks of that list. See
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
 ## Keys
 
 | Key | Default | What it does |

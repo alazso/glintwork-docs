@@ -28,6 +28,8 @@ plugins/Glintwork/
   received-enchantments.txt
   transactions.log
   crazyenchantments.state
+  crazyenchantments.lore.yml
+  imports/
   backups/
     import/
   diagnostics/
@@ -37,7 +39,7 @@ plugins/Glintwork/
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `config.yml` | The settings of the plugin: language, lore, limits, books, dust, scrolls, crystals, the blacksmith, the economy, shop prices, protection, friends and metrics | [config.yml](/docs/configuration/config-yml) |
+| `config.yml` | The settings of the plugin: language, lore, limits, books, dust, scrolls, crystals, the blacksmith, the economy, shop prices, protection, friends, metrics and, from 0.4.0, the command names of CrazyEnchantments | [config.yml](/docs/configuration/config-yml) |
 | `categories.yml` | The tiers enchantments are sold in, with their prices and the ranges a book is drawn from | [categories.yml](/docs/configuration/categories-yml) |
 | `groups.yml` | The item groups enchantments go on and the block groups the mining and farming enchantments act on | [groups.yml](/docs/configuration/groups-yml) |
 | `tinkerer.yml` | What the tinkerer pays for books and enchanted items | [tinkerer.yml](/docs/configuration/tinkerer-yml) |
@@ -53,7 +55,9 @@ plugins/Glintwork/
 | --- | --- |
 | `received-enchantments.txt` | The names of the default enchantment files this server received. Glintwork writes each default file once, so a file you delete stays deleted. Remove a line to get that file back at the next start. A file that exists is never replaced |
 | `transactions.log` | One line for each purchase or payout that needs a review and for each one resolved. Lines are only ever added. `/glintwork transactions` reads it (see [Money, XP and the review list](/docs/shop/payments)) |
-| `crazyenchantments.state` | Written at the first start that finds a `plugins/CrazyEnchantments` folder. It records that Glintwork keeps the CrazyEnchantments data of the items it writes in step, and that stays on after the CrazyEnchantments folder is gone (see [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments)) |
+| `crazyenchantments.state` | Written at the first start that finds a `plugins/CrazyEnchantments` folder. It holds the word `mirror`, which records that Glintwork keeps the CrazyEnchantments data of the items it writes in step, and that stays on after the CrazyEnchantments folder is gone. From 0.4.0, `/glintwork import finalize` ends that for good and writes the word `finalized` (see [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments)) |
+| `crazyenchantments.lore.yml` | From 0.4.0. The enchantment names and the two protection texts of CrazyEnchantments that Glintwork recognises in the lore of items. Glintwork writes it at each start that finds the files of CrazyEnchantments, and reads it once they are gone |
+| `imports/` | From 0.4.0. The report of each `/glintwork import crazyenchantments`, preview or apply, in a new dated file such as `crazyenchantments-20261223-154157-preview.txt`. The newest 10 previews and the newest 20 applies are kept |
 | `backups/import/` | A copy of each file `/glintwork import crazyenchantments apply` changes, taken before the change. The newest 20 copies of each file are kept |
 | `diagnostics/` | The reports `/glintwork diagnostics` writes (see [Troubleshooting](/docs/troubleshooting)) |
 | `config.yml.v<N>.bak` | The previous `config.yml`, kept beside the file when an update brings it to a newer layout. `<N>` is the old `config-version` |
@@ -146,6 +150,7 @@ off or gone, and drops an enchantment whose file was deleted.
 | `locale.default` and `locale.per-player` in `config.yml` | Read when the server starts. The language files themselves are read again at a reload |
 | `economy.provider` and `economy.currency` in `config.yml` | Read when the server starts. A reload that finds them changed logs a warning that asks for a restart |
 | `metrics.enabled` in `config.yml` | Read when the server starts |
+| `import.ce-aliases` in `config.yml` (from 0.4.0) | Read when the server starts, which is when Glintwork takes the command names of CrazyEnchantments |
 | A new category in `categories.yml` | The category is in effect after a reload, but its shop button shows only after a restart |
 | A new default enchantment file from an update | Written at a server start |
 

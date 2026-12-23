@@ -107,8 +107,22 @@ text changed this way:
 A `lang/en.yml` that does not exist is written again from the plugin jar. A language file that is not valid YAML
 is skipped with a warning, and its messages are shown in the next language of the list.
 
-`/glintwork import crazyenchantments apply` writes the enchantment names and descriptions it carries over into
-the language file of `locale.default` (see [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments)).
+From 0.4.0, `/glintwork import crazyenchantments apply` writes the texts a server edited in CrazyEnchantments into
+the language file of `locale.default`, and leaves the other files in `lang` as they are:
+
+- the names and descriptions of the enchantments (`enchant.<id>`) and the names of the categories
+  (`category.<id>.name`),
+- the lore of a book (`book.lore`), and the names and lore of the lost book, the scrambler, the two crystals, the
+  dusts, the scrolls and the bottle of experience,
+- the two lines of a protected item (`lore.white-scroll` and `lore.protection-crystal`) and the count after a name
+  (`lore.count`),
+- the title of the shop and its Blacksmith, Tinkerer and Info buttons (`gui.shop`), the title of the scrambler menu,
+  the title and the price line of the blacksmith, and the title and the Sell button of the tinkerer.
+
+Each text is written as plain text and keeps the tags its line has in the file, so the colors of CrazyEnchantments
+are not carried over. A placeholder of CrazyEnchantments, such as `%category%`, becomes the one of Glintwork that
+stands for the same value, and a text with a placeholder its key has no equal for is reported with the key to set
+by hand. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 
 ## MiniMessage
 

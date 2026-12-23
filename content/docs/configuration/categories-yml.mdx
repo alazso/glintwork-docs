@@ -161,3 +161,9 @@ restart.
 
 A category that `menus/shop.yml` places but `categories.yml` no longer has is left out of the shop, with a warning.
 A category button shows the `unavailable` item of `menus/shop.yml` while no enchantment of the category is enabled.
+
+From 0.4.0, `/glintwork import crazyenchantments apply` takes the first three steps for a category a server made in
+CrazyEnchantments: it adds the entry here with every key except `color`, gives it a button in `menus/shop.yml` from
+its `Slot` and `Item`, and writes its name to the language file. Set `color` by hand, and restart the server to see
+the button. The import also carries over the values a server edited in a category both plugins have. See
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
