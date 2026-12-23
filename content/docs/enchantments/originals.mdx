@@ -1,0 +1,285 @@
+---
+title: Glintwork originals
+description: What the eight enchantments that are Glintwork's own do at each level, from Last Stand and Blood Pact to Lucky Catch and Spiked Hook, whom they spare, how their books are sold and their known limits.
+---
+
+Glintwork ships eight enchantments of its own, which CrazyEnchantments does not have. They arrive in Glintwork
+0.4.0, in a category of their own, `glintwork`. A server on an earlier version does not have them.
+
+| Enchantment | File | Goes on | Highest level | Chance | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Last Stand | `last_stand.yml` | chestplate | III | always, at most once a minute | Being hit at 3 hearts or less gives the wearer Resistance II and Regeneration II |
+| Blood Pact | `blood_pact.yml` | helmet | III | always | The wearer deals more melee damage and takes as much more |
+| Frenzy | `frenzy.yml` | sword, axe | II | always | A hit within 3 seconds of the one before gives the attacker Haste |
+| Blackout | `blackout.yml` | axe | III | 5% at level I, 2 more with each level | A hit on a player gives them Darkness for 5 seconds |
+| Tremor | `tremor.yml` | mace | III | always, at most once every 5 seconds | A hit after a fall of 3 blocks or more hurts the hostile mobs and players around the victim |
+| Updraft | `updraft.yml` | crossbow, trident | III | 10% at level I, 5 more with each level | An arrow or trident gives who it hits Levitation II |
+| Lucky Catch | `lucky_catch.yml` | fishing rod, in either hand | III | always, at most once every 2 minutes | Reeling in gives the holder Luck for 30 seconds |
+| Spiked Hook | `spiked_hook.yml` | fishing rod, in either hand | III | always | Reeling in a mob or a player the hook caught poisons it |
+
+The file name without `.yml` is the id that commands take, as in `/glintwork add tremor 3`. Every number on this
+page is the shipped value of the file in `plugins/Glintwork/enchantments`. Edit the file and run
+`/glintwork reload` to change it. Who counts as a friend is set by `relations.scoreboard-teams` in `config.yml`,
+see [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends).
+
+## How they are sold
+
+All eight are offered in the category `glintwork` and in no other. As shipped, a book of that category costs 60 XP
+levels, as a `legendary` book does, with a success of 25 to 50 percent and a destroy of 15 to 35 percent. Its level
+is 1 to 3 and never above the highest level of its enchantment, so a Frenzy book is level I or II. The category
+has rarity 4 and the color green, and the shop sells no lost book of it. Its button in the shop is a written book
+on slot 31 of `menus/shop.yml`, and its name, `Glintwork`, is `category.glintwork.name` in the language file. See
+[categories.yml](/docs/configuration/categories-yml) for the keys of a category and
+[Menus](/docs/configuration/menus) for the button.
+
+A new install has the category, the button and the eight files from the first start. A server that updates
+receives the eight files once, enabled, so the enchantments work on items that hold them. Its `categories.yml` and
+its `menus/shop.yml` are not written:
+
+- The category has the numbers of the plugin until `categories.yml` has a category named `glintwork`.
+- The shop does not sell the books until `menus/shop.yml` has `glintwork` with a slot and a material under
+  `categories` and `/glintwork reload` runs.
+- The log says so once, at the first start that finishes after the files were written.
+
+[Getting started](/docs/getting-started) has the log line and the entry to add.
+
+To stop selling the books, remove `glintwork` under `categories` in `menus/shop.yml` and run `/glintwork reload`.
+The enchantments stay loaded and work on items that hold them. To switch an enchantment off, set `enabled: false`
+in its file or delete the file. Taking the `glintwork` block out of `categories.yml` does neither: the category
+then has the numbers of the plugin.
+
+The CrazyEnchantments import leaves the category `glintwork`, its button and its enchantments as they are. On a
+server that came from CrazyEnchantments, these enchantments are stored in the format of Glintwork alone and do
+nothing in CrazyEnchantments. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
+## What each one does
+
+### Last Stand
+
+On a chestplate, a hit that reaches the wearer at 3 hearts or less gives them Resistance II and Regeneration II
+for 4 seconds at level I, 5 at level II and 6 at level III, at most once a minute.
+
+- **What counts.** A melee hit, a sweep and a hit by any projectile, be it an arrow, a trident, a fireball or a
+  shulker bullet. Fall, fire and other damage do not count, and neither does damage an enchantment deals, such as
+  the blast of Boom.
+- **The health is read when the hit arrives**, before the hit takes any. A hit that takes the wearer from 5 hearts
+  to 2 gives nothing, and the next hit does.
+- **The minute** counts for each wearer. A hit above 3 hearts does not start it, and neither does a hit a plugin
+  cancels. It ends when the wearer leaves the server.
+- Last Stand reaches only its wearer, so no protection plugin is asked.
+
+### Blood Pact
+
+On a helmet, the wearer deals 5% more damage with a melee hit at level I, 10% at level II and 15% at level III,
+and takes as much more from melee hits and sweeps.
+
+- **Damage an enchantment deals to the wearer is raised too**, such as what Cactus deals back or the blast of
+  Boom. What the wearer deals through an enchantment, such as Tremor around its victim, is not raised.
+- Arrows, tridents and other damage are not changed, dealt or taken. The other entities a sweep of the wearer
+  reaches take their usual damage.
+- Blood Pact multiplies the damage of the hit itself, not what another enchantment adds to the hit.
+- Two wearers who fight each other raise each hit twice, once for the attacker and once for the one hit. At level
+  III on both, a hit of 10 becomes 13.225 before armor.
+- **Why the helmet.** Worn items answer a hit from the head down, and the enchantments of one item in the order
+  of their ids. So Blood Pact raises a hit before the other enchantments of the wearer test it: SystemReboot on
+  any armor piece, which acts on a hit that would kill, tests the hit as Blood Pact raised it.
+
+### Frenzy
+
+On a sword or an axe, a hit within 3 seconds of the one before gives the attacker Haste for 3 seconds: Haste I at
+level I and Haste II at level II. Frenzy has two levels.
+
+- Every hit that stands starts the 3 seconds again, whatever it hits: a mob, a player or an armor stand. The first
+  hit of a streak gives nothing, and hits that keep coming keep Haste up.
+- A hit a plugin or a region cancels counts for nothing, and neither does damage an enchantment deals.
+- The 3 seconds belong to the player, not to the weapon. A hit with a Frenzy sword and the next with a Frenzy axe
+  are one streak. The streak ends when the player leaves the server.
+
+### Blackout
+
+On an axe, a hit on a player may give them Darkness for 5 seconds, at every level. The chance is 5% at level I, 7%
+at level II and 9% at level III.
+
+- Darkness changes nothing for a mob, so a hit on a mob does nothing and rolls no chance.
+- Blackout acts once the hit stands. A hit a plugin or a region cancels gives no Darkness, and a hit that stands
+  is not checked again for the player it struck, a friend included.
+
+### Tremor
+
+On a mace, a hit made after a fall of 3 blocks or more deals 3 damage (1.5 hearts) at level I, 4 at level II and 5
+(2.5 hearts) at level III to the hostile mobs and players within 3 blocks of the victim, at most once every 5
+seconds. The victim takes that amount as part of its own hit when it is a player, a mob attacking the holder or,
+for a player holder, a hostile mob, also when it is named, leashed or a friend. A villager, an animal, a golem or
+another player's pet that does not attack the holder takes the plain hit.
+
+- **The fall.** The holder must have fallen 3 blocks or more since they last stood on the ground. A hit after a
+  shorter fall, such as a plain jump on level ground, does nothing and does not start the 5 seconds.
+- **Who is spared around the victim.** The holder, friends, the holder's pets and mount, armor stands and
+  mannequins, whatever stands behind a block, and villagers, animals, other players' pets and named or leashed
+  mobs that do not attack the holder.
+- **Protection plugins decide for every other entity** around the victim, which takes real damage with the holder
+  as the attacker. Each entity reached takes one of `engine.budget.targets`.
+- An armor stand or a mannequin that is the victim takes nothing from Tremor.
+- To reach villagers and animals too, set `foes: all` in the file.
+
+Around the victim, Tremor reaches and spares whom Paralyze does. See
+[Combat enchantments](/docs/enchantments/combat).
+
+### Updraft
+
+On a crossbow or a trident, an arrow or trident may give who it hits Levitation II for 1 second at level I, 1.25
+seconds at level II and 1.5 seconds at level III. The chance is 10% at level I, 15% at level II and 20% at level
+III.
+
+- That lifts less than 3 blocks, so the fall back to level ground does no damage.
+- Updraft does not go on a bow.
+- Every arrow or trident that hits an entity rolls the chance by itself, the side arrows of Multishot included. A
+  landing on a block does nothing.
+- Updraft acts once the hit stands, and a hit that stands is not checked again for the entity it struck, a friend
+  included.
+
+[Projectile enchantments](/docs/enchantments/projectiles) says what a projectile carries and which shots carry
+nothing.
+
+### Lucky Catch
+
+On a fishing rod, reeling in the line gives the holder Luck for 30 seconds, at most once every 2 minutes. Luck has
+the level of the enchantment: Luck I at level I, Luck II at level II and Luck III at level III. It raises the odds
+of treasure for the catches that follow.
+
+- Any reel counts, with or without a catch.
+- **A bite the holder misses counts too.** It gives the Luck and starts the 2 minutes.
+- Casting the line and a fish that bites do not count.
+- A reel a plugin cancels gives nothing and does not start the 2 minutes.
+- The 2 minutes count for each player and end when the holder leaves the server.
+- A rod in either hand counts, whichever of the two is cast.
+
+### Spiked Hook
+
+On a fishing rod, reeling in a mob or a player the hook caught gives it Poison I for 3 seconds at level I, 4 at
+level II and 5 at level III. Poison never kills.
+
+- Friends are spared, and protection plugins decide for every other entity. A player in a region that denies PvP
+  is not poisoned.
+- A reel that caught no mob and no player does nothing.
+- A rod in either hand counts, whichever of the two is cast.
+
+## Their files
+
+Each of the eight is a normal file in `plugins/Glintwork/enchantments`, with a comment at its top that states
+what it does. Edit it, switch it off or delete it like any other:
+
+- Change a number and run `/glintwork reload`. [Writing an enchantment](/docs/writing-enchantments) describes the
+  format.
+- `enabled: false` in the file switches the enchantment off. It stays on the items that hold it and does nothing.
+- A file you delete stays deleted, also after an update. To get the shipped file back, remove its line from
+  `plugins/Glintwork/received-enchantments.txt` and restart the server.
+
+Tremor is one trigger entry with a wait, the [fallen](/docs/writing-enchantments/conditions#fallen) condition and
+the `area_damage` effect. This is the whole file:
+
+```yaml title="plugins/Glintwork/enchantments/tremor.yml"
+# A hit after a fall of 3 blocks or more hurts the hostile mobs and players within 3 blocks of the victim for 1.5
+# hearts, half a heart more with each level, at most once every 5 seconds. A victim of a kind it reaches takes that
+# with the hit. Around the victim, the holder, friends, the holder's pets and mount, statues, whatever stands behind
+# a block, and villagers, animals, other players' pets and named or leashed mobs that do not attack the holder are
+# spared, and protection plugins decide for every other entity. To reach villagers and animals too, set foes: all.
+config-version: 1
+max-level: 3
+groups: [mace]
+categories: [glintwork]
+triggers:
+  - trigger: melee_hit
+    cooldown: 5s
+    conditions:
+      - {type: fallen, blocks: 3}
+    effects:
+      - {type: area_damage, amount: {base: 3, per-level: 1}, radius: 3, foes: hostile}
+```
+
+Frenzy is two entries for the same trigger that share a mark. The second entry puts the mark `frenzy` on the
+attacker for 3 seconds at every hit, and the first gives Haste while the mark is there. Conditions are tested
+before the waiting effects of a hit run, so the first hit sets the mark and only a later hit finds it. Its `potion`
+effect names no `level`, so Haste has the level of the enchantment. See
+[marked](/docs/writing-enchantments/conditions#marked) and [mark](/docs/writing-enchantments/effects#mark).
+
+```yaml title="plugins/Glintwork/enchantments/frenzy.yml"
+# A hit within 3 seconds of the one before gives the attacker Haste for 3 seconds: Haste I at level I and Haste II
+# at level II. Every hit that stands starts the 3 seconds again, whatever it hits. A cancelled hit counts for
+# nothing.
+config-version: 1
+max-level: 2
+groups: [sword, axe]
+categories: [glintwork]
+triggers:
+  # A hit while the mark lasts gives Haste.
+  - trigger: melee_hit
+    conditions:
+      - {type: marked, name: frenzy}
+    effects:
+      - {type: potion, target: self, potion: haste, duration: 3s}
+  # Every hit sets the mark for 3 seconds.
+  - trigger: melee_hit
+    effects:
+      - {type: mark, name: frenzy, duration: 3s}
+```
+
+Lucky Catch and Spiked Hook hold the line `slots: [main_hand, off_hand]`, which makes a rod count in either hand.
+Without that line an enchantment on a fishing rod counts in the main hand only.
+
+## Settings in config.yml
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `engine.budget.targets` | `16` | The most entities one activation reaches beyond the one it hit. Every entity Tremor reaches around its victim takes one |
+| `engine.mobs` | `true` | Whether mobs use the enchantments on what they wear and hold. Lucky Catch and Spiked Hook need a player either way |
+| `relations.scoreboard-teams` | `friendly-fire-off` | Who counts as a friend: `friendly-fire-off`, `all` or `off`. Tremor spares friends around its victim, and Spiked Hook spares a friend the hook caught |
+
+A change to `config.yml` applies after `/glintwork reload`. See [config.yml](/docs/configuration/config-yml) for
+the whole file. No permission is specific to these enchantments. `glintwork.deny.<id>` withholds one enchantment
+from a player, as for every enchantment (see [Commands and permissions](/docs/commands)).
+
+## What /glintwork explain shows
+
+`/glintwork explain <player> <enchantment>` lists the last attempts of an enchantment for a player, newest first,
+with the reason an attempt did nothing (see [Troubleshooting](/docs/troubleshooting)).
+
+| What happened | Outcome | Detail |
+| --- | --- | --- |
+| Last Stand, a hit above 3 hearts | `condition` | `health_at_most` |
+| Last Stand, damage that is no melee hit, sweep or projectile | `condition` | `damage_cause` |
+| Last Stand, damage an enchantment deals, such as the blast of Boom | `generated` | `the event was caused by <enchantment> and on-generated is not set` |
+| Last Stand, Tremor or Lucky Catch within its wait | `cooldown` | |
+| Frenzy, the first hit of a streak | `condition` for the entry that gives Haste, `fired` for the entry that sets the mark | `marked` |
+| Blackout, a hit on a mob | `condition` | `target_type` |
+| Tremor, a fall under 3 blocks | `condition` | `fallen` |
+| Lucky Catch, a reel a plugin cancelled | `cancelled` | `the reel was cancelled` |
+
+Frenzy shows two attempts for each hit, one for each of its trigger entries. The notes of an attempt include lines
+such as these:
+
+```text
+No entity within 3 blocks of the victim was reached besides the one struck.
+The entity struck is not one area_damage reaches with foes: hostile, so it took no area damage.
+1 friend near the victim was spared.
+Protection stopped area_damage on 1 of 3 entities near the victim; the first: <reason>.
+Protection stopped potion on the victim: they are friends.
+The budget of targets or blocks ran out, so the effect stopped early.
+```
+
+## Known limits
+
+- The waits of Last Stand, Tremor and Lucky Catch are kept for each player while they are on the server. They end
+  when the player leaves, so a player who joins again has Last Stand and Lucky Catch ready at once.
+- Lucky Catch counts a bite the holder misses. Such a bite gives the 30 seconds of Luck and starts the 2 minutes,
+  also when no catch follows in that time.
+- Blood Pact also raises the damage an enchantment deals to its wearer, such as what Cactus deals back or the
+  blast of Boom.
+- Tremor needs a fall of 3 blocks. A mace hit after a shorter fall is a plain hit to Tremor.
+- Tremor on a mace in a mob farm reaches at most `engine.budget.targets` mobs around the victim with one hit.
+- Updraft lifts less than 3 blocks, so on level ground the fall back does no damage.
+- A rod with Lucky Catch or Spiked Hook counts in either hand, whichever rod is cast. A rod in the off hand counts
+  also while the rod in the main hand is the one cast.
+- Frenzy counts any hit that stands, also one on an armor stand or an animal, so a player can keep Haste up
+  without a fight.
+- Blackout does nothing to mobs.

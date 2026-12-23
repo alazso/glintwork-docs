@@ -65,9 +65,14 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
+// The enchantments that are Glintwork's own are those of this category. arrives is the version that brings them,
+// which marks their rows, or null when the public release has them.
+const originals = { category: 'glintwork', page: '/docs/enchantments/originals', arrives: '0.4.0' };
+
 const byId = new Map(enchantments.map((enchantment) => [enchantment.id, enchantment]));
 const groupName = (id) => lang.group?.[id]?.name ?? id;
 const categoryName = (id) => lang.category?.[id]?.name ?? id;
+const isOriginal = (enchantment) => enchantment.categories.includes(originals.category);
 
 /** Text for a table cell of an MDX page. */
 function cell(text) {
@@ -85,7 +90,8 @@ function cell(text) {
 function describe(enchantment) {
   const conflicts = enchantment.conflicts.map((id) => byId.get(id)?.name ?? id);
   const suffix = conflicts.length > 0 ? ` Conflicts with ${conflicts.join(', ')}.` : '';
-  return cell(enchantment.description + suffix);
+  const since = originals.arrives !== null && isOriginal(enchantment) ? ` From ${originals.arrives}.` : '';
+  return cell(enchantment.description + suffix + since);
 }
 
 function table(rows) {
@@ -124,6 +130,23 @@ const ordered = [...sections.values()].sort((a, b) => {
 });
 const byName = (a, b) => a.name.localeCompare(b.name, 'en');
 
+// The paragraph on the enchantments that are Glintwork's own. Empty when none of them is enabled.
+const own = enabled.filter(isOriginal);
+const ownLines = [];
+if (own.length > 0) {
+  ownLines.push(
+    `Of these, ${own.length} are Glintwork's own, which CrazyEnchantments does not have. They are in the category`,
+    `\`${originals.category}\` and are described on [Glintwork originals](${originals.page}).`,
+  );
+  if (originals.arrives !== null) {
+    ownLines.push(
+      `They arrive in Glintwork ${originals.arrives}: a server on an earlier version has the other ${enabled.length - own.length}, and each of their`,
+      `rows below ends with "From ${originals.arrives}".`,
+    );
+  }
+  ownLines.push('');
+}
+
 const lines = [
   '---',
   'title: Enchantment list',
@@ -136,6 +159,7 @@ const lines = [
   'one is a file in `plugins/Glintwork/enchantments`, named after its id, and its name and description come from',
   '`enchant.<id>` in `lang/en.yml`. The id is what commands such as `/glintwork add` and `/glintwork info` take.',
   '',
+  ...ownLines,
   'A category is the tier a book of the enchantment is sold in, set in',
   '[categories.yml](/docs/configuration/categories-yml). An item group is a list of items in',
   '[groups.yml](/docs/configuration/groups-yml). To change an enchantment, edit its file and run',
@@ -181,11 +205,18 @@ if (disabled.length > 0) {
   );
 }
 
+// The entry of the page on the enchantments that are Glintwork's own. None when none of them is enabled.
+const ownEntry =
+  own.length > 0
+    ? [`- [Glintwork originals](${originals.page})${originals.arrives !== null ? `, from ${originals.arrives}` : ''}`]
+    : [];
+
 lines.push('## How groups of enchantments behave', '');
 lines.push(
   'These pages describe the rules the enchantments of one kind share: who they reach, their limits, their',
   'settings and what `/glintwork explain` shows for them.',
   '',
+  ...ownEntry,
   '- [Mining and drop enchantments](/docs/enchantments/mining-and-drops)',
   '- [Farming enchantments](/docs/enchantments/farming)',
   '- [Projectile enchantments](/docs/enchantments/projectiles)',
