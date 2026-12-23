@@ -12,7 +12,7 @@ wears or holds one of them.
 | --- | --- | --- | --- |
 | Nursery | Armor | V | While the wearer moves, each check may heal half a heart |
 | Implants | Helmet | V | While the wearer moves, each check may restore food points |
-| HellForged | Any item that wears out | IV | While the wearer moves, each check may give durability back to the items that carry it |
+| HellForged | The item group `damaged_items` | IV | While the wearer moves, each check may give durability back to the items that carry it |
 | Commander | Helmet | V | Gives the friends near the wearer Haste I |
 | Angel | Armor | V | Gives the friends near the wearer Regeneration I |
 | Blizzard | Armor | I | Gives nearby players who are not friends Slowness I |
@@ -81,7 +81,8 @@ stream or a bubble column without steering, and a key held down by a weight for 
 - **Implants.** On a helmet, while the wearer moves, each check may restore 1 food point at level I and 1 more with
   each level, so 5 at level V, on 5% of the checks at level I and 5% more with each level. It gives no saturation
   and rolls only while the food bar is under full.
-- **HellForged.** On any item that wears out, while the wearer moves, each check may give durability back to every
+- **HellForged.** On an item of the group `damaged_items` (armor, tools, swords, bows, crossbows, tridents, maces,
+  spears, shields, elytra and fishing rods), while the wearer moves, each check may give durability back to every
   worn or held item that carries it in a slot where it counts: 1 point at level I and 1 more with each level, each
   item at the level it holds itself. The chance is 5% of the checks at level I and 5% more with each level, so 20%
   at level IV, rolled once a check at the highest level the player has.

@@ -7,7 +7,7 @@ An enchantment is one file in `plugins/Glintwork/enchantments`. The file says wh
 
 <Cards>
   <Card title="Triggers" href="/docs/writing-enchantments/triggers" description="The 17 events an enchantment answers, their options and the order effects run in." />
-  <Card title="Conditions" href="/docs/writing-enchantments/conditions" description="The 14 tests that must hold before the effects run, 15 from 0.4.0." />
+  <Card title="Conditions" href="/docs/writing-enchantments/conditions" description="The 15 tests that must hold before the effects run." />
   <Card title="Effects and targets" href="/docs/writing-enchantments/effects" description="The 2 passive types, the 47 effects with their options and defaults, and the 3 targets." />
 </Cards>
 
@@ -85,7 +85,7 @@ Short one-line entries such as `{type: sound, sound: item.firecharge.use}` and t
 | `triggers` | none | What happens on an event. A list of trigger entries. |
 | `id` | the file name | Optional. When you set it, it must equal the file name without `.yml`. |
 
-An item in a slot the enchantment does not count in does nothing there. To make a held item count in either hand, list both hands. Lucky Catch and Spiked Hook, which arrive in 0.4.0, hold `slots: [main_hand, off_hand]`, so a fishing rod with one of them counts in either hand.
+An item in a slot the enchantment does not count in does nothing there. To make a held item count in either hand, list both hands. Lucky Catch and Spiked Hook hold `slots: [main_hand, off_hand]`, so a fishing rod with one of them counts in either hand.
 
 Rules the parser enforces:
 

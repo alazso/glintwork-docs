@@ -67,7 +67,7 @@ if (problems.length > 0) {
 
 // The enchantments that are Glintwork's own are those of this category. arrives is the version that brings them,
 // which marks their rows, or null when the public release has them.
-const originals = { category: 'glintwork', page: '/docs/enchantments/originals', arrives: '0.4.0' };
+const originals = { category: 'glintwork', page: '/docs/enchantments/originals', arrives: null };
 
 const byId = new Map(enchantments.map((enchantment) => [enchantment.id, enchantment]));
 const groupName = (id) => lang.group?.[id]?.name ?? id;

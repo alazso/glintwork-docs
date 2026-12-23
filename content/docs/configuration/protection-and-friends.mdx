@@ -17,7 +17,7 @@ All of these are optional. Glintwork works without any of them.
 | Vault, PlayerPoints, ExcellentEconomy (with nightcore) | The economy behind the currency `money`, chosen with `economy.provider` (see [Money, XP and the review list](/docs/shop/payments)) |
 | floodgate, Geyser-Spigot | Telling Bedrock players apart, for the search prompt of the enchantment info |
 | CrazyEnchantments | While it is on the server, Glintwork stands by (see [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments)) |
-| LuckPerms | From 0.4.0, `/glintwork import crazyenchantments permissions` reads which groups and players hold a permission of CrazyEnchantments, and lists the LuckPerms commands that give them the Glintwork permission. Glintwork changes no permission itself |
+| LuckPerms | `/glintwork import crazyenchantments permissions` reads which groups and players hold a permission of CrazyEnchantments, and lists the LuckPerms commands that give them the Glintwork permission. Glintwork changes no permission itself |
 
 ## Protection
 
@@ -158,7 +158,7 @@ lines:
 | `Probe pairs held` | The number of probe answers held |
 | `break_block`, `place_block`, `modify_block`, `damage_entity`, `apply_effect`, `move_entity`, `spawn_entity`, `allow_flight` | How often each kind of action was allowed, denied or dealt nothing |
 
-From 0.4.0 the time of the last failure is in the time zone of the server with its offset from UTC, as in
+The time of the last failure is in the time zone of the server with its offset from UTC, as in
 `2, last IllegalStateException at 2026-12-17 02:00:00 -08:00`. Before 0.4.0 it is in UTC. The
 `Scoreboard teams failures` line of the Relations section has the same form.
 

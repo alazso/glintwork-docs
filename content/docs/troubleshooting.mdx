@@ -270,10 +270,10 @@ A file has errors, listed in the console. A file that was in effect keeps what i
 The errors are in the console, in the form `/glintwork validate` shows them. The console also gets one summary line for the enchantments:
 
 ```text
-Loaded 106 enchantments; 1 file has errors and keeps what was in effect before.
+Loaded 114 enchantments; 1 file has errors and keeps what was in effect before.
 ```
 
-The number is that of the enchantments in effect. A server with every shipped file has 106, and 114 from 0.4.0.
+The number is that of the enchantments in effect. A server with every shipped file has 114.
 
 ### An invalid file keeps the last working version
 
@@ -311,7 +311,7 @@ A reload also brings what players wear in step with the new files, removes the a
 | `locale.default` and `locale.per-player` in `config.yml` | Read when the server starts. |
 | `economy.provider` and `economy.currency` in `config.yml` | Read when the server starts. After a reload that changed them, the console says `The economy settings are read when the server starts. Restart the server to put the new ones in effect.` |
 | `metrics.enabled` in `config.yml` | Read when the server starts. |
-| `import.ce-aliases` in `config.yml`, from 0.4.0 | Read when the server starts, which is when Glintwork takes the command names of CrazyEnchantments. See [/ce is an unknown command](#ce-is-an-unknown-command). |
+| `import.ce-aliases` in `config.yml` | Read when the server starts, which is when Glintwork takes the command names of CrazyEnchantments. See [/ce is an unknown command](#ce-is-an-unknown-command). |
 | The shop button of a category you added to `categories.yml` | The shop has one button for each category of the first load. Until the restart, each reload warns that the category `is new since the server started`. |
 | Leaving standby | Standby lasts until the server stops. |
 
@@ -338,14 +338,14 @@ The file starts with the plugin version and the time, then holds these parts in 
 | Server | The plugin and its version, the server and its Minecraft version, the Java version, and whether the scheduler is Paper or Folia. |
 | Enchantments | How many are loaded, how many are switched off, and the number of item groups and categories. |
 | File errors | The errors of `groups.yml`, `categories.yml` and the enchantment files, as `/glintwork validate` lists them, or `None`. |
-| Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. From 0.4.0 it also says whether the import is finalized, with the items converted since the start, the items left in CrazyEnchantments form and the slots searched since the start. |
+| Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. It also says whether the import is finalized, with the items converted since the start, the items left in CrazyEnchantments form and the slots searched since the start. |
 | Protection | Whether WorldGuard is hooked, failed region and relation checks, the `protection.unhooked-pvp-check` in use, the order of the damage listeners, the probe answers held, and for each kind of action how often it was allowed, denied or dealt nothing. |
 | Relations | Whether scoreboard teams are read, failed reads, and how often a relation was answered friendly, neutral, hostile or unknown. |
 | Mining | The runs of the mining enchantments and the blocks they broke, refused and passed over. |
 | Drops | The furnace recipes known, and what the drop enchantments smelted, moved and added. |
 | Farming | Crops harvested, blocks tilled and planted, seeds taken, stages grown, and what was refused. |
 | Projectiles | Shots, landings, extra arrows, turns of the `per` option, area damage, webs and friends reached. |
-| Combat | Kills and deaths, pushes, friends counted, hits on players and rage. |
+| Combat | The heads and the XP that kills added, what `disarm`, `hotbar_shuffle`, `armor_wear` and `xp_steal` did on hits on players, and rage. It counts no pushes and no friends. |
 | Movement and auras | The checks each second and why they stopped, repairs, aura runs and targets, and flight. |
 | Ally summons | The allies out now, those summoned and not summoned and why, why allies went, and the targets and hits that were stopped. |
 | Metrics | The state of the usage statistics. |
@@ -363,7 +363,7 @@ melee_hit: 1204 attempts, 311 fired, 12 unchanged, 3 cancelled, 48 ms
 
 `attempts` counts every attempt of that trigger since the server started, `fired`, `unchanged` and `cancelled` those that ended that way, and the time is what the attempts took together. A trigger with many attempts and no `fired` points at a chance, a condition or a cooldown: use `/glintwork explain` on a player.
 
-The `Region check failures` line of the Protection section and the `Scoreboard teams failures` line of the Relations section end with the kind and the time of the last failure, once there is one. Until then they hold the number alone, and the `Relation check failures` line of the Protection section always does. From 0.4.0 that time is in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`, like the time at the head of the file. Before 0.4.0 it is in UTC.
+The `Region check failures` line of the Protection section and the `Scoreboard teams failures` line of the Relations section end with the kind and the time of the last failure, once there is one. Until then they hold the number alone, and the `Relation check failures` line of the Protection section always does. That time is in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`, like the time at the head of the file. Before 0.4.0 it is in UTC.
 
 <Callout type="warn" title="Read the file before you share it">
 The file holds your config files, `transactions.log` and recent console lines. Values under keys that look like secrets are hidden, and each file is cut after 256 KiB. It still shows your settings, so read it before you post it in public.
@@ -380,14 +380,14 @@ If the file cannot be written, the command answers `The diagnostics file could n
 It gives one of two answers:
 
 ```text
-Glintwork runs, with 106 enchantments.
+Glintwork runs, with 114 enchantments.
 ```
 
 ```text
 Glintwork stands by because CrazyEnchantments is on this server: no enchantment runs and no item is changed. Remove CrazyEnchantments and restart the server to run Glintwork.
 ```
 
-The count is the number of enchantments in effect, the switched-off ones included. A server with every shipped file has 106, and 114 from 0.4.0.
+The count is the number of enchantments in effect, the switched-off ones included. A server with every shipped file has 114.
 
 Glintwork stands by when it finds the plugin CrazyEnchantments on the server, at its own start or when that plugin is enabled later. Both plugins would otherwise act on the same items. On standby:
 
@@ -395,9 +395,9 @@ Glintwork stands by when it finds the plugin CrazyEnchantments on the server, at
 - No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why.
 - Reading still works: `/glintwork inspect`, `/glintwork explain`, `/glintwork info`, `/glintwork list` and `/glintwork limit`.
 - The console warns once, with the same reason.
-- From 0.4.0, `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is refused, and `/ce` and the other command names of CrazyEnchantments stay with CrazyEnchantments.
+- `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is refused, and `/ce` and the other command names of CrazyEnchantments stay with CrazyEnchantments.
 
-Standby lasts until the server stops. To end it, remove the CrazyEnchantments jar from `plugins` and restart the server. Leave the folder `plugins/CrazyEnchantments` where it is: Glintwork reads from it the enchantment names by which it recognises the lore of old items, and from 0.4.0 the import reads its files. [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) says when the folder is no longer needed.
+Standby lasts until the server stops. To end it, remove the CrazyEnchantments jar from `plugins` and restart the server. Leave the folder `plugins/CrazyEnchantments` where it is: Glintwork reads from it the enchantment names by which it recognises the lore of old items, and the import reads its files. [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) says when the folder is no longer needed.
 
 ## Transactions that need an admin
 
@@ -420,7 +420,7 @@ Each one warns in the console, adds a line to `plugins/Glintwork/transactions.lo
 
 A line holds the reference (six letters and digits), the time, the outcome (`payment unknown` or `needs review`), the player, the kind of exchange, the amount and the currency, the items, and the error. An amount written as `payout <amount>` was to be paid to the player, not charged.
 
-From 0.4.0 the time is in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`. Before 0.4.0 it is in UTC. `transactions.log` keeps UTC in every version.
+The time is in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`. Before 0.4.0 it is in UTC. `transactions.log` keeps UTC in every version.
 
 To handle one:
 
@@ -434,7 +434,7 @@ Two cases are not covered: a server crash in the middle of an exchange is not re
 
 ## The CrazyEnchantments import
 
-The import, its report files, the command names of CrazyEnchantments and the finalize arrive in Glintwork 0.4.0. [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the whole path. This section is for a step that does not do what you expect.
+The import, its report files, the command names of CrazyEnchantments and the finalize need Glintwork 0.4.0 or later. [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the whole path. This section is for a step that does not do what you expect.
 
 ### Read the report file first
 
@@ -629,7 +629,7 @@ Glintwork writes each shipped enchantment file once, so a file you delete stays 
 
 ### The shop does not sell the new enchantments after an update
 
-From 0.4.0 Glintwork ships eight enchantments of its own in the category `glintwork` (see [Glintwork originals](/docs/enchantments/originals)). An update writes their files and leaves your `menus/shop.yml` as it is, so the shop has no button for that category. The enchantments are enabled and work on items that hold them. The console says so once, at the first start that finishes after the files were written:
+Since 0.4.0 Glintwork ships eight enchantments of its own in the category `glintwork` (see [Glintwork originals](/docs/enchantments/originals)). An update writes their files and leaves your `menus/shop.yml` as it is, so the shop has no button for that category. The enchantments are enabled and work on items that hold them. The console says so once, at the first start that finishes after the files were written:
 
 ```text
 New enchantments arrived in the category glintwork: blackout, blood_pact, frenzy, last_stand, lucky_catch, spiked_hook, tremor, updraft. They are enabled and work on items that hold them, and the shop does not sell them. To sell them, add glintwork with a slot and a material under categories in menus/shop.yml, such as slot: 31 and material: WRITTEN_BOOK, and run /glintwork reload. Until categories.yml has a category glintwork, its price and ranges are those of the plugin.
@@ -676,11 +676,11 @@ The sender lacks its permission. A player sees only the subcommands they may use
 
 ### A command over RCON prints nothing or one line
 
-A remote console (RCON) hears only what a command says before it ends. Some Glintwork commands answer after that: `diagnostics`, `inspect`, `limit`, the commands that give an item or change a held one, and from 0.4.0 the import.
+A remote console (RCON) hears only what a command says before it ends. Some Glintwork commands answer after that: `diagnostics`, `inspect`, `limit`, the commands that give an item or change a held one, and the import.
 
-- **From 0.4.0** such a command answers a remote console at once with one line, and the result goes to the server console. The line is `The result shows in the server console. A remote console only hears what a command says before it ends.` For the preview and `apply` of the import it is `The import runs. Its result shows in the server console, which also names its report file in the imports folder of the plugin folder.` The `permissions` form of the import answers late only on a server with LuckPerms, and it gets the first line.
+- **One line at once.** Such a command answers a remote console at once with one line, and the result goes to the server console. The line is `The result shows in the server console. A remote console only hears what a command says before it ends.` For the preview and `apply` of the import it is `The import runs. Its result shows in the server console, which also names its report file in the imports folder of the plugin folder.` The `permissions` form of the import answers late only on a server with LuckPerms, and it gets the first line.
 - **Before 0.4.0** a remote console gets no answer from these commands.
-- **The command runs either way.** From 0.4.0, read its result in the server console or the log of the server.
+- **The command runs either way.** Read its result in the server console or the log of the server.
 - **`/glintwork import finalize` is refused over RCON:** `Only a player or the console can finalize the import.` Run it as a player or in the server console.
 
 See [Over RCON](/docs/commands#over-rcon) for the list of commands.

@@ -3,75 +3,11 @@ title: Changelog
 description: "A summary of what changed in Glintwork, with a link to the full CHANGELOG.md on GitHub."
 ---
 
-The full changelog is [CHANGELOG.md](https://github.com/alazso/Glintwork/blob/main/CHANGELOG.md) in the plugin repository. It follows the Keep a Changelog format and lists every change with its details. This page is a summary of its two sections: Unreleased, and 0.2.0.
+The full changelog is [CHANGELOG.md](https://github.com/alazso/Glintwork/blob/main/CHANGELOG.md) in the plugin repository. It follows the Keep a Changelog format and lists every change with its details. This page is a summary of its two released versions: 0.4.0 and 0.2.0.
 
-<Callout type="info" title="The CrazyEnchantments import arrives in 0.4.0">
-`/glintwork import crazyenchantments` is part of Glintwork from 0.4.0, and so is everything around it: the report files, the command names of CrazyEnchantments, the permission list and the finalize. A server on an earlier version reads CrazyEnchantments items in place, but has no import command. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
-</Callout>
+## 0.4.0
 
-## Unreleased
-
-The Unreleased section of `CHANGELOG.md` holds the changes on the `main` branch since 0.2.0.
-
-### Projectile enchantments
-
-- Five enchantments: Boom, Lightning, MultiArrow, Sticky-Shot and Doctor.
-- Venom, IceFreeze, Sniper, Piercing and Pull go on crossbows and tridents in new installs. A server that already has their files keeps them on bows until their `groups` line reads `groups: [bow, crossbow, trident]` and `/glintwork reload` runs.
-- An arrow, a spectral arrow or a thrown trident carries the enchantments and levels of the item that shot it.
-- The projectile triggers take `per` (`hit`, `projectile` or `shot`), and there is a `projectile_friend` trigger and an `area_damage` effect.
-- A launch or a landing on a block that a plugin cancels runs nothing and gives the cooldown back.
-
-See [Projectile enchantments](/docs/enchantments/projectiles).
-
-### Combat enchantments
-
-- Sixteen enchantments: Headless, Decapitation, Inquisitive, Recover, Charge, Revenge, SelfDestruct, Paralyze, StormCaller, BattleCry, Leadership, Disarmer, Disorder, DemonForged, SkillSwipe and Rage.
-- `heads.yml` lists the head each entity drops for Headless and Decapitation, with their odds.
-- The effects `area_push`, `friends_potion`, `damage_per_friend`, `drop_head`, `kill_xp`, `disarm`, `hotbar_shuffle`, `armor_wear`, `xp_steal` and `rage`.
-
-See [Combat enchantments](/docs/enchantments/combat) and [heads.yml](/docs/configuration/heads-yml).
-
-### Movement and aura enchantments
-
-- Ten enchantments: Nursery, Implants, HellForged, Commander, Angel, Blizzard, Intimidate, AcidRain, SandStorm and Radiant.
-- The `interval` trigger fires once a second for each player who wears or holds an item with an enchantment that answers it.
-- The conditions `moving`, `food_below` and `repairable`, and the effects `repair`, `aura_potion` and `aura_fire`.
-- `friends_potion` takes `renew`, so Commander and Angel never run out or blink while friends stay near.
-- The permission `glintwork.bypass.aura`, default false, keeps a player out of reach of every aura.
-
-See [Movement and aura enchantments](/docs/enchantments/movement-and-auras).
-
-### Ally summons
-
-- Five enchantments: Tamer, Guards, Infestation, Necromancer and BeeKeeper call wolves, iron golems, endermites and silverfish, zombies or bees when the wearer is hit.
-- The `summon` effect, with `mob`, `count`, `lifetime` and `target`.
-- `engine.allies.per-player` (16) and `engine.allies.per-chunk` (24) in `config.yml` cap the allies out at once.
-- Area damage, auras and MultiArrow's extra arrows spare the player's own allies, and an ally of a friend counts as a friend.
-
-See [Ally summons](/docs/enchantments/ally-summons).
-
-### Wings
-
-- Wings (boots) lets a player in survival or adventure fly in the worlds and regions its file lists. Another player who is not a friend, near and in clear sight, ends the flight after a warning, and the fall damage of that landing is cancelled.
-- The `flight` effect, with `worlds`, `regions`, `enemy-radius` and `warning`, under `interval` only.
-- The permission `glintwork.bypass.wings` keeps a player's flight when an enemy comes near.
-- The lines `movement.flight.warning`, `movement.flight.ended` and `movement.flight.left` in `lang/en.yml`.
-
-See [Wings](/docs/enchantments/wings).
-
-### Glintwork originals
-
-The originals arrive in 0.4.0.
-
-- Eight enchantments of Glintwork's own, which CrazyEnchantments does not have: Last Stand (chestplate), Blood Pact (helmet), Frenzy (sword, axe), Blackout (axe), Tremor (mace), Updraft (crossbow, trident), Lucky Catch (fishing rod) and Spiked Hook (fishing rod). A rod with Lucky Catch or Spiked Hook counts in either hand. Each is a file in `enchantments/` that can be edited, switched off with `enabled: false` or deleted like any other.
-- The waits of Last Stand and Lucky Catch end when the player leaves the server, as every `cooldown` of a definition file does.
-- The new category `glintwork` in `categories.yml` holds them. Its books cost what legendary books cost and have the same success and destroy ranges, with levels 1 to 3, and it sells no lost book. Its button is on slot 31 of `menus/shop.yml`, and its name is `category.glintwork.name` in the language files.
-- A server that wants none of them sold removes `glintwork` under `categories` in `menus/shop.yml`: the enchantments stay loaded and work on items that hold them. Setting `enabled: false` in their files, or deleting the files, switches them off. Taking the `glintwork` block out of `categories.yml` does neither: the category then has the plugin's numbers.
-- A server that updates receives the eight files once, enabled, so they work on items that hold them. Its shop does not sell them until `menus/shop.yml` has `glintwork` with a slot and a material under `categories` and `/glintwork reload` runs. The log says so once, at the first start that finishes after the files were written. Its `categories.yml` is not changed: the category has the plugin's numbers until the file has a category named `glintwork`. A file that was deleted does not come back, and a file that exists is not replaced.
-- The CrazyEnchantments import leaves the category `glintwork`, its button and its enchantments as they are.
-- The `fallen` condition for definition files holds when the holder, or the `target` it names, has fallen at least `blocks` blocks since it last stood on the ground.
-
-See [Glintwork originals](/docs/enchantments/originals) and [categories.yml](/docs/configuration/categories-yml#the-glintwork-category).
+Dated 2026-12-23 in `CHANGELOG.md`. 0.3.0 was never released as a version of its own: its work is part of 0.4.0, so this section lists every change since 0.2.0. The 0.3.0 alpha build on Modrinth was a snapshot of this work in progress.
 
 ### CrazyEnchantments import
 
@@ -81,7 +17,7 @@ See [Glintwork originals](/docs/enchantments/originals) and [categories.yml](/do
 - From `Enchantment-Types.yml`: the items a server added to a type or took out of one, to `materials` and `exclude` of the item group in `groups.yml`.
 - From the `config.yml` of CrazyEnchantments, six kinds of values:
   - The category values, to `categories.yml`: cost and currency, rarity, the success, destroy and level ranges, and the lost book under `lost-book`: `LostBook.InGUI` as `enabled`, and `LostBook.Cost` with `LostBook.Currency` as its price.
-  - A list of settings, among them the limits, to `config.yml`.
+  - A list of settings, among them the limits, to `config.yml`. A `Toggle-Metrics` of `false` becomes `metrics.enabled: false`, which is in effect after a server restart, not a reload.
   - The shop items, to `shop.items` in `config.yml`: `InGUI` as `enabled`, the cost and the currency. `InGUI` is carried over only when it is edited, so an item whose cost alone is raised stays on sale. `Cost` and `Currency` are read as one price: when one of them is edited, the item gets both as CrazyEnchantments had them, and the line says so when the currency comes along. An item or lost book that CrazyEnchantments was set to sell at its default price keeps the price of Glintwork, and the import names the difference.
   - The shop layout, to `menus/shop.yml`: `GUISize` as `rows`, and the `Slot` and `Item` of the category, blacksmith, tinkerer and info buttons. One of these buttons with `InGUI: false` loses its entry. A button whose slot is taken or outside the rows is not moved and gets a line that says why. A category whose button the shop file lacks, such as one the import adds, takes the first free slot after its own when another button holds it, counting on from slot 0 after the last slot, and its line names that slot and the button that holds its own. With no free slot it gets a line to add it by hand.
   - The black scroll chances, to `scrolls.black`, the mystery dust switches, to `dust.mystery`, and a percent range of success or destroy dust that holds one percent, to `shop.items.<dust>.percent`.
@@ -111,25 +47,88 @@ See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 - With `import.ce-aliases` set to `true` in `config.yml`, `/ce`, `/enchanter` and `/crazyenchantments` run `/glintwork` with the arguments in the order CrazyEnchantments 2.9.0 took them, and `/tinkerer`, `/tinker`, `/blacksmith`, `/bsmith` and `/bs` open the two menus.
 - The setting is off in new installs, is read when the server starts, and does nothing while CrazyEnchantments is on the server. `/glintwork import crazyenchantments apply` sets it to `true`. An apply that turns it on says to restart the server, in chat and in the report file, also when it says to run `/glintwork reload` for the other files it changed. A name another plugin has stays with that plugin.
 - Each of these names asks for the Glintwork permission of the command it runs. Permissions are not carried over: a `crazyenchantments.*` permission gives nothing in Glintwork.
-- `/glintwork import crazyenchantments permissions` lists which Glintwork permission stands for each permission of CrazyEnchantments 2.9.0. With LuckPerms on the server it lists the LuckPerms commands to run, and changes nothing itself.
+- `/glintwork import crazyenchantments permissions` lists which Glintwork permission stands for each permission of CrazyEnchantments 2.9.0. With LuckPerms on the server it lists instead the LuckPerms commands that give the Glintwork permission to every group and player that holds a CrazyEnchantments one, and changes nothing itself. `/glintwork import crazyenchantments permissions table` always shows the list of permissions.
 - `/glintwork tinkerer <player>` and `/glintwork blacksmith <player>` open the menu for another player, with the permissions `glintwork.admin.tinkerer` and `glintwork.admin.blacksmith`, both for operators.
 
 See [Commands and permissions](/docs/commands#crazyenchantments-command-names).
 
 ### Finalizing the import
 
-- `/glintwork import finalize` ends the fallback to CrazyEnchantments. It first explains what it does and shows a code. `/glintwork import finalize <code>` within 60 seconds, by the same player or the console, makes it final.
+- `/glintwork import finalize` ends the fallback to CrazyEnchantments. It first explains what it does and shows a code. `/glintwork import finalize <code>` within 60 seconds, by the player or the console that asked for the code, makes it final.
 - It needs the permission `glintwork.admin.import.finalize`, for operators, and `glintwork.admin.import`. It is refused while CrazyEnchantments is on the server.
 - Until a finalize, a server that had CrazyEnchantments keeps the CrazyEnchantments data of every item Glintwork changes in step, so CrazyEnchantments can be put back.
 - After it, Glintwork writes no CrazyEnchantments data and removes it from items a few at a time: from the players who are online at the finalize, and then as players join, open containers, and pick up, select or use items. An item keeps every enchantment, level, slot and protection. Only a restore of a server backup brings the CrazyEnchantments data back.
 - Items nobody touches, such as those in containers nobody opens or of players who are offline, are not searched. They keep working and are converted once a player holds them.
-- Glintwork remembers the enchantment names and the two protection texts of CrazyEnchantments in `crazyenchantments.lore.yml` of its own folder, at each start that finds those files. The old lore lines are then recognised without the CrazyEnchantments folder.
+- Glintwork remembers the enchantment names and the two protection texts of CrazyEnchantments in `crazyenchantments.lore.yml` of its own folder, at each start that finds those files. Once the import is applied, the CrazyEnchantments folder can be deleted: the old lore lines are still recognised.
 
 See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
+### Projectile enchantments
+
+- Five enchantments: Boom, Lightning, MultiArrow, Sticky-Shot and Doctor.
+- Boom may deal 5 damage to the hostile mobs and players within 3 blocks of where an arrow or trident struck, and Lightning within 2 blocks. The entity struck takes the damage only when it is a hostile mob or a player.
+- An arrow, a spectral arrow or a thrown trident carries the enchantments and levels of the item that shot it. A crossbow's firework rockets and anything a dispenser shoots carry nothing.
+- The option `per` says how often the projectiles of one shot may start an enchantment. `projectile_launch` takes `projectile` (the default) or `shot`. `projectile_hit` and `projectile_friend` take `hit` (the default), `projectile` or `shot`. Boom, Lightning, MultiArrow and Sticky-Shot use `shot`, and no other shipped file sets `per`.
+- The `projectile_friend` trigger, for an arrow or trident that reaches a friend of its shooter, and the effects `area_damage`, `multi_arrow` and `cobweb`.
+
+See [Projectile enchantments](/docs/enchantments/projectiles).
+
+### Combat enchantments
+
+- Sixteen enchantments: Headless, Decapitation, Inquisitive, Recover, Charge, Revenge, SelfDestruct, Paralyze, StormCaller, BattleCry, Leadership, Disarmer, Disorder, DemonForged, SkillSwipe and Rage.
+- Paralyze may slow the victim and deal 5 damage to the hostile mobs and players within 2 blocks of it. It adds as much to the hit only when the victim is a hostile mob or a player. StormCaller slows no one: it may deal 5 damage to a melee attacker and to the hostile mobs and players within 2 blocks of the attacker.
+- `heads.yml` lists the head each entity drops for Headless and Decapitation, with their odds, and `/glintwork reload` applies it. An entity the server does not have, an armor stand or a mannequin is left out with a warning. With any other mistake the file is not applied at a reload, and at startup the plugin does not enable until the file is fixed.
+- The effects `area_push`, `friends_potion`, `damage_per_friend`, `drop_head`, `kill_xp`, `disarm`, `hotbar_shuffle`, `armor_wear`, `xp_steal` and `rage`.
+- `friends_potion` with `holder: true` gives the effect to the holder too.
+- `rage` takes `display`: `action_bar`, `boss_bar` or `none`. Its lines are `combat.rage.bar` and `combat.rage.lost` in `lang/en.yml`.
+
+See [Combat enchantments](/docs/enchantments/combat) and [heads.yml](/docs/configuration/heads-yml).
+
+### Movement and aura enchantments
+
+- Ten enchantments: Nursery, Implants, HellForged, Commander, Angel, Blizzard, Intimidate, AcidRain, SandStorm and Radiant.
+- HellForged goes on the item group `damaged_items`: armor, tools, swords, bows, crossbows, tridents, maces, spears, shields, elytra and fishing rods.
+- The `interval` trigger fires once a second for each player who wears or holds an item with an enchantment that answers it.
+- The conditions `moving`, `food_below` and `repairable`, and the effects `repair`, `aura_potion` and `aura_fire`.
+- `friends_potion` takes `renew`, which lowers how much of the effect a friend may have left and still be given it again. Commander and Angel set `renew: 11s`.
+- The permission `glintwork.bypass.aura`, default false, keeps a player out of reach of every aura.
+
+See [Movement and aura enchantments](/docs/enchantments/movement-and-auras).
+
+### Ally summons
+
+- Five enchantments: Tamer, Guards, Infestation, Necromancer and BeeKeeper call wolves, iron golems, endermites and silverfish, zombies or bees when the wearer is hit.
+- The `summon` effect, with `mob`, `count`, `lifetime` and `target`.
+- `engine.allies.per-player` (16) and `engine.allies.per-chunk` (24) in `config.yml` cap the allies out at once.
+- Area damage, auras and MultiArrow's extra arrows spare the player's own allies, and an ally of a friend counts as a friend.
+
+See [Ally summons](/docs/enchantments/ally-summons).
+
+### Wings
+
+- Wings (boots) lets a player in survival or adventure fly in the worlds and regions that `enchantments/wings.yml` lists, the world named `world` as shipped. Another player who is not a friend, within 25 blocks and in clear sight, ends the flight 3 seconds after a warning, and the fall damage of that landing is cancelled.
+- The `flight` effect, with `worlds`, `regions`, `enemy-radius` and `warning`, under `interval` only.
+- The permission `glintwork.bypass.wings` keeps a player's flight when an enemy comes near.
+- The lines `movement.flight.warning`, `movement.flight.ended` and `movement.flight.left` in `lang/en.yml`.
+
+See [Wings](/docs/enchantments/wings).
+
+### Glintwork originals
+
+- Eight enchantments of Glintwork's own, which CrazyEnchantments does not have: Last Stand (chestplate), Blood Pact (helmet), Frenzy (sword, axe), Blackout (axe), Tremor (mace), Updraft (crossbow, trident), Lucky Catch (fishing rod) and Spiked Hook (fishing rod). A rod with Lucky Catch or Spiked Hook counts in either hand. Each is a file in `enchantments/` that can be edited, switched off with `enabled: false` or deleted like any other.
+- The waits of Last Stand and Lucky Catch end when the player leaves the server, as every `cooldown` of a definition file does.
+- The new category `glintwork` in `categories.yml` holds them. Its books cost what legendary books cost and have the same success and destroy ranges, with levels 1 to 3, and it sells no lost book. Its button is on slot 31 of `menus/shop.yml`, and its name is `category.glintwork.name` in the language files.
+- A server that wants none of them sold removes `glintwork` under `categories` in `menus/shop.yml`: the enchantments stay loaded and work on items that hold them. Setting `enabled: false` in their files, or deleting the files, switches them off. Taking the `glintwork` block out of `categories.yml` does neither: the category then has the plugin's numbers.
+- A server that updates receives the eight files once, enabled, so they work on items that hold them. Its shop does not sell them until `menus/shop.yml` has `glintwork` with a slot and a material under `categories` and `/glintwork reload` runs. The log says so once, at the first start that finishes after the files were written. Its `categories.yml` is not changed: the category has the plugin's numbers until the file has a category named `glintwork`. A file that was deleted does not come back, and a file that exists is not replaced.
+- The CrazyEnchantments import leaves the category `glintwork`, its button and its enchantments as they are.
+- The `fallen` condition for definition files holds when the holder, or the `target` it names, has fallen at least `blocks` blocks since it last stood on the ground.
+
+See [Glintwork originals](/docs/enchantments/originals) and [categories.yml](/docs/configuration/categories-yml#the-glintwork-category).
 
 ### Diagnostics and explain
 
 - `/glintwork diagnostics` has the sections Projectiles, Combat, Movement and auras (with Flight lines) and Ally summons.
+- The Combat section holds the heads and the XP that kills added, what `disarm`, `hotbar_shuffle`, `armor_wear` and `xp_steal` did on hits on players, and rage. It counts no pushes and no friends.
 - `/glintwork diagnostics` says whether the import is finalized, how many items were converted and how many were left as they were.
 - `/glintwork explain` shows, under Checked each second, the latest check of each `interval` trigger of an enchantment and the last check that fired, kept apart from the attempts of other triggers.
 - `/glintwork explain` names why a summon called fewer allies than its count, or none.
@@ -138,10 +137,11 @@ See [Troubleshooting](/docs/troubleshooting).
 
 ### Changed
 
+- Venom, IceFreeze, Sniper, Piercing and Pull also go on crossbows and tridents in new installs. A server that already has their files keeps them on bows until their `groups` line reads `groups: [bow, crossbow, trident]` and `/glintwork reload` runs. Their descriptions in a `lang/en.yml` already on the server keep the old text until they are changed or removed.
 - A `damage_taken` trigger whose effects only change the hit or heal the wearer also answers damage an enchantment causes.
 - An enchantment on several worn or held items makes one attempt per trigger, at its highest level.
 - `kill` and `death` run their effects once the death stands, so a death a plugin cancels runs nothing.
-- `interact`, `sneak`, `move_block` and `fish` run their effects once the event stands. One a plugin cancels runs nothing and gives the cooldown back.
+- `projectile_launch`, a projectile landing on a block, `interact`, `sneak`, `move_block` and `fish` run their effects once the event stands. One a plugin cancels runs nothing and gives the cooldown back.
 - An enchantment whose effects all changed nothing does not use its cooldown, and `/glintwork explain` shows the attempt as `unchanged`, with the reason.
 - `heal` on a target at full health heals nothing and fires no event other plugins see.
 - `friends_potion` gives a potion effect only to a friend, or the holder, who has less of it left than its duration, at that level or higher.
@@ -149,7 +149,7 @@ See [Troubleshooting](/docs/troubleshooting).
 
 ### Fixed
 
-- `fish` fires only when the line is reeled in, and no longer also when a fish swims toward the bobber, which ran its enchantments twice for one catch.
+- `fish` fires when the line is reeled in or when a bite is missed, and no longer also when a fish swims toward the bobber, which ran its enchantments twice for one catch.
 - Over RCON, a Glintwork command whose answer comes after it ends, such as `/glintwork import crazyenchantments`, its `apply` and `permissions`, `/glintwork diagnostics` and the commands that give items or change a held item, answers at once that the result shows in the server console, and the result goes there. Players and the console get the answer as before.
 - `/glintwork info` and the info menu show the chance of an enchantment in one line when two of its triggers are the same and have the same chance, and no longer show that line twice.
 

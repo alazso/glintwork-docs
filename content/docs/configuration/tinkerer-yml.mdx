@@ -14,7 +14,7 @@ and at a server start a mistake disables Glintwork until it is fixed (see
 ## How a payout is counted
 
 One item pays `base`, plus `per-level` for every level of each enchantment it holds. An enchantment listed under
-`enchantments` pays its own amount per level instead. From 0.4.0 its entry may also hold a base of its own, which
+`enchantments` pays its own amount per level instead. Its entry may also hold a base of its own, which
 the item is paid once for holding the enchantment (see [An entry with a base](#an-entry-with-a-base)). A stack pays
 the amount of one item for each item in it. An item that would pay nothing cannot be sold.
 
@@ -44,7 +44,7 @@ With the shipped file:
 | `reward` | `xp-bottle` | What the item is paid in: `xp-bottle`, `mystery-dust` or `currency`. `mystery-dust` is for `books` only |
 | `base` | `25` for books, `0` for items | The amount every such item pays, 0 to 1000000000 |
 | `per-level` | `25` for books, `10` for items | The amount for each level of an enchantment that `enchantments` does not name, 0 to 1000000000 |
-| `enchantments` | `{}` for books, three entries for items | The amount per level of single enchantments, 0 to 1000000000 each. From 0.4.0 an entry may be a group of `base` and `per-level` in place of the number |
+| `enchantments` | `{}` for books, three entries for items | The amount per level of single enchantments, 0 to 1000000000 each. An entry may be a group of `base` and `per-level` in place of the number |
 
 `currency`, `mystery-dust-percent`, `books`, `items`, `reward`, `base` and `per-level` must be in the file.
 `enchantments` may be left out. Every amount is a whole number.
@@ -67,8 +67,8 @@ applied, and the console and `/glintwork validate` name the entry and suggest th
 
 ### An entry with a base
 
-From Glintwork 0.4.0, an entry under `enchantments` is written in one of two ways, for `books` and for `items`
-alike:
+An entry under `enchantments` is written in one of two ways, for `books` and for `items` alike. The second way
+needs Glintwork 0.4.0 or later:
 
 | Entry | What the enchantment pays |
 | --- | --- |
@@ -154,7 +154,7 @@ enchanted item pays 50 of the economy's money for each level it holds, and 200 f
 
 ## The CrazyEnchantments import
 
-From Glintwork 0.4.0, `/glintwork import crazyenchantments apply` carries the values a server edited in the
+`/glintwork import crazyenchantments apply` carries the values a server edited in the
 `Tinker.yml` of CrazyEnchantments over to this file. It writes three keys and copies the file to `backups/import`
 before it changes it.
 

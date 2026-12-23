@@ -6,10 +6,10 @@ description: "How to switch a server from CrazyEnchantments to Glintwork: what G
 Glintwork replaces CrazyEnchantments on the same server. The switch has three parts, and they work in different ways:
 
 - **Items need no conversion.** Glintwork reads the data CrazyEnchantments stored on books, enchanted items, dust, scrolls and crystals wherever those items turn up. No command is involved and nothing is scanned. When Glintwork changes such an item, it keeps the CrazyEnchantments data in step, so CrazyEnchantments can be put back until you choose to [finalize](#mirror-mode-and-finalize).
-- **Settings are imported by a command.** From 0.4.0, `/glintwork import crazyenchantments` reads `config.yml`, `Enchantments.yml`, `Enchantment-Types.yml`, `BlockList.yml` and `Tinker.yml` in `plugins/CrazyEnchantments` and carries the values you edited over to the files of Glintwork. It shows a preview first and changes nothing until you add `apply`. Each run writes its full report to a file. `HeadMap.yml`, `GKitz.yml`, `Data.yml` and `Messages.yml` are not imported, and the report has a section for each.
-- **Command names and permissions follow on request.** From 0.4.0, `/ce`, `/tinkerer` and `/blacksmith` can run Glintwork commands, and `/glintwork import crazyenchantments permissions` lists the Glintwork permission that stands for each permission of CrazyEnchantments.
+- **Settings are imported by a command.** `/glintwork import crazyenchantments` reads `config.yml`, `Enchantments.yml`, `Enchantment-Types.yml`, `BlockList.yml` and `Tinker.yml` in `plugins/CrazyEnchantments` and carries the values you edited over to the files of Glintwork. It shows a preview first and changes nothing until you add `apply`. Each run writes its full report to a file. `HeadMap.yml`, `GKitz.yml`, `Data.yml` and `Messages.yml` are not imported, and the report has a section for each.
+- **Command names and permissions follow on request.** `/ce`, `/tinkerer` and `/blacksmith` can run Glintwork commands, and `/glintwork import crazyenchantments permissions` lists the Glintwork permission that stands for each permission of CrazyEnchantments.
 
-Glintwork ships an enchantment for each of the 105 enchantment keys of CrazyEnchantments 2.9.0. See the [enchantment list](/docs/enchantments). From 0.4.0 it also ships eight enchantments of its own, which CrazyEnchantments does not have, in a category of their own, `glintwork`. See [Glintwork originals](/docs/enchantments/originals). The import leaves that category, its shop button and its enchantments as they are.
+Glintwork ships an enchantment for each of the 105 enchantment keys of CrazyEnchantments 2.9.0. See the [enchantment list](/docs/enchantments). It also ships eight enchantments of its own, which CrazyEnchantments does not have, in a category of their own, `glintwork`. See [Glintwork originals](/docs/enchantments/originals). The import leaves that category, its shop button and its enchantments as they are.
 
 <Callout type="warn" title="Both plugins cannot run together">
 Glintwork and CrazyEnchantments would act on the same items. When the CrazyEnchantments plugin is loaded on the server, Glintwork stands by: no enchantment runs and no item is changed. Remove the CrazyEnchantments jar to run Glintwork, and keep the `plugins/CrazyEnchantments` folder for the import.
@@ -17,7 +17,7 @@ Glintwork and CrazyEnchantments would act on the same items. When the CrazyEncha
 
 ## Recommended sequence
 
-The steps from "Preview the import" on use commands that arrive in 0.4.0. On an earlier version the switch ends with "Check an item".
+The steps from "Preview the import" on need Glintwork 0.4.0 or later.
 
 <Steps>
 
@@ -161,7 +161,7 @@ Take a new full backup of the server before you run the first command. Only rest
 /glintwork import finalize
 ```
 
-The command explains what a finalize does and shows a code. `/glintwork import finalize <code>`, run within 60 seconds, makes it final. From then on Glintwork writes no CrazyEnchantments data, and removes it from items: right away from the players who are online, and after that as players join, open containers and use items. CrazyEnchantments reads those items as plain items. See [Finalize](#finalize).
+The command explains what a finalize does and shows a code. `/glintwork import finalize <code>`, run within 60 seconds by the player or the console that asked for the code, makes it final. From then on Glintwork writes no CrazyEnchantments data, and removes it from items: right away from the players who are online, and after that as players join, open containers and use items. CrazyEnchantments reads those items as plain items. See [Finalize](#finalize).
 
 </Step>
 
@@ -264,11 +264,10 @@ A stored level below 1 is not read, and enchantment data that is not in the form
 - **A cleaned item is clean.** When the last enchantment and protection is taken off an item, both formats are removed, so the item stacks with a fresh one. An unknown enchantment key still stays.
 - **Lore is rewritten.** The lore lines CrazyEnchantments wrote are replaced by the lines of Glintwork when Glintwork first changes an item: one line for each enchantment, and the protection line of a white scroll or a protection crystal. Other lore lines stay.
 
-Putting CrazyEnchantments back gives it the current state of everything it knows, with the lore Glintwork wrote. This is a fallback for item state, not a rollback: for everything as it was, restore the backup. From 0.4.0, `/glintwork import finalize` ends this fallback for good. See [Mirror mode and finalize](#mirror-mode-and-finalize).
+Putting CrazyEnchantments back gives it the current state of everything it knows, with the lore Glintwork wrote. This is a fallback for item state, not a rollback: for everything as it was, restore the backup. `/glintwork import finalize` ends this fallback for good. See [Mirror mode and finalize](#mirror-mode-and-finalize).
 
 ## The import command
 
-The import command is available from 0.4.0.
 
 | Command | Permission | What it does |
 | --- | --- | --- |
@@ -669,7 +668,7 @@ These settings under `Settings` mean the same in both plugins and are written to
 | `Scrambler.GUI.Toggle` | `scrambler.animation` | `true` or `false`. |
 | `ProtectionCrystal.Lose-Protection-On-Death` | `protection-crystals.lose-protection-on-death` | `true` or `false`. |
 | `BlackSmith.Transaction.Currency` | `blacksmith.currency` | Mapped as the currencies above. |
-| `Toggle-Metrics` | `metrics.enabled` | Only `false` is imported. |
+| `Toggle-Metrics` | `metrics.enabled` | Only `false` is imported. It is in effect after a server restart, not a reload. |
 
 ```text
 + config.yml: books.fail-takes-slot true to false
@@ -1047,7 +1046,7 @@ A default `Tinker.yml` holds no such key, so its section reads `Nothing to repor
 
 ## Command names
 
-From 0.4.0, the command names of CrazyEnchantments can run Glintwork commands. The switch is `import.ce-aliases` in the `config.yml` of Glintwork:
+The command names of CrazyEnchantments can run Glintwork commands. The switch is `import.ce-aliases` in the `config.yml` of Glintwork:
 
 ```yaml
 import:
@@ -1103,7 +1102,7 @@ See [Commands and permissions](/docs/commands) for what each command of Glintwor
 
 ## Permissions
 
-Glintwork does not read the permissions of CrazyEnchantments. A `crazyenchantments.*` permission gives nothing in Glintwork, also when the command names are on. From 0.4.0, one command lists the Glintwork permissions that stand for them:
+Glintwork does not read the permissions of CrazyEnchantments. A `crazyenchantments.*` permission gives nothing in Glintwork, also when the command names are on. One command lists the Glintwork permissions that stand for them:
 
 ```text
 /glintwork import crazyenchantments permissions
@@ -1202,7 +1201,7 @@ While mirror mode lasts, CrazyEnchantments can be put back and reads the current
 
 ### Finalize
 
-`/glintwork import finalize` ends the way back to CrazyEnchantments. It arrives in 0.4.0, is optional, and cannot be undone. It needs `glintwork.admin.import` and `glintwork.admin.import.finalize`, takes no source, and does not need the folder `plugins/CrazyEnchantments`. Take a full backup of the server before you run it.
+`/glintwork import finalize` ends the way back to CrazyEnchantments. It is optional, and it cannot be undone. It needs `glintwork.admin.import` and `glintwork.admin.import.finalize`, takes no source, and does not need the folder `plugins/CrazyEnchantments`. Take a full backup of the server before you run it.
 
 It takes two steps. The first explains what happens and shows a code:
 
@@ -1292,7 +1291,7 @@ If a file of Glintwork changes on disk while the import runs, the import does no
 
 Glintwork recognises the lore lines CrazyEnchantments wrote on an item by the `Name` of each enchantment in `plugins/CrazyEnchantments/Enchantments.yml`, and by the protection texts `Settings.WhiteScroll.ProtectedName` and `Settings.ProtectionCrystal.Protected` of its `config.yml`. It needs them to replace those lines when it changes the item.
 
-From 0.4.0, Glintwork keeps these names and texts in a file of its own:
+Glintwork keeps these names and texts in a file of its own:
 
 ```text
 plugins/Glintwork/crazyenchantments.lore.yml
@@ -1311,9 +1310,9 @@ Enchantments:
 - **It is read when the files of CrazyEnchantments are gone.** So Glintwork itself no longer needs the folder `plugins/CrazyEnchantments` once it has started with it once: the old lore lines are still recognised and replaced. The import and the way back still need the folder, as the bullets below say.
 - **Without the file and the folder**, Glintwork knows only the enchantment keys and the two built-in protection texts, `&b&lPROTECTED` and `&6Ancient Protection`. Lore lines written with a name you changed then stay on the item beside the new ones.
 - **After a name is imported.** The import writes your name to the language file of Glintwork, and old lore still carries the name of `Enchantments.yml`. The report reminds you of this whenever it imports a name: keep `Enchantments.yml` until Glintwork has started with it once.
-- **The folder is still needed to import.** The import reads `plugins/CrazyEnchantments` each time it runs, and the command has nothing to import once the folder is gone. Keep the folder until the settings are as you want them.
+- **The folder is still needed to import.** The import reads `plugins/CrazyEnchantments` each time it runs, and the command has nothing to import once the folder is gone. Keep the folder until the settings are as you want them: it can be deleted only once the import is applied.
 - **The folder is still needed to go back.** [Going back before a finalize](#going-back-before-a-finalize) puts the CrazyEnchantments jar back on the folder as you left it. Kits and kit cooldowns are not imported, and Glintwork copies no file of CrazyEnchantments, so without the folder its settings, kits and cooldowns are gone and only a backup of the server brings them back. Keep the folder for as long as you want that way back, which is until a finalize at the latest.
-- **Before 0.4.0** Glintwork does not write this file. On such a server, keep the folder with `Enchantments.yml` and `config.yml` in it.
+- **Before 0.4.0** Glintwork does not write this file. A server that updates from such a version keeps the folder, with `Enchantments.yml` and `config.yml` in it, until Glintwork 0.4.0 or later has started with it once.
 
 Glintwork only reads the folder. Neither the plugin nor the import changes, moves or deletes a file of CrazyEnchantments.
 
@@ -1336,8 +1335,8 @@ These are the differences in everyday use. Each enchantment page lists what its 
 
 **Commands and permissions**
 
-- The commands are under `/glintwork` (alias `/gw`). From 0.4.0, `/ce`, `/tinkerer`, `/blacksmith` and the other names of CrazyEnchantments run them as well while `import.ce-aliases` is `true`. See [Command names](#command-names) and [Commands and permissions](/docs/commands).
-- The limit permissions are `glintwork.limit.<n>` and `glintwork.base-limit.<n>`, and they are always read. Permissions of CrazyEnchantments are not read. From 0.4.0, `/glintwork import crazyenchantments permissions` lists what stands for each. See [Permissions](#permissions).
+- The commands are under `/glintwork` (alias `/gw`). `/ce`, `/tinkerer`, `/blacksmith` and the other names of CrazyEnchantments run them as well while `import.ce-aliases` is `true`. See [Command names](#command-names) and [Commands and permissions](/docs/commands).
+- The limit permissions are `glintwork.limit.<n>` and `glintwork.base-limit.<n>`, and they are always read. Permissions of CrazyEnchantments are not read. `/glintwork import crazyenchantments permissions` lists what stands for each. See [Permissions](#permissions).
 - `glintwork.deny.<id>` stops an enchantment for a player, also for an operator who holds it.
 
 **Limits**

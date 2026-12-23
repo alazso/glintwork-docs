@@ -4,7 +4,7 @@ description: Glintwork is a custom-enchantment plugin for Paper and Folia with a
 ---
 
 Glintwork adds custom enchantments to Paper and Folia servers. It is an independent replacement for
-CrazyEnchantments: it ships 105 enchantments, sells them as books in a shop menu, and reads the items
+CrazyEnchantments: it ships 113 enchantments, sells them as books in a shop menu, and reads the items
 CrazyEnchantments enchanted where they are. Each enchantment is one YAML file in
 `plugins/Glintwork/enchantments`, and you write your own in the same format, with no code.
 
@@ -31,12 +31,12 @@ A server on an older Minecraft version must update before it can run Glintwork.
 
 ## What Glintwork offers
 
-- **105 shipped enchantments**, in four categories (Common, Rare, Legendary and Mythical): potion effects from
+- **113 shipped enchantments.** 105 of them are in four categories (Common, Rare, Legendary and Mythical): potion effects from
   worn armor, sword, axe and bow effects on a hit, armor effects on being hit, mining and farming tools, drop
   tools, projectile effects, auras, ally summons and Wings. A commented `example.yml` ships beside them,
   switched off. See the [enchantment list](/docs/enchantments).
-- **Glintwork originals.** From 0.4.0, eight enchantments of Glintwork's own, which CrazyEnchantments does not
-  have, ship in a fifth category, Glintwork. That makes 113 shipped enchantments. See
+- **Glintwork originals.** The other eight are enchantments of Glintwork's own, which CrazyEnchantments does not
+  have, in a fifth category, Glintwork. See
   [Glintwork originals](/docs/enchantments/originals).
 - **Enchantment books.** A book holds an enchantment, a level, a success percent and a destroy percent. A
   player picks it up and clicks it on an item to apply it. Success is rolled first, and only a book that fails
@@ -71,8 +71,8 @@ A server on an older Minecraft version must update before it can run Glintwork.
   `/glintwork diagnostics` writes a report file. See [troubleshooting](/docs/troubleshooting).
 - **Languages.** Every message, enchantment name and description is in `lang/en.yml`, and each player gets
   the language of their own client when the `lang` folder has a file for it. See [language](/docs/configuration/language).
-- **Coming from CrazyEnchantments.** Items and books from CrazyEnchantments work without a conversion. From
-  0.4.0, `/glintwork import crazyenchantments` carries over the settings you edited and writes a report of
+- **Coming from CrazyEnchantments.** Items and books from CrazyEnchantments work without a conversion.
+  `/glintwork import crazyenchantments` carries over the settings you edited and writes a report of
   what it did, `/ce` and the other command names of CrazyEnchantments can run Glintwork commands, and one
   command lists the Glintwork permissions that stand for the ones you granted. See
   [migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).

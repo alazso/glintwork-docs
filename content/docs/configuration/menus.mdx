@@ -32,7 +32,7 @@ Rules for both files:
 | `rows` | `6` | The number of rows, 1 to 6. Required |
 | `filler` | `GRAY_STAINED_GLASS_PANE` | The item in every slot that holds no button. Required |
 | `unavailable` | `BARRIER` | The item a category button shows while no enchantment of the category is enabled. Such a category sells nothing and charges nothing. The lost books page shows it too, for the lost book of such a category. Required |
-| `categories` | Four entries, five from 0.4.0 | One entry for each category of `categories.yml` that the shop sells |
+| `categories` | Five entries | One entry for each category of `categories.yml` that the shop sells |
 | `categories.<id>.slot` | See below | The slot of the category button. Required in an entry |
 | `categories.<id>.material` | See below | The item of the category button. Required in an entry |
 | `buttons` | Eight entries | The buttons of the other features |
@@ -50,20 +50,20 @@ the success, destroy and level ranges of `categories.yml` by itself.
 | `categories.rare` | 21 | `WRITABLE_BOOK` |
 | `categories.legendary` | 23 | `ENCHANTED_BOOK` |
 | `categories.mythical` | 25 | `KNOWLEDGE_BOOK` |
-| `categories.glintwork` (from 0.4.0) | 31 | `WRITTEN_BOOK` |
+| `categories.glintwork` | 31 | `WRITTEN_BOOK` |
 
 Three cases are warnings, and the rest of the file is still applied:
 
-- A category of `categories.yml` with no entry here is not sold in the shop. From 0.4.0 the category `glintwork`
+- A category of `categories.yml` with no entry here is not sold in the shop. The category `glintwork`
   is the exception: without an entry it is not sold either, and there is no warning.
-- An entry for a category that `categories.yml` does not have is left out. From 0.4.0 the entry `glintwork` is
+- An entry for a category that `categories.yml` does not have is left out. The entry `glintwork` is
   the exception: the category is in effect without a block in `categories.yml`, so its button shows and there is
   no warning.
 - An entry for a category added since the server started is left out until a restart.
 
 ### The glintwork button after an update
 
-From 0.4.0 the shipped file has a fifth category button, `categories.glintwork` on slot 31, for the books of the
+Since 0.4.0 the shipped file has a fifth category button, `categories.glintwork` on slot 31, for the books of the
 [Glintwork originals](/docs/enchantments/originals). A new install has it from the first start.
 
 An update does not write to a `menus/shop.yml` that exists. A server from before 0.4.0 receives the eight
@@ -108,7 +108,7 @@ The first five show the filler while every item they sell is switched off. The p
 `gui.shop.<button>` in the language files, and the texts of the pages under `gui.shop-items`. See
 [Commands and permissions](/docs/commands) for the permission nodes and [The shop](/docs/shop) for the menu.
 
-From 0.4.0, `/glintwork import crazyenchantments apply` carries the shop layout a server edited in CrazyEnchantments
+`/glintwork import crazyenchantments apply` carries the shop layout a server edited in CrazyEnchantments
 over to this file: `rows`, the `slot` and `material` of each category button, those of the `blacksmith`,
 `tinkerer` and `info` buttons, and those of the `scrambler` button while CrazyEnchantments sold the scrambler in its
 shop. CrazyEnchantments counts slots from 1, so its slot 11 is slot 10 here. A category, or one of the blacksmith,
@@ -121,7 +121,8 @@ the import leaves `categories.glintwork` as it is. See
 
 ### Shipped file
 
-The shipped file, without its comments. The `glintwork` entry is in the file from 0.4.0.
+The shipped file, without its comments. A file written before 0.4.0 has no `glintwork` entry: see
+[The glintwork button after an update](#the-glintwork-button-after-an-update).
 
 ```yaml title="plugins/Glintwork/menus/shop.yml"
 config-version: 1
@@ -283,7 +284,7 @@ buttons:
 
 This shop has three rows, sells two categories and keeps only the info button. `/glintwork validate` then
 warns that the categories `legendary` and `mythical` are not sold in the shop, which is what this layout intends.
-From 0.4.0 it does not sell the category `glintwork` either, and that gets no warning.
+It does not sell the category `glintwork` either, and that gets no warning.
 
 ```yaml title="plugins/Glintwork/menus/shop.yml"
 config-version: 1

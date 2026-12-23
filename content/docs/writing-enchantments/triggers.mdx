@@ -34,7 +34,7 @@ The holder or wearer is the entity that carries the enchanted item in a slot whe
 | `equip_change` | The item enters or leaves a slot it is active in. | Nothing more |
 | `sneak` | The wearer starts or stops sneaking. | Nothing more |
 | `move_block` | The wearer moves from one block to another. | The block moved to |
-| `fish` | The holder reels in a fishing rod. | `victim`, when the hook caught an entity |
+| `fish` | The holder reels in a fishing rod, or misses a bite. | `victim`, when the hook caught an entity |
 | `interval` | Once a second while a player wears or holds the item in a slot where it is active. Mobs, armor stands and mannequins start nothing. | How the wearer moved, for the `moving` condition |
 
 An effect or a condition that asks for a target the trigger does not carry does nothing. `heal` with `target: attacker` under `damage_taken` does nothing when a fall hurts the wearer, and `/glintwork explain` says that the trigger has no attacker.
@@ -77,7 +77,7 @@ An armor stand, a mannequin or an ally that a `summon` effect called starts neit
 
 ### Fish
 
-`fish` fires when the line is reeled in, with a catch, a hooked entity, the bobber in the ground, a missed bite or nothing. It does not fire when the line is cast or when a fish bites.
+`fish` fires when the line is reeled in, with a catch, a hooked entity, the bobber in the ground or nothing, and when a bite is missed. It does not fire when the line is cast or when a fish bites.
 
 An enchantment on a rod in the off hand answers `fish` only when its file lists `off_hand` under `slots`. With `slots: [main_hand, off_hand]` a rod counts in either hand, whichever of two rods is cast.
 

@@ -5,7 +5,7 @@ description: "Every subcommand of /glintwork with its arguments, its permission 
 
 Glintwork has one command, `/glintwork`, with the alias `/gw`. Both take the same subcommands, so `/gw reload` is `/glintwork reload`. This page writes the long form, as the messages of the plugin do.
 
-From Glintwork 0.4.0, a server that moved from CrazyEnchantments can also have `/ce` and the other command names of CrazyEnchantments run Glintwork commands. They are off in a new install. See [CrazyEnchantments command names](#crazyenchantments-command-names).
+A server that moved from CrazyEnchantments can also have `/ce` and the other command names of CrazyEnchantments run Glintwork commands. They are off in a new install. See [CrazyEnchantments command names](#crazyenchantments-command-names).
 
 ## How to read a command
 
@@ -69,8 +69,6 @@ More on each item: [books and lost books](/docs/shop/books), [dust](/docs/shop/d
 
 ### Menus for another player
 
-These two forms arrive in Glintwork 0.4.0.
-
 | Command | Permission | What it does |
 | --- | --- | --- |
 | `/glintwork blacksmith <player>` | `glintwork.admin.blacksmith` | Opens the blacksmith for that player. Your own blacksmith needs only `glintwork.player.blacksmith`. |
@@ -105,8 +103,6 @@ Glintwork does not correct a balance for you. See [Money, XP and the review list
 
 ### Import
 
-The import command, with every form in this table, arrives in Glintwork 0.4.0.
-
 | Command | Permission | What it does |
 | --- | --- | --- |
 | `/glintwork import <source>` | `glintwork.admin.import` | The preview. Shows what an import from another plugin would change. No setting and no item is changed. |
@@ -114,7 +110,7 @@ The import command, with every form in this table, arrives in Glintwork 0.4.0.
 | `/glintwork import <source> permissions` | `glintwork.admin.import` | Lists the Glintwork permissions that stand for the permissions of the other plugin. With LuckPerms on the server, it prints the LuckPerms commands that give them wherever a group or a player holds one. It changes nothing itself. |
 | `/glintwork import <source> permissions table` | `glintwork.admin.import` | Always prints the table: each permission of the other plugin with the Glintwork permissions that stand for it. |
 | `/glintwork import finalize` | `glintwork.admin.import` and `glintwork.admin.import.finalize` | Explains what a finalize does and shows a code. Nothing changes yet. |
-| `/glintwork import finalize <code>` | `glintwork.admin.import` and `glintwork.admin.import.finalize` | Ends the fallback to CrazyEnchantments. This cannot be undone. |
+| `/glintwork import finalize <code>` | `glintwork.admin.import` and `glintwork.admin.import.finalize` | Ends the fallback to CrazyEnchantments, when the code is the one this player or this console was shown. This cannot be undone. |
 
 Details that the table leaves out:
 
@@ -132,8 +128,6 @@ Details that the table leaves out:
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the whole path: what each file of CrazyEnchantments becomes, how to read the report, and what a finalize does to items.
 
 ## CrazyEnchantments command names
-
-The command names of CrazyEnchantments arrive in Glintwork 0.4.0.
 
 With `import.ce-aliases` set to `true` in `config.yml`, eight command names of CrazyEnchantments 2.9.0 run Glintwork commands, so the lines players and staff typed before the switch still work.
 
@@ -223,20 +217,20 @@ The console may run every subcommand. It has no menu of its own, so it opens a m
 | `/glintwork` | Lists the commands, as `/glintwork help` does. |
 | `help`, `list`, `info <enchantment>` | Work as for a player. |
 | `info` without an enchantment | Answers `Name an enchantment at the end of the command.`, because the console cannot open a menu. |
-| `blacksmith` | Needs the `player` argument, which arrives in 0.4.0, and opens the blacksmith for that player. Without it the console gets `Name a player at the end of the command.` |
-| `tinkerer` | Needs the `player` argument, which arrives in 0.4.0, and opens the tinkerer for that player. Without it the console gets `Only a player can open the tinkerer.` |
+| `blacksmith` | Needs the `player` argument, and opens the blacksmith for that player. Without it the console gets `Name a player at the end of the command.` |
+| `tinkerer` | Needs the `player` argument, and opens the tinkerer for that player. Without it the console gets `Only a player can open the tinkerer.` |
 | `limit`, `inspect` | Need the `player` argument. |
 | `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal`, `xpbottle` | Need the `player` argument, and so every optional argument before it. |
 | `explain`, `reload`, `validate`, `diagnostics`, `status`, `transactions`, `import` | Work as for a player. |
 
-Two more rules from 0.4.0:
+Two more rules:
 
 - **`import finalize` from the console.** The console gets a code of its own and confirms with it. A code belongs to the sender it was shown to: the code of the console finalizes only for the console, and the code of a player only for that player.
 - **The command names of CrazyEnchantments** follow the same rules from the console. `/ce book Gears 1 1 Steve` names its player, and `/tinkerer -p Steve` opens the tinkerer for Steve. `/ce limit` takes no player, so from the console use `/glintwork limit <player>`.
 
 ### Over RCON
 
-A remote console (RCON) hears only what a command says before it ends. From 0.4.0, a Glintwork command whose answer comes after that tells a remote console so at once, in one line, and the result goes to the server console:
+A remote console (RCON) hears only what a command says before it ends. A Glintwork command whose answer comes after that tells a remote console so at once, in one line, and the result goes to the server console:
 
 ```text
 > glintwork diagnostics
@@ -255,7 +249,7 @@ The import runs. Its result shows in the server console, which also names its re
 
 Glintwork stands by while CrazyEnchantments is on the same server. In that state `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal` and `xpbottle` answer with the standby message and change nothing. `inspect` and `explain` print the standby message first and then their report. `help`, `status`, `limit`, `info`, `list`, `validate`, `reload`, `diagnostics`, `transactions` and `import` are not refused. The shop, the blacksmith and the tinkerer do not open, also not for a player an admin names. See [standby](/docs/troubleshooting#status-and-standby).
 
-Two parts of the import do not work in standby, both from 0.4.0:
+Two parts of the import do not work in standby:
 
 - `/glintwork import finalize` is refused, with or without a code: `CrazyEnchantments is on this server, so Glintwork stands by and nothing is finalized. Remove CrazyEnchantments and restart the server first.`
 - The command names of CrazyEnchantments stay with CrazyEnchantments. Glintwork takes none of them, whatever `import.ce-aliases` says.
@@ -291,9 +285,9 @@ All default to operators.
 | `glintwork.admin.status` | op | `/glintwork status` |
 | `glintwork.admin.transactions` | op | `/glintwork transactions` and `/glintwork transactions resolve` |
 | `glintwork.admin.import` | op | `/glintwork import <source>`, with `apply`, `permissions` and `permissions table` |
-| `glintwork.admin.import.finalize` | op | `/glintwork import finalize`. Needs `glintwork.admin.import` too. From 0.4.0 |
-| `glintwork.admin.tinkerer` | op | `/glintwork tinkerer <player>`, the tinkerer for another player. From 0.4.0 |
-| `glintwork.admin.blacksmith` | op | `/glintwork blacksmith <player>`, the blacksmith for another player. From 0.4.0 |
+| `glintwork.admin.import.finalize` | op | `/glintwork import finalize`. Needs `glintwork.admin.import` too |
+| `glintwork.admin.tinkerer` | op | `/glintwork tinkerer <player>`, the tinkerer for another player |
+| `glintwork.admin.blacksmith` | op | `/glintwork blacksmith <player>`, the blacksmith for another player |
 
 The children of `glintwork.admin.*` are the twenty-three permissions listed under it.
 
@@ -411,7 +405,7 @@ LuckPerms lets the more specific node win, so `glintwork.deny.<id>` set to true 
 
 Glintwork reads no permission of CrazyEnchantments. A `crazyenchantments.*` permission gives nothing, also for `/ce` and the other [command names of CrazyEnchantments](#crazyenchantments-command-names). Give the Glintwork permission that stands for it.
 
-From 0.4.0 one command lists them. It changes nothing itself:
+One command lists them. It changes nothing itself:
 
 ```text
 /glintwork import crazyenchantments permissions

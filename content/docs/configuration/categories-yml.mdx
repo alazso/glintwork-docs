@@ -17,7 +17,7 @@ effect, and at a server start a mistake disables Glintwork until it is fixed (se
 | Key | Default | What it does |
 | --- | --- | --- |
 | `config-version` | `1` | The layout version of the file. Leave it as it is |
-| `categories` | Four categories, five from 0.4.0 | One entry for each category. The file needs at least one |
+| `categories` | Five categories | One entry for each category. The file needs at least one |
 
 Each entry under `categories` is the id of a category: lower case letters, digits and underscores, starting with a
 letter. It has these keys:
@@ -64,13 +64,13 @@ The display name of a category is not in this file. It is `category.<id>.name` i
 | `rare` | 2 | 40 XP levels | 35 to 70 | 10 to 25 | 2 to 3 | `aqua` |
 | `legendary` | 3 | 60 XP levels | 25 to 50 | 15 to 35 | 3 to 5 | `gold` |
 | `mythical` | 10 | 120 XP levels | 1 to 15 | 20 to 95 | 1 to 10 | `light_purple` |
-| `glintwork` (from 0.4.0) | 4 | 60 XP levels | 25 to 50 | 15 to 35 | 1 to 3 | `green` |
+| `glintwork` | 4 | 60 XP levels | 25 to 50 | 15 to 35 | 1 to 3 | `green` |
 
 `common`, `rare`, `legendary` and `mythical` have no `lost-book` section, so a lost book of theirs costs what a book
 of the category costs. `glintwork` has `lost-book: {enabled: false}`, so the shop sells no lost book of it. See
 [The glintwork category](#the-glintwork-category).
 
-The shipped file, without its comments. The `glintwork` block is in the file from 0.4.0.
+The shipped file, without its comments. A file written before 0.4.0 has no `glintwork` block.
 
 ```yaml title="plugins/Glintwork/categories.yml"
 config-version: 1
@@ -121,7 +121,7 @@ categories:
 
 ## The glintwork category
 
-From 0.4.0, `glintwork` is the category of the eight enchantments that are Glintwork's own, which
+`glintwork` is the category of the eight enchantments that are Glintwork's own, which
 CrazyEnchantments does not have (see [Glintwork originals](/docs/enchantments/originals)). Its books cost what
 `legendary` books cost and have the same success and destroy ranges, with levels 1 to 3. Its name is
 `category.glintwork.name` in the language file, `Glintwork` as shipped.
@@ -201,11 +201,11 @@ restart.
 </Steps>
 
 A category that `menus/shop.yml` places but `categories.yml` no longer has is left out of the shop, with a warning.
-From 0.4.0 the category `glintwork` is the exception: it stays in effect without its block, so its button stays
+The category `glintwork` is the exception: it stays in effect without its block, so its button stays
 and there is no warning (see [The glintwork category](#the-glintwork-category)).
 A category button shows the `unavailable` item of `menus/shop.yml` while no enchantment of the category is enabled.
 
-From 0.4.0, `/glintwork import crazyenchantments apply` takes the first three steps for a category a server made in
+`/glintwork import crazyenchantments apply` takes the first three steps for a category a server made in
 CrazyEnchantments: it adds the entry here with every key except `color`, gives it a button in `menus/shop.yml` from
 its `Slot` and `Item`, and writes its name to the language file. When another button holds that slot, the button
 takes the first free slot of the shop, and the report names both slots. Set `color` by hand, and restart the server

@@ -58,7 +58,7 @@ Run Paper or Folia 26.1.2, build 66 or newer, on Java 25.
 ### Remove the CrazyEnchantments jar, if the server has one
 
 Take the CrazyEnchantments jar out of `plugins` and leave the `plugins/CrazyEnchantments` folder where it is:
-Glintwork reads from it the enchantment names by which it recognises the lore of your items, and from 0.4.0 the
+Glintwork reads from it the enchantment names by which it recognises the lore of your items, and the
 import reads its files.
 While CrazyEnchantments is installed, Glintwork stands by and does nothing (see
 [Standby](#standby-while-crazyenchantments-is-installed)).
@@ -81,11 +81,11 @@ the releases of the [GitHub repository](https://github.com/alazso/Glintwork).
 Run `/glintwork status` as an operator or from the console. It needs `glintwork.admin.status`.
 
 ```text
-Glintwork runs, with 106 enchantments.
+Glintwork runs, with 114 enchantments.
 ```
 
-The count is every enchantment file that loaded, switched off ones included: the 105 shipped enchantments and
-`example.yml`. From 0.4.0 the count is 114, with eight enchantments of Glintwork's own on top: the
+The count is every enchantment file that loaded, switched off ones included: the 113 shipped enchantments and
+`example.yml`. Eight of the 113 are enchantments of Glintwork's own, the
 [Glintwork originals](/docs/enchantments/originals).
 
 </Step>
@@ -99,15 +99,15 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 
 | File | Content |
 | --- | --- |
-| `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info, metrics and, from 0.4.0, the command names of CrazyEnchantments |
-| `categories.yml` | The tiers: Common, Rare, Legendary and Mythical, and from 0.4.0 Glintwork, with the price, the rates and the color of each |
+| `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info, metrics and the command names of CrazyEnchantments |
+| `categories.yml` | The tiers: Common, Rare, Legendary, Mythical and Glintwork, with the price, the rates and the color of each |
 | `groups.yml` | The sets of items an enchantment fits, such as `sword`, and the blocks the mining and farming enchantments act on |
 | `tinkerer.yml` | What the tinkerer pays for books and enchanted items |
 | `heads.yml` | The heads Headless and Decapitation drop, by the entity killed, with their odds |
 | `menus/shop.yml` | The layout of the shop: rows, filler and the slot and item of each button |
 | `menus/info.yml` | The layout of the enchantment info menu |
 | `lang/en.yml` | Messages, menu texts, enchantment names and descriptions |
-| `enchantments/<id>.yml` | One enchantment each: 105 enchantments, 113 from 0.4.0, and the commented `example.yml`, which is switched off |
+| `enchantments/<id>.yml` | One enchantment each: 113 enchantments and the commented `example.yml`, which is switched off |
 | `received-enchantments.txt` | The names of the default enchantment files this server received |
 
 Each default enchantment file is written once. A file you delete stays deleted, and a later version of the
@@ -122,9 +122,9 @@ More entries appear later, when they are needed:
 | --- | --- |
 | `transactions.log` | The purchases that need an admin (see [payments](/docs/shop/payments)) |
 | `crazyenchantments.state` | Written at the first start that finds a `plugins/CrazyEnchantments` folder. It records how Glintwork treats the CrazyEnchantments data on items |
-| `crazyenchantments.lore.yml` | From 0.4.0. The enchantment names and protection texts of CrazyEnchantments that Glintwork recognises in the lore of items, written at each start that finds the files of CrazyEnchantments |
-| `imports/` | From 0.4.0. The report of each `/glintwork import crazyenchantments`, preview or apply |
-| `backups/import/` | From 0.4.0. A copy of each file an import changes, taken before the change |
+| `crazyenchantments.lore.yml` | The enchantment names and protection texts of CrazyEnchantments that Glintwork recognises in the lore of items, written at each start that finds the files of CrazyEnchantments |
+| `imports/` | The report of each `/glintwork import crazyenchantments`, preview or apply |
+| `backups/import/` | A copy of each file an import changes, taken before the change |
 
 The last four appear only on a server that had CrazyEnchantments. See
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
@@ -133,13 +133,16 @@ The last four appear only on a server that had CrazyEnchantments. See
 
 ### Enchantments that arrive with an update
 
-From 0.4.0 the plugin ships the eight [Glintwork originals](/docs/enchantments/originals) in a fifth category,
+Since 0.4.0 the plugin ships the eight [Glintwork originals](/docs/enchantments/originals) in a fifth category,
 `glintwork`. A new install has them in its files and in its shop from the first start. A server that updates
 gets them this way:
 
-- The eight enchantment files are written once, at the first start after the update, and the console says
-  `Wrote 8 default enchantment files.` The enchantments are enabled and work on items that hold them. A file that
-  exists is not replaced, and a file you delete later does not come back.
+- The eight enchantment files are written once, at the first start after the update, together with every other
+  default file the server did not receive yet. The console names how many files it wrote:
+  `Wrote 45 default enchantment files.` on a server that had 0.2.0, which also gets the projectile, combat,
+  movement and aura, ally and Wings enchantments, and `Wrote 8 default enchantment files.` on a server that had
+  the 0.3.0 snapshot. The enchantments are enabled and work on items that hold them. A file that exists is not
+  replaced, and a file you delete later does not come back.
 - Nothing is written to your `categories.yml`. The category `glintwork` has the price and the ranges of the plugin
   until that file has a category named `glintwork`.
 - Nothing is written to your `menus/shop.yml`, so the shop does not sell the new books yet. The console says so
@@ -169,8 +172,8 @@ plugins it found:
 ```text
 Wrote the default groups.yml.
 Wrote the default categories.yml.
-Wrote 106 default enchantment files.
-Loaded 106 enchantments.
+Wrote 114 default enchantment files.
+Loaded 114 enchantments.
 Wrote the default config.yml, so the default settings are in effect.
 Wrote the default menus/shop.yml.
 Wrote the default tinkerer.yml.
@@ -178,12 +181,10 @@ Wrote the default menus/info.yml.
 Wrote the default heads.yml.
 ```
 
-From 0.4.0 a new install writes and loads 114 enchantment files.
-
 On a later start only the `Loaded` line is left. It also counts the files with mistakes:
 
 ```text
-Loaded 105 enchantments; 1 file has errors and was not loaded.
+Loaded 113 enchantments; 1 file has errors and was not loaded.
 ```
 
 Each mistake has a line of its own above it, which names the file. After an update that adds messages,
@@ -216,7 +217,7 @@ While Glintwork stands by:
   enchanting table opens as the vanilla table, whatever `shop.enchanting-table` says.
 - Books, lost books, dust, scrolls, scramblers and crystals are not applied or opened by Glintwork.
 - The commands that change or give an item answer with the standby message.
-- From 0.4.0, `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is
+- `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is
   refused, and `/ce` and the other command names of CrazyEnchantments stay with CrazyEnchantments.
 - `/glintwork inspect` still lists the enchantments on a player's held and worn items, after the standby
   message.
@@ -255,7 +256,7 @@ scrambler, the blacksmith, the tinkerer and the enchantment info. The shipped ca
 | Rare | 40 XP levels | 35 to 70 | 10 to 25 | 2 to 3 |
 | Legendary | 60 XP levels | 25 to 50 | 15 to 35 | 3 to 5 |
 | Mythical | 120 XP levels | 1 to 15 | 20 to 95 | 1 to 10 |
-| Glintwork (from 0.4.0) | 60 XP levels | 25 to 50 | 15 to 35 | 1 to 3 |
+| Glintwork | 60 XP levels | 25 to 50 | 15 to 35 | 1 to 3 |
 
 Prices and ranges are in `categories.yml`. See [the shop](/docs/shop) for every button and
 [categories.yml](/docs/configuration/categories-yml) for the keys.
@@ -334,8 +335,8 @@ Two commands cover every change to the files:
 | `/glintwork validate` | `glintwork.admin.validate` | Lists the mistakes in the files without changing anything |
 | `/glintwork reload` | `glintwork.admin.reload` | Puts the files in effect. A file with a mistake keeps what it had in effect, or is left out when it is new. Every other file takes effect |
 
-A few settings are read only when the server starts and need a restart: `locale`, `economy` and `metrics` in
-`config.yml`, and from 0.4.0 `import.ce-aliases`. A category you add to `categories.yml` gets its shop button
+A few settings are read only when the server starts and need a restart: `locale`, `economy`, `metrics` and
+`import.ce-aliases` in `config.yml`. A category you add to `categories.yml` gets its shop button
 after a restart.
 
 ## Where to go next
