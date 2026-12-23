@@ -68,8 +68,10 @@ A server on an older Minecraft version must update before it can run Glintwork.
   `/glintwork diagnostics` writes a report file. See [troubleshooting](/docs/troubleshooting).
 - **Languages.** Every message, enchantment name and description is in `lang/en.yml`, and each player gets
   the language of their own client when the `lang` folder has a file for it. See [language](/docs/configuration/language).
-- **Coming from CrazyEnchantments.** Items and books from CrazyEnchantments work without a conversion, and
-  from 0.4.0 `/glintwork import crazyenchantments` carries over the settings you edited. See
+- **Coming from CrazyEnchantments.** Items and books from CrazyEnchantments work without a conversion. From
+  0.4.0, `/glintwork import crazyenchantments` carries over the settings you edited and writes a report of
+  what it did, `/ce` and the other command names of CrazyEnchantments can run Glintwork commands, and one
+  command lists the Glintwork permissions that stand for the ones you granted. See
   [migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 
 The command is `/glintwork`, with the alias `/gw`.
@@ -78,7 +80,7 @@ The command is `/glintwork`, with the alias `/gw`.
 
 <Cards>
   <Card title="Getting started" href="/docs/getting-started" description="Requirements, install, the first start and a first book." />
-  <Card title="Migrating from CrazyEnchantments" href="/docs/migrating-from-crazyenchantments" description="What happens to existing items, and how the import works." />
+  <Card title="Migrating from CrazyEnchantments" href="/docs/migrating-from-crazyenchantments" description="What happens to existing items, how the import works, and the old command names and permissions." />
   <Card title="Enchantments" href="/docs/enchantments" description="Every shipped enchantment, with its items, categories and levels." />
   <Card title="The shop" href="/docs/shop" description="Books, dust, scrolls, crystals, the blacksmith and the tinkerer." />
   <Card title="Configuration" href="/docs/configuration" description="Each file in plugins/Glintwork, with its keys and defaults." />

@@ -6,7 +6,7 @@ description: "A summary of what changed in Glintwork, with a link to the full CH
 The full changelog is [CHANGELOG.md](https://github.com/alazso/Glintwork/blob/main/CHANGELOG.md) in the plugin repository. It follows the Keep a Changelog format and lists every change with its details. This page is a summary of its two sections: Unreleased, and 0.2.0.
 
 <Callout type="info" title="The CrazyEnchantments import arrives in 0.4.0">
-`/glintwork import crazyenchantments` is part of Glintwork from 0.4.0. A server on an earlier version reads CrazyEnchantments items in place, but has no import command. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+`/glintwork import crazyenchantments` is part of Glintwork from 0.4.0, and so is everything around it: the report files, the command names of CrazyEnchantments, the permission list and the finalize. A server on an earlier version reads CrazyEnchantments items in place, but has no import command. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 </Callout>
 
 ## Unreleased
@@ -61,18 +61,61 @@ See [Wings](/docs/enchantments/wings).
 
 ### CrazyEnchantments import
 
-- `/glintwork import crazyenchantments` lists what an import would change, and `/glintwork import crazyenchantments apply` makes the changes. The files of CrazyEnchantments are never changed.
-- It carries over the values a server edited: the enchantment settings of `Enchantments.yml`, edited names and descriptions, the items of the types in `Enchantment-Types.yml`, the category values of its `config.yml`, and a list of its other settings.
-- A value that equals the CrazyEnchantments default is left alone, and a second import changes nothing.
+- `/glintwork import crazyenchantments` lists what an import would change, and `/glintwork import crazyenchantments apply` makes the changes. The files of CrazyEnchantments are never changed, and no item is changed.
+- It carries over the values a server edited. A value that equals the CrazyEnchantments default is left alone, and a second import changes nothing.
+- From `Enchantments.yml`: `Enabled`, `MaxPower`, `Enchantment-Type`, `Categories`, `Conflicts` and the `Chance-System` of an enchantment, to its file in `enchantments`, and an edited name and description, to the language file of `locale.default`.
+- From `Enchantment-Types.yml`: the items a server added to a type or took out of one, to `materials` and `exclude` of the item group in `groups.yml`.
+- From the `config.yml` of CrazyEnchantments, six kinds of values:
+  - The category values, to `categories.yml`: cost and currency, rarity, the success, destroy and level ranges, and the lost book.
+  - A list of settings, among them the limits, to `config.yml`.
+  - The shop items, to `shop.items` in `config.yml`: `InGUI` as `enabled`, the cost and the currency.
+  - The shop layout, to `menus/shop.yml`: `GUISize` as `rows`, and the `Slot` and `Item` of the category, blacksmith, tinkerer and info buttons. One of these buttons with `InGUI: false` loses its entry.
+  - The black scroll chances, to `scrolls.black`, the mystery dust switches, to `dust.mystery`, and a percent range of success or destroy dust that holds one percent, to `shop.items.<dust>.percent`.
+  - The texts a server edited, to the language file: category names, the shop title, the lore of a book, the names and lore of the items, and the button texts. Each is written as plain text, and colours are not imported.
+- A category a server made in CrazyEnchantments is added to `categories.yml`, with a shop button from its `Slot` and `Item` and its name in the language file. Set its `color` by hand, and restart the server to see the button.
+- From `Tinker.yml`: the edited amounts, to `items.enchantments` of `tinkerer.yml`, the currency, and the texts of the tinkerer. From `BlockList.yml`: the block group `blast_blocks` of `groups.yml`.
+- `HeadMap.yml` and `Messages.yml` are not imported. `GKitz.yml` and `Data.yml` are read and counted, and kits are not imported in this version.
+- Every other edited setting gets one line that names the Glintwork key to set by hand, or says that Glintwork has no such setting. The import also says where the defaults of the two plugins differ.
 - Each file the import changes is first copied to `backups/import`, and comments and the order of the files stay.
-- Settings with no automatic match get one line each that names the Glintwork key to set by hand. `Tinker.yml`, `BlockList.yml`, `HeadMap.yml` and `Messages.yml` are not imported.
+- An entry under `enchantments` of `tinkerer.yml` is an amount per level, or `{base: 20, per-level: 1}`: 20 for holding the enchantment and 1 more for each of its levels.
 - The permission `glintwork.admin.import`, for operators.
+
+See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+
+### Import reports
+
+- Every import, preview or apply, writes its full report to a new file in `plugins/Glintwork/imports` and names that file in chat. A preview writes that one file and changes nothing else.
+- The report is grouped by the file of CrazyEnchantments: what is imported, what to set by hand, what needs a fix before another import, and what is not imported.
+- The folder keeps the newest 10 previews and the newest 20 applies.
+- Chat shows at most 12 lines of each kind and points to the file for the rest. It shows every line when the file cannot be written.
+- The import counts the items in the CrazyEnchantments format on the players who are online, as a sample.
+- An import that changes nothing because something has to be fixed first, such as a file with errors, says to fix what the report names and import again.
+
+### CrazyEnchantments command names and permissions
+
+- With `import.ce-aliases` set to `true` in `config.yml`, `/ce`, `/enchanter` and `/crazyenchantments` run `/glintwork` with the arguments in the order CrazyEnchantments 2.9.0 took them, and `/tinkerer`, `/tinker`, `/blacksmith`, `/bsmith` and `/bs` open the two menus.
+- The setting is off in new installs, is read when the server starts, and does nothing while CrazyEnchantments is on the server. `/glintwork import crazyenchantments apply` sets it to `true`. A name another plugin has stays with that plugin.
+- Each of these names asks for the Glintwork permission of the command it runs. Permissions are not carried over: a `crazyenchantments.*` permission gives nothing in Glintwork.
+- `/glintwork import crazyenchantments permissions` lists which Glintwork permission stands for each permission of CrazyEnchantments 2.9.0. With LuckPerms on the server it lists the LuckPerms commands to run, and changes nothing itself.
+- `/glintwork tinkerer <player>` and `/glintwork blacksmith <player>` open the menu for another player, with the permissions `glintwork.admin.tinkerer` and `glintwork.admin.blacksmith`, both for operators.
+
+See [Commands and permissions](/docs/commands#crazyenchantments-command-names).
+
+### Finalizing the import
+
+- `/glintwork import finalize` ends the fallback to CrazyEnchantments. It first explains what it does and shows a code. `/glintwork import finalize <code>` within 60 seconds, by the same player or the console, makes it final.
+- It needs the permission `glintwork.admin.import.finalize`, for operators, and `glintwork.admin.import`. It is refused while CrazyEnchantments is on the server.
+- Until a finalize, a server that had CrazyEnchantments keeps the CrazyEnchantments data of every item Glintwork changes in step, so CrazyEnchantments can be put back.
+- After it, Glintwork writes no CrazyEnchantments data and removes it from items a few at a time: from the players who are online at the finalize, and then as players join, open containers, and pick up, select or use items. An item keeps every enchantment, level, slot and protection. Only a restore of a server backup brings the CrazyEnchantments data back.
+- Items nobody touches, such as those in containers nobody opens or of players who are offline, are not searched. They keep working and are converted once a player holds them.
+- Glintwork remembers the enchantment names and the two protection texts of CrazyEnchantments in `crazyenchantments.lore.yml` of its own folder, at each start that finds those files. The old lore lines are then recognised without the CrazyEnchantments folder.
 
 See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 
 ### Diagnostics and explain
 
 - `/glintwork diagnostics` has the sections Projectiles, Combat, Movement and auras (with Flight lines) and Ally summons.
+- `/glintwork diagnostics` says whether the import is finalized, how many items were converted and how many were left as they were.
 - `/glintwork explain` shows, under Checked each second, the latest check of each `interval` trigger of an enchantment and the last check that fired, kept apart from the attempts of other triggers.
 - `/glintwork explain` names why a summon called fewer allies than its count, or none.
 

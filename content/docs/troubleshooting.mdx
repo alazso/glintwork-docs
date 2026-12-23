@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: "Find out why an enchantment does nothing, read the reports of explain, inspect, validate, reload, diagnostics, status and transactions, and fix common problems."
+description: "Find out why an enchantment does nothing, read the reports of explain, inspect, validate, reload, diagnostics, status and transactions, and fix common problems, those of the CrazyEnchantments import included."
 ---
 
 Glintwork answers most questions itself. Five commands say what the plugin sees, and this page explains how to read each of them. Every command here also works as `/gw`, the alias of `/glintwork`, and from the console unless noted. Their permissions are on [Commands and permissions](/docs/commands).
@@ -309,6 +309,7 @@ A reload also brings what players wear in step with the new files, removes the a
 | `locale.default` and `locale.per-player` in `config.yml` | Read when the server starts. |
 | `economy.provider` and `economy.currency` in `config.yml` | Read when the server starts. After a reload that changed them, the console says `The economy settings are read when the server starts. Restart the server to put the new ones in effect.` |
 | `metrics.enabled` in `config.yml` | Read when the server starts. |
+| `import.ce-aliases` in `config.yml`, from 0.4.0 | Read when the server starts, which is when Glintwork takes the command names of CrazyEnchantments. See [/ce is an unknown command](#ce-is-an-unknown-command). |
 | The shop button of a category you added to `categories.yml` | The shop has one button for each category of the first load. Until the restart, each reload warns that the category `is new since the server started`. |
 | Leaving standby | Standby lasts until the server stops. |
 
@@ -335,7 +336,7 @@ The file starts with the plugin version and the time, then holds these parts in 
 | Server | The plugin and its version, the server and its Minecraft version, the Java version, and whether the scheduler is Paper or Folia. |
 | Enchantments | How many are loaded, how many are switched off, and the number of item groups and categories. |
 | File errors | The errors of `groups.yml`, `categories.yml` and the enchantment files, as `/glintwork validate` lists them, or `None`. |
-| Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. |
+| Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. From 0.4.0 it also says whether the import is finalized, with the items converted since the start, the items left in CrazyEnchantments form and the slots searched since the start. |
 | Protection | Whether WorldGuard is hooked, failed region and relation checks, the `protection.unhooked-pvp-check` in use, the order of the damage listeners, the probe answers held, and for each kind of action how often it was allowed, denied or dealt nothing. |
 | Relations | Whether scoreboard teams are read, failed reads, and how often a relation was answered friendly, neutral, hostile or unknown. |
 | Mining | The runs of the mining enchantments and the blocks they broke, refused and passed over. |
@@ -390,8 +391,9 @@ Glintwork stands by when it finds the plugin CrazyEnchantments on the server, at
 - No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why.
 - Reading still works: `/glintwork inspect`, `/glintwork explain`, `/glintwork info`, `/glintwork list` and `/glintwork limit`.
 - The console warns once, with the same reason.
+- From 0.4.0, `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is refused, and `/ce` and the other command names of CrazyEnchantments stay with CrazyEnchantments.
 
-Standby lasts until the server stops. To end it, remove the CrazyEnchantments jar from `plugins` and restart the server. Leave the folder `plugins/CrazyEnchantments` where it is: Glintwork reads it. See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+Standby lasts until the server stops. To end it, remove the CrazyEnchantments jar from `plugins` and restart the server. Leave the folder `plugins/CrazyEnchantments` where it is: Glintwork reads from it the enchantment names by which it recognises the lore of old items, and from 0.4.0 the import reads its files. [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) says when the folder is no longer needed.
 
 ## Transactions that need an admin
 
@@ -423,6 +425,168 @@ To handle one:
 With an empty list the command answers `No transaction needs an admin.` At a start, lines of `transactions.log` that cannot be read are left out of the list, and the console says how many.
 
 Two cases are not covered: a server crash in the middle of an exchange is not recovered, and an economy that reports success without charging cannot be detected. See [Money, XP and the review list](/docs/shop/payments).
+
+## The CrazyEnchantments import
+
+The import, its report files, the command names of CrazyEnchantments and the finalize arrive in Glintwork 0.4.0. [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the whole path. This section is for a step that does not do what you expect.
+
+### Read the report file first
+
+Every `/glintwork import crazyenchantments`, preview or apply, writes its full report to a new file in `plugins/Glintwork/imports` and names that file in chat:
+
+```text
+The full report is in imports/crazyenchantments-<date>-<time>-preview.txt of the plugin folder.
+```
+
+Chat shows at most 12 lines of each kind and then says how many more the file holds, so the file is the place to look for a line. It has one section for each file of CrazyEnchantments, such as `== config.yml ==`. Inside a section, each line stands under the heading that says what to do with it:
+
+| Heading | The lines under it |
+| --- | --- |
+| `Imported:` | Values the import writes. |
+| `Set by hand:` | Values that are not imported. Each line names the key of Glintwork to set. |
+| `Fix, then import again:` | Values another import writes once you fixed what the line names. |
+| `Not imported:` | Values that are not imported and have no key to set. Each line says why. |
+| `Notes:` | Lines that count no value, such as a default that differs between the two plugins. |
+
+If the report file cannot be written, chat shows every line and adds `The report file could not be written: <reason>`. Check that the server may write to `plugins/Glintwork`.
+
+### There is nothing to import
+
+```text
+There is nothing to import from crazyenchantments.
+```
+
+The import found no source by that name. Check these in order:
+
+1. **The folder.** The source is there only while `plugins/CrazyEnchantments` is a folder. The import needs the folder, not the jar. If the folder is gone, put it back from your backup, then import.
+2. **The spelling.** The source is `crazyenchantments`, in lower case. Tab completion offers it while the folder exists.
+
+A sender who does not have `/glintwork import` at all lacks `glintwork.admin.import`.
+
+One missing file does not stop the import. A section of the report that reads `Not found.`, or a line that ends in `does not exist, so no enchantment is imported.`, means that one file of CrazyEnchantments is not in the folder. The other files are still imported.
+
+### The import changes nothing
+
+```text
+Nothing to change: the files of Glintwork already hold what this import writes.
+```
+
+This is not an error. There are two usual reasons:
+
+- **The import already ran.** It writes only a value that differs from what the file of Glintwork holds, so a second import changes nothing.
+- **CrazyEnchantments was at its defaults.** The import carries over only the values a server edited. A value that equals the CrazyEnchantments default is left alone, and Glintwork keeps its own default. The report still names where the defaults of the two plugins differ.
+
+The head of the report file says the same, with `0 to change` in its `Totals:` line and `An apply would change no file of Glintwork.` under it.
+
+If the answer ends with `Nothing is changed. Fix what the report names, then import again.` instead, nothing changed and at least one line of the report names something to fix first. That is not always a file with errors:
+
+- A file of either plugin has errors, could not be read, or changed while the import ran. See the next entry.
+- An enchantment names a category `categories.yml` does not have, or a category you edited in CrazyEnchantments is no longer in `categories.yml`.
+- A category you added in CrazyEnchantments holds a value Glintwork does not take, so it is not added.
+- A type you added to `Enchantment-Types.yml` has no item group of its name in `groups.yml`.
+- The language file of `locale.default` is missing from `lang`, or two files there stand for the same language.
+- A file of CrazyEnchantments is not UTF-8, and a name or a text in it holds letters outside English.
+
+Each of these lines says what to do, and in the report file a line that ends in `import again` stands under `Fix, then import again:`. Do what it names, run `/glintwork reload`, and import again.
+
+### A file has errors
+
+A file with errors does not keep the other files from being imported. There are three kinds of lines.
+
+**A file of CrazyEnchantments has errors.** Chat shows it as a `!` line:
+
+```text
+config.yml of CrazyEnchantments has errors, so no setting or category is imported: <problem>
+```
+
+`Enchantments.yml`, `Enchantment-Types.yml` and the other files have the same line, with what is not imported from them. Glintwork never changes a file of CrazyEnchantments, so fix the YAML yourself where the problem says, then import again. A file that is not UTF-8 is still read, with this note:
+
+```text
+Enchantments.yml of CrazyEnchantments is not UTF-8 text. It is read as Latin-1, so check the letters outside English.
+```
+
+**A file of Glintwork has errors.** Chat shows it as a `-` line, and the report file has it under `Fix, then import again:`:
+
+```text
+config.yml has errors or is not UTF-8, so no setting is imported. Fix it, then import again.
+```
+
+The import does not edit a file of Glintwork that does not load. Run `/glintwork validate`, fix what it lists, then import again. See [Validate the files](#validate-the-files).
+
+**A file changed while the import ran.** Someone saved it in that moment, so the import did not write over the edit:
+
+```text
+categories.yml changed while the import ran, so nothing was written to it. Import again.
+```
+
+Import again.
+
+When such lines keep the import from changing anything, the answer ends with:
+
+```text
+Nothing is changed. Fix what the report names, then import again.
+```
+
+If the whole import stops, the answer is `The import could not run: <reason>`, and the reason names the error.
+
+### A value was not imported
+
+Check these in order:
+
+1. **Was it only a preview?** `/glintwork import crazyenchantments` writes nothing but its report. `/glintwork import crazyenchantments apply` makes the changes.
+2. **Is it in effect?** After an apply, run `/glintwork reload`. Three changes need a restart: `import.ce-aliases`, an imported `metrics.enabled`, and the shop button of a category the import added.
+3. **Was the value edited?** Only a value that differs from the CrazyEnchantments default is carried over. A value at its default is left alone, and Glintwork keeps its own.
+4. **Find its line in the report file.** The heading it stands under says what to do: see [Read the report file first](#read-the-report-file-first). A line under `Set by hand:` names the key of Glintwork. Set it in that file and run `/glintwork reload`.
+5. **Does Glintwork take the value?** A value Glintwork does not take, such as a negative cost or an unknown currency, is reported and left out. The other values are still written.
+6. **Is it something the import never carries over?** Kits are not imported (`GKitz.yml` and `Data.yml` are only counted), and neither are `Messages.yml`, `HeadMap.yml` and the colours of texts.
+
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) lists what each file of CrazyEnchantments becomes.
+
+### /ce is an unknown command
+
+With `import.ce-aliases` on, `/ce`, `/enchanter`, `/crazyenchantments`, `/tinkerer`, `/tinker`, `/blacksmith`, `/bsmith` and `/bs` run Glintwork commands. When one of them is unknown or does nothing, check these in order:
+
+1. **The setting.** `import.ce-aliases` must be `true` in `config.yml`. It ships as `false`, and `/glintwork import crazyenchantments apply` sets it to `true`. An apply that could not set it says so in its report, in a line that holds `import.ce-aliases is not set`: `config.yml` could not be edited, so set the key by hand, or it changed while the import ran, so import again.
+2. **A restart.** The setting is read when the server starts. `/glintwork reload` does not apply it.
+3. **CrazyEnchantments.** While CrazyEnchantments is on the server, Glintwork stands by and takes none of the names. `/glintwork status` says whether it stands by.
+4. **The console at the start.** Glintwork lists the names it took:
+
+   ```text
+   [Glintwork] /ce, /enchanter, /crazyenchantments, /tinkerer, /tinker, /blacksmith, /bsmith, /bs run Glintwork commands (import.ce-aliases).
+   ```
+
+   A name that is missing from this line belongs to another plugin: see the next entry. No such line means that the setting was off or Glintwork stood by at that start.
+5. **The permission.** Each name asks for the Glintwork permission of the command it runs, and a player without it does not have the command. A permission of CrazyEnchantments gives nothing. `/glintwork import crazyenchantments permissions` lists what to give: see [Permissions of CrazyEnchantments](/docs/commands#permissions-of-crazyenchantments).
+6. **The subcommand.** `/ce spawn`, `/ce debug` and `/ce migrate` answer that Glintwork has no such command, and `/gkitz` is not taken, because Glintwork has no kits. `give`, `list`, `validate`, `explain`, `diagnostics`, `status`, `transactions` and `import` exist only under `/glintwork`.
+7. **The arguments.** `/ce` takes its arguments in the order CrazyEnchantments 2.9.0 took them, which is not always the order of `/glintwork`. See [The arguments of /ce](/docs/commands#the-arguments-of-ce).
+
+### Another plugin has one of the command names
+
+```text
+[Glintwork] Another plugin has /bs, so import.ce-aliases leaves it alone.
+```
+
+Glintwork takes only the names no command has yet. A name another plugin registered stays with that plugin and keeps running its command. The other names are not affected. You have two choices:
+
+- **Use another name for the same thing.** `/blacksmith` or `/bsmith` for `/bs`, `/tinkerer` for `/tinker`, and `/enchanter` or `/crazyenchantments` for `/ce`. `/glintwork` runs every one of these commands.
+- **Free the name.** If the other plugin lets you rename or switch off its command, do that and restart the server. Glintwork takes the name at the next start.
+
+### The finalize code is no longer valid
+
+`/glintwork import finalize` shows a code, and `/glintwork import finalize <code>` confirms it. A code is good for 60 seconds, for the sender it was shown to. A wrong or late code changes nothing, so it is safe to ask again.
+
+| Answer | What happened | What to do |
+| --- | --- | --- |
+| `The code is no longer valid. Nothing changed. Run /glintwork import finalize for a new code.` | More than 60 seconds passed since the code was shown. | Run `/glintwork import finalize` again and confirm within 60 seconds. |
+| `That is not the code. Nothing changed. Run /glintwork import finalize for a new code.` | The code you typed is not the one that was shown. Letter case does not matter. | Ask for a new code. A try uses the waiting code up, so the old one no longer works. |
+| `No finalize waits for you. Run /glintwork import finalize first and read what it says.` | No code waits for you: none was asked for, a try already used it up, or someone else asked. The code of a player works only for that player, and the code of the console only for the console. | Run `/glintwork import finalize` yourself. |
+| `CrazyEnchantments is on this server, so Glintwork stands by and nothing is finalized. Remove CrazyEnchantments and restart the server first.` | Glintwork stands by. | Remove the CrazyEnchantments jar and restart the server. |
+| `The import is already finalized.` | A finalize was confirmed before. | Nothing. |
+| `The finalized state could not be saved, so nothing changed. See the console.` | `crazyenchantments.state` could not be written. | Check that the server may write to `plugins/Glintwork`, then ask for a new code. |
+
+Running `/glintwork import finalize` again gives a new code and drops the one that waited. A sender who does not have the `finalize` form lacks `glintwork.admin.import.finalize`, which it needs besides `glintwork.admin.import`.
+
+A confirmed finalize cannot be undone. Read what it does to items on [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) before you confirm.
 
 ## Common problems
 
@@ -476,7 +640,7 @@ The currency `money` needs an economy named in `economy.provider`, and that sett
 
 ### A command is unknown or missing from Tab completion
 
-The sender lacks its permission. A player sees only the subcommands they may use, and `/glintwork help` lists them. The console cannot open menus and must name a player for commands that act on one. See [Commands and permissions](/docs/commands).
+The sender lacks its permission. A player sees only the subcommands they may use, and `/glintwork help` lists them. The console has no menu of its own and must name a player for commands that act on one. For `/ce` and the other command names of CrazyEnchantments, see [/ce is an unknown command](#ce-is-an-unknown-command). See [Commands and permissions](/docs/commands).
 
 ### A message shows a key or English text
 

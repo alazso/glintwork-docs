@@ -57,10 +57,13 @@ Run Paper or Folia 26.1.2, build 66 or newer, on Java 25.
 
 ### Remove the CrazyEnchantments jar, if the server has one
 
-Take the CrazyEnchantments jar out of `plugins` and leave the `plugins/CrazyEnchantments` folder where it is.
+Take the CrazyEnchantments jar out of `plugins` and leave the `plugins/CrazyEnchantments` folder where it is:
+Glintwork reads from it the enchantment names by which it recognises the lore of your items, and from 0.4.0 the
+import reads its files.
 While CrazyEnchantments is installed, Glintwork stands by and does nothing (see
 [Standby](#standby-while-crazyenchantments-is-installed)).
-[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the rest of the switch.
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the rest of the switch: the
+import of your settings, the command names and the permissions.
 
 </Step>
 <Step>
@@ -95,7 +98,7 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 
 | File | Content |
 | --- | --- |
-| `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info and metrics |
+| `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info, metrics and, from 0.4.0, the command names of CrazyEnchantments |
 | `categories.yml` | The tiers: Common, Rare, Legendary and Mythical, with the price, the rates and the color of each |
 | `groups.yml` | The sets of items an enchantment fits, such as `sword`, and the blocks the mining and farming enchantments act on |
 | `tinkerer.yml` | What the tinkerer pays for books and enchanted items |
@@ -110,9 +113,18 @@ Each default enchantment file is written once. A file you delete stays deleted, 
 plugin adds only the files that are new. To get a deleted default back, remove its line from
 `received-enchantments.txt` and restart the server.
 
-Two more entries appear later, when they are needed: `transactions.log`, which holds the purchases that need an
-admin (see [payments](/docs/shop/payments)), and `backups/import`, which holds a copy of each file an import
-changes.
+More entries appear later, when they are needed:
+
+| Entry | Content |
+| --- | --- |
+| `transactions.log` | The purchases that need an admin (see [payments](/docs/shop/payments)) |
+| `crazyenchantments.state` | Written at the first start that finds a `plugins/CrazyEnchantments` folder. It records how Glintwork treats the CrazyEnchantments data on items |
+| `crazyenchantments.lore.yml` | From 0.4.0. The enchantment names and protection texts of CrazyEnchantments that Glintwork recognises in the lore of items, written at each start that finds the files of CrazyEnchantments |
+| `imports/` | From 0.4.0. The report of each `/glintwork import crazyenchantments`, preview or apply |
+| `backups/import/` | From 0.4.0. A copy of each file an import changes, taken before the change |
+
+The last four appear only on a server that had CrazyEnchantments. See
+[Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 
 [Configuration](/docs/configuration) describes every file.
 
@@ -169,6 +181,8 @@ While Glintwork stands by:
   enchanting table opens as the vanilla table, whatever `shop.enchanting-table` says.
 - Books, lost books, dust, scrolls, scramblers and crystals are not applied or opened by Glintwork.
 - The commands that change or give an item answer with the standby message.
+- From 0.4.0, `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is
+  refused, and `/ce` and the other command names of CrazyEnchantments stay with CrazyEnchantments.
 - `/glintwork inspect` still lists the enchantments on a player's held and worn items, after the standby
   message.
 - `/glintwork status` answers that Glintwork stands by, and why:
@@ -285,12 +299,13 @@ Two commands cover every change to the files:
 | `/glintwork reload` | `glintwork.admin.reload` | Puts the files in effect. A file with a mistake keeps what it had in effect, or is left out when it is new. Every other file takes effect |
 
 A few settings are read only when the server starts and need a restart: `locale`, `economy` and `metrics` in
-`config.yml`. A category you add to `categories.yml` gets its shop button after a restart.
+`config.yml`, and from 0.4.0 `import.ce-aliases`. A category you add to `categories.yml` gets its shop button
+after a restart.
 
 ## Where to go next
 
 <Cards>
-  <Card title="Migrating from CrazyEnchantments" href="/docs/migrating-from-crazyenchantments" description="Existing items, standby and the import command." />
+  <Card title="Migrating from CrazyEnchantments" href="/docs/migrating-from-crazyenchantments" description="Existing items, standby, the import command, and the old command names and permissions." />
   <Card title="The shop" href="/docs/shop" description="Every button, what a player sees after a click, and the prices." />
   <Card title="Enchantments" href="/docs/enchantments" description="The list of shipped enchantments." />
   <Card title="Configuration" href="/docs/configuration" description="The files, reload and validation." />
