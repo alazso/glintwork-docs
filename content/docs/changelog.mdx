@@ -6,7 +6,7 @@ description: "A summary of what changed in Glintwork, with a link to the full CH
 The full changelog is [CHANGELOG.md](https://github.com/alazso/Glintwork/blob/main/CHANGELOG.md) in the plugin repository. It follows the Keep a Changelog format and lists every change with its details. This page is a summary of its three sections: Unreleased, and the released versions 0.4.0 and 0.2.0.
 
 <Callout type="info" title="Kits arrive in 0.5.0">
-Kits and the `books.chances` switch are part of Glintwork from 0.5.0, and so is everything around kits: the kit menu, `/glintwork kits`, the `kits` folder, `menus/kits.yml`, the database file `glintwork.db`, the kit permissions, `/gkitz` and the import of the kits of `GKitz.yml`. Glintwork 0.4.0 has none of them. See [Kits](/docs/kits).
+Kits and the `books.chances` switch are part of Glintwork from 0.5.0, and so is everything around kits: the kit menu, `/glintwork kits`, the `kits` folder, `menus/kits.yml`, the database file `glintwork.db`, the kit permissions, `/gkitz`, the import of the kits of `GKitz.yml` and the import of the kit cooldowns of `Data.yml`. Glintwork 0.4.0 has none of them. See [Kits](/docs/kits).
 </Callout>
 
 ## Unreleased
@@ -41,8 +41,11 @@ See [Commands and permissions](/docs/commands).
 - The edited name or lore of a kit the import writes goes to the language file as plain text, where the file has none for that kit yet, and an edited `Inventory-Name` to `gui.kits.title`. `Settings.GKitz.Enabled: false` becomes `kits.enabled: false`.
 - A kit file is only ever created, never replaced. Each kit file an import writes is listed in `received-kits.txt`, so a deleted kit file is not written again, and a copy of `received-kits.txt` goes to `backups/import` first.
 - A `GKitz.yml` that is not UTF-8 brings over no kit whose items or commands hold letters outside English, until it is saved as UTF-8.
+- The waits of `Data.yml` that still run are carried over with their end times and need no `/glintwork reload`. Waits that have ended are left out, and so are waits for a kit that is not imported or whose file was deleted.
+- Each wait is taken once: a wait ended with `/glintwork kits reset` stays ended at a later import, and no wait is shortened.
+- An import while CrazyEnchantments is still running says so in a note. Run it once more after removing CrazyEnchantments and restarting the server, so the waits of players who were online are carried over too.
 
-See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
+See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml) and [Data.yml](/docs/migrating-from-crazyenchantments#datayml).
 
 ### Book chances
 

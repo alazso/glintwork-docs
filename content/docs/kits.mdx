@@ -48,7 +48,7 @@ A player then opens `/glintwork kits` and left clicks the kit. Operators can cla
 
 To write a kit of your own, copy `example.yml` to a new name in lower case, such as `starter.yml`, and edit it. Its id is then `starter`. Give it a name under `kit.starter.name` in the language files, or the menu shows the id in title case, `Starter`. See [Kit files and menus/kits.yml](/docs/configuration/kits).
 
-On a server that ran CrazyEnchantments, `/glintwork import crazyenchantments apply` writes a kit file for each kit of its `GKitz.yml`, with the items, preview items, commands, cooldown and icon of the kit. It never replaces a kit file that is there. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
+On a server that ran CrazyEnchantments, `/glintwork import crazyenchantments apply` writes a kit file for each kit of its `GKitz.yml`, with the items, preview items, commands, cooldown and icon of the kit. It never replaces a kit file that is there. It also carries the waits of its `Data.yml` that still run over to those kits. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml) and [Waits from CrazyEnchantments](#waits-from-crazyenchantments).
 
 ## The kit menu
 
@@ -116,14 +116,23 @@ A kit with a `cooldown`, such as `cooldown: 12h`, starts a wait with each claim.
 
 - **A wait counts in real time.** It is stored as the moment it ends, so it runs on while the player is offline and while the server is stopped, and it outlasts a restart.
 - **A wait belongs to one player and one kit id.** A kit file you rename is a new kit, with no wait for anyone.
-- **A wait keeps the end it got at the claim.** A new `cooldown` in the file counts from the next claim. A kit whose `cooldown` is `0`, or has no `cooldown`, is never refused for a wait, also not for one that was stored before.
-- **Only a claim starts a wait.** `/glintwork kits give` starts none and asks for none.
+- **A wait keeps the end it got at the claim,** or the end the import took from `Data.yml`. A new `cooldown` in the file counts from the next claim. A kit whose `cooldown` is `0`, or has no `cooldown`, is never refused for a wait, also not for one that was stored before.
+- **Only a claim and the import start a wait.** `/glintwork import crazyenchantments apply` takes the waits of the `Data.yml` of CrazyEnchantments: see [Waits from CrazyEnchantments](#waits-from-crazyenchantments). `/glintwork kits give` starts none and asks for none.
 - **`glintwork.bypass.kit-cooldown`** lets a player claim while a wait runs. The claim still starts a new wait, which replaces the running one, also where that one would have ended later.
-- **`/glintwork kits reset`** ends a wait. See [Admin commands](#admin-commands).
+- **`/glintwork kits reset`** ends a wait, also one the import took from CrazyEnchantments. See [Admin commands](#admin-commands).
+
+### Waits from CrazyEnchantments
+
+`/glintwork import crazyenchantments apply` takes the waits of the `Data.yml` of CrazyEnchantments that still run, for the kits the same import keeps, and saves them in `glintwork.db` with the end each one had. They count at once, without `/glintwork reload`, and once the kit is loaded the menu shows their time left, for a kit with a `cooldown`.
+
+- **Each wait is taken once.** A wait you end with `/glintwork kits reset <kit> <player>` stays ended at a later import, unless the player claimed the kit again in CrazyEnchantments since. No import shortens a wait that Glintwork holds.
+- **A wait may be longer than in CrazyEnchantments.** `/gkitz reset` of CrazyEnchantments ends a wait only in the running plugin, so an end it saved in `Data.yml` before the reset may still be there. CrazyEnchantments 2.9.0 saves the waits of kits to `Data.yml` and never reads them back, so its players lost their waits when they joined again. The import takes every end the file still holds that has not passed. When the player should claim at once, end such a wait with `/glintwork kits reset` once the kit is loaded.
+
+See [Data.yml](/docs/migrating-from-crazyenchantments#datayml) for the lines of the report.
 
 ### The database
 
-Glintwork keeps the waits in `plugins/Glintwork/glintwork.db`, a database file in its folder. Nothing is downloaded for it, and there is nothing to set up. A wait that ended more than 7 days ago is deleted from the file when the server starts.
+Glintwork keeps the waits in `plugins/Glintwork/glintwork.db`, a database file in its folder. Nothing is downloaded for it, and there is nothing to set up. A wait that ended more than 7 days ago is deleted from the file when the server starts. The file also remembers each end the CrazyEnchantments import took, so that a later import takes no wait twice.
 
 When the file cannot be opened at the start, the server log has one line:
 
