@@ -6,7 +6,7 @@ description: "A summary of what changed in Glintwork, with a link to the full CH
 The full changelog is [CHANGELOG.md](https://github.com/alazso/Glintwork/blob/main/CHANGELOG.md) in the plugin repository. It follows the Keep a Changelog format and lists every change with its details. This page is a summary of its three sections: Unreleased, and the released versions 0.4.0 and 0.2.0.
 
 <Callout type="info" title="Kits arrive in 0.5.0">
-Kits and the `books.chances` switch are part of Glintwork from 0.5.0, and so is everything around kits: the kit menu, `/glintwork kits`, the `kits` folder, `menus/kits.yml`, the database file `glintwork.db`, the kit permissions and `/gkitz`. Glintwork 0.4.0 has none of them. See [Kits](/docs/kits).
+Kits and the `books.chances` switch are part of Glintwork from 0.5.0, and so is everything around kits: the kit menu, `/glintwork kits`, the `kits` folder, `menus/kits.yml`, the database file `glintwork.db`, the kit permissions, `/gkitz` and the import of the kits of `GKitz.yml`. Glintwork 0.4.0 has none of them. See [Kits](/docs/kits).
 </Callout>
 
 ## Unreleased
@@ -29,9 +29,20 @@ See [Kits](/docs/kits) and [Kit files and menus/kits.yml](/docs/configuration/ki
 - The new file `menus/kits.yml` lays out the menu and the preview. A mistake found in it when the server starts keeps only the kit menu closed, until it is fixed and `/glintwork reload` is run. At a reload, the menus keep their last layout.
 - `/glintwork kits give <kit> [player]` hands a kit to a player without the kit permission and without a wait. `/glintwork kits claim <kit> [player]` claims a kit for a player as that player would. `/glintwork kits reset <kit> <player>` ends a wait, also for a player who is offline, by name or by UUID. `kits claim` follows `kits.enabled`, and `kits give` and `kits reset` work either way.
 - New permissions: `glintwork.player.kits`; `glintwork.kit.<id>` for each kit, with `glintwork.kit.*` (operators) for the kits whose own permission is not set; `glintwork.bypass.kit-cooldown` (nobody by default, operators included), which lets a player claim while a wait runs; and `glintwork.admin.kits.give`, `glintwork.admin.kits.claim` and `glintwork.admin.kits.reset` (operators, part of `glintwork.admin.*`).
-- With `import.ce-aliases` on, `/gkitz` opens the kit menu, `/gkitz give <kit> [player]` claims a kit with every check and `/gkitz reset <kit> <player>` ends a wait. `/glintwork import crazyenchantments permissions` maps the kit permissions of CrazyEnchantments, with kit names turned into kit ids. `GKitz.yml` and `Data.yml` are still not imported.
+- With `import.ce-aliases` on, `/gkitz` opens the kit menu, `/gkitz give <kit> [player]` claims a kit with every check and `/gkitz reset <kit> <player>` ends a wait. `/glintwork import crazyenchantments permissions` maps the kit permissions of CrazyEnchantments, with kit names turned into kit ids.
 
 See [Commands and permissions](/docs/commands).
+
+### Kits from CrazyEnchantments
+
+- The CrazyEnchantments import brings over kits. Each kit of `GKitz.yml` becomes a file of the `kits` folder with its items, its preview items (`Fake-Items`), its commands, its cooldown, its icon, its slot as the order of the menu and `Auto-Equip`. A cooldown such as `1d 12h` is written as `36h`. A kit whose cooldown cannot be read is switched off, and the report says so.
+- Each item a claim gives that holds a Glintwork enchantment gets `bypass-policy: true`, so it is given as written. With `UnSafe-Enchantments: false` in the `config.yml` of CrazyEnchantments, its levels stop at `MaxPower`. An enchantment that the `Enchantments.yml` of CrazyEnchantments does not hold is left out.
+- An option of an item that cannot be carried over is left out with a line in the report, and an item whose `Item` names no item of the server is left out whole.
+- The edited name or lore of a kit the import writes goes to the language file as plain text, where the file has none for that kit yet, and an edited `Inventory-Name` to `gui.kits.title`. `Settings.GKitz.Enabled: false` becomes `kits.enabled: false`.
+- A kit file is only ever created, never replaced. Each kit file an import writes is listed in `received-kits.txt`, so a deleted kit file is not written again, and a copy of `received-kits.txt` goes to `backups/import` first.
+- A `GKitz.yml` that is not UTF-8 brings over no kit whose items or commands hold letters outside English, until it is saved as UTF-8.
+
+See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
 
 ### Book chances
 

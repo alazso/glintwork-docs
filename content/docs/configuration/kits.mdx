@@ -11,6 +11,7 @@ Each kit is one file in `plugins/Glintwork/kits`. `menus/kits.yml` lays out the 
 
 - **One file, one kit.** Each `.yml` file directly in `kits` is one kit. The name of the file without `.yml` is the id of the kit: lower case letters, digits and underscores, starting with a letter, at most 64 characters, such as `starter.yml`. A file with another name is a mistake that asks you to rename it.
 - **The example is written once.** The first start writes `kits/example.yml`, switched off, and logs `Wrote 1 default kit file.` `received-kits.txt` lists the kit files the server received, so a file you delete stays deleted. Remove its line from `received-kits.txt` to get it back at the next start.
+- **Imported kits.** `/glintwork import crazyenchantments apply` writes a file for each kit of the `GKitz.yml` of CrazyEnchantments, and lists it in `received-kits.txt` as well. See [Kits imported from CrazyEnchantments](#kits-imported-from-crazyenchantments).
 - **Reading strictly.** A key the file does not have, such as a misspelled one, is a mistake.
 - **Checking and applying.** `/glintwork validate` checks every kit file, against the enchantment files as they are on disk, and `/glintwork reload` applies the folder: changed, new and removed files.
 - **The console counts the kits** at each start and reload: `Loaded 2 kits; 1 file has errors and gives no kit.`
@@ -169,6 +170,27 @@ kit:
 ```
 
 Without `cooldown` a player can claim it as often as the kit permission `glintwork.kit.starter` allows.
+
+### Kits imported from CrazyEnchantments
+
+`/glintwork import crazyenchantments apply` writes one kit file for each kit of the `GKitz.yml` of CrazyEnchantments. How each key comes over is on [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml). Such a file starts with two comment lines, the first of which names the kit, here the kit `Hero` of the default `GKitz.yml`:
+
+```yaml title="plugins/Glintwork/kits/hero.yml"
+# The kit Hero of the GKitz.yml of CrazyEnchantments, as the import wrote it.
+# The import never replaces this file.
+```
+
+When an item of `items` has `bypass-policy: true`, as in this kit, three more comment lines follow the two:
+
+```yaml
+# An item with bypass-policy: true gives its enchantments as written, past the rules of Glintwork such as
+# the highest level of an enchantment. To make an item follow those rules, delete its bypass-policy line:
+# /glintwork validate then names each enchantment that breaks one.
+```
+
+- **`bypass-policy`.** Each entry of `items` that holds a Glintwork enchantment gets `bypass-policy: true`, since CrazyEnchantments gave a kit item as its file wrote it. To make the item follow [the rules of Glintwork](#enchantments-of-an-item), delete the line and run `/glintwork validate`. Lower or remove each enchantment it names, as its line says, or put the line back, before `/glintwork reload`, since a kit file with a mistake gives no kit.
+- **Only what differs.** The file writes `config-version: 1`, and of the other keys only those that differ from their defaults, with its `cooldown` in one unit, such as `1d` or `36h`.
+- **Yours to edit.** The import never replaces the file, also when it differs from the kit of `GKitz.yml`. `received-kits.txt` lists it, so a file you delete stays deleted. To have the import write it once more, delete the file and its line in `received-kits.txt`, then run the import.
 
 ## A kit file with a mistake
 

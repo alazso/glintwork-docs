@@ -117,7 +117,10 @@ the language file of `locale.default`, and leaves the other files in `lang` as t
 - the two lines of a protected item (`lore.white-scroll` and `lore.protection-crystal`) and the count after a name
   (`lore.count`),
 - the title of the shop and its Blacksmith, Tinkerer and Info buttons (`gui.shop`), the title of the scrambler menu,
-  the title and the price line of the blacksmith, and the title and the Sell button of the tinkerer.
+  the title and the price line of the blacksmith, and the title and the Sell button of the tinkerer,
+- from 0.5.0, the names and descriptions of the kits it imports from `GKitz.yml` (`kit.<id>.name` and
+  `kit.<id>.description`), only where the file has none for that kit yet, and the title of the kit menu
+  (`gui.kits.title`). See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
 
 Each text is written as plain text and keeps the tags its line has in the file, so the colors of CrazyEnchantments
 are not carried over. A placeholder of CrazyEnchantments, such as `%category%`, becomes the one of Glintwork that

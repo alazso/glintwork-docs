@@ -48,6 +48,8 @@ A player then opens `/glintwork kits` and left clicks the kit. Operators can cla
 
 To write a kit of your own, copy `example.yml` to a new name in lower case, such as `starter.yml`, and edit it. Its id is then `starter`. Give it a name under `kit.starter.name` in the language files, or the menu shows the id in title case, `Starter`. See [Kit files and menus/kits.yml](/docs/configuration/kits).
 
+On a server that ran CrazyEnchantments, `/glintwork import crazyenchantments apply` writes a kit file for each kit of its `GKitz.yml`, with the items, preview items, commands, cooldown and icon of the kit. It never replaces a kit file that is there. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
+
 ## The kit menu
 
 ```text
@@ -201,4 +203,4 @@ While `import.ce-aliases` is on in `config.yml`, `/gkitz`, the kit command name 
 | `/gkitz give <kit> [player]` | `/glintwork kits claim`: a claim with every check, which needs `glintwork.admin.kits.claim` |
 | `/gkitz reset <kit> <player>` | `/glintwork kits reset`, which needs `glintwork.admin.kits.reset` |
 
-`/gkitz give` never gives a kit without its checks. The kit is typed as CrazyEnchantments named it and read as a Glintwork id: in lower case, with each character other than a letter, a digit or `_` as `_`, and `kit_` in front of a name that does not start with a letter. `PeaceKeeper` is `peacekeeper`. The kits of CrazyEnchantments are not imported: a kit needs a file in `kits` before `/gkitz` finds it. See [CrazyEnchantments command names](/docs/commands#crazyenchantments-command-names).
+`/gkitz give` never gives a kit without its checks. The kit is typed as CrazyEnchantments named it and read as a Glintwork id: in lower case, with each character other than a letter, a digit or `_` as `_`, and `kit_` in front of a name that does not start with a letter. `PeaceKeeper` is `peacekeeper`. A kit needs a file in `kits` before `/gkitz` finds it. `/glintwork import crazyenchantments apply` writes that file for each kit of `GKitz.yml`, under the same id, unless two kit names give the same id (see [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml)). See [CrazyEnchantments command names](/docs/commands#crazyenchantments-command-names).

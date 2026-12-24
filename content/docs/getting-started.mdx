@@ -63,7 +63,7 @@ import reads its files.
 While CrazyEnchantments is installed, Glintwork stands by and does nothing (see
 [Standby](#standby-while-crazyenchantments-is-installed)).
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the rest of the switch: the
-import of your settings, the command names and the permissions.
+import of your settings (from 0.5.0 also of your kits), the command names and the permissions.
 
 </Step>
 <Step>
@@ -116,7 +116,7 @@ From Glintwork 0.5.0 the first start also writes the files of [kits](/docs/kits)
 | --- | --- |
 | `menus/kits.yml` | The layout of the kit menu and of the preview of a kit |
 | `kits/example.yml` | A commented example kit, which is switched off |
-| `received-kits.txt` | The names of the default kit files this server received |
+| `received-kits.txt` | The names of the default kit files this server received, and of the kit files an import of CrazyEnchantments wrote or found already holding the kit |
 | `glintwork.db` | The database that keeps the waits of kits |
 
 Each default enchantment file is written once. A file you delete stays deleted, and a later version of the

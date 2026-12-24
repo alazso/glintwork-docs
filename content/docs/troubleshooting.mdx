@@ -555,7 +555,7 @@ Check these in order:
 6. **Is it a shop item or a lost book CrazyEnchantments did not sell?** `InGUI` is carried over only when you edited it. An item CrazyEnchantments left off sale by default stays on sale in Glintwork, also when you edited its cost. The report names these items and lost books under `Set by hand:`, with the key to set.
 7. **Is it the price of a shop item or a lost book?** The cost and the currency are one price. When you edited one of them, both are imported. Where the currency came along unedited and is not the one Glintwork had, the line ends with `The cost comes with money, the currency CrazyEnchantments charged it in.` When you edited neither, Glintwork keeps its own price, and where CrazyEnchantments sold the item at another price, a note names that price.
 8. **Is it the slot of a category you added?** When another button holds that slot, the category takes the first free slot, and its line names both slots. To put it on its own slot, move the other button in `menus/shop.yml`, then import again.
-9. **Is it something the import never carries over?** Kits are not imported (`GKitz.yml` and `Data.yml` are only counted), and neither are `Messages.yml`, `HeadMap.yml` and the colours of texts. From 0.5.0, write a kit file for each kit you want to keep: see [Kits](/docs/kits).
+9. **Is it something the import never carries over?** `Messages.yml`, `HeadMap.yml` and the colours of the texts that go to the language file are not imported, and `Data.yml` is only counted. In 0.4.0 kits are not imported either (`GKitz.yml` is only counted). From 0.5.0 the import writes each kit of `GKitz.yml` as a kit file, and it never replaces a kit file that is there: a kit whose file differs, or whose file you deleted after an import, gets a note under `Notes:` and stays as it is. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
 
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) lists what each file of CrazyEnchantments becomes.
 
@@ -639,7 +639,7 @@ Kits arrive in Glintwork 0.5.0. Check the answer the player gets:
 
 | Answer | Cause | Fix |
 | --- | --- | --- |
-| `Kits are switched off.` | `kits.enabled` is `false` in `config.yml`. | Set it to `true` and run `/glintwork reload`. |
+| `Kits are switched off.` | `kits.enabled` is `false` in `config.yml`. `/glintwork import crazyenchantments apply` sets it so when the `config.yml` of CrazyEnchantments had `Settings.GKitz.Enabled: false`. | Set it to `true` and run `/glintwork reload`. |
 | `Kits cannot be claimed right now. Tell an admin.`, when `/glintwork kits` is run | `menus/kits.yml` had a mistake when the server started, so the kit menu is off. The console named it at the start: `menus/kits.yml has a mistake, so the kit menu is off until it is fixed and /glintwork reload is run: ...` | `/glintwork validate` names the mistake. Fix it and run `/glintwork reload`. |
 | `Kits cannot be claimed right now. Tell an admin.`, for a kit with a `cooldown` | The waits cannot be kept: the database `glintwork.db` could not be opened, or a save is failing. | See [The kit database cannot be opened](#the-kit-database-cannot-be-opened). Kits without a `cooldown` can still be claimed. |
 | `You cannot claim <kit>.` | The player lacks `glintwork.kit.<id>`. | Give the permission, or `glintwork.kit.*`. Operators have every kit through `glintwork.kit.*`. |
