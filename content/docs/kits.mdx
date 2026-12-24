@@ -1,0 +1,204 @@
+---
+title: Kits
+description: "Sets of items a player claims from the kit menu, the wait between two claims and the database that keeps it, the commands that give, claim and reset kits, and their permissions."
+---
+
+A kit is a set of items a player claims from a menu. Kits arrive in Glintwork 0.5.0, with the kit menu, `/glintwork kits`, the `kits` folder, `menus/kits.yml` and the database file `glintwork.db`. A server on 0.4.0 does not have them. The keys of the files are on [Kit files and menus/kits.yml](/docs/configuration/kits).
+
+Each kit is one file in `plugins/Glintwork/kits`, and the name of the file without `.yml` is the id of the kit. A kit gives its items, with vanilla and Glintwork enchantments on them, and can run commands from the console after a claim. A kit with a `cooldown` makes the player wait between two claims.
+
+## A first kit
+
+<Steps>
+<Step>
+
+### Read the example
+
+The first start writes `kits/example.yml`, switched off. It gives an iron helmet, chestplate and boots with enchantments, a worn iron sword and 16 bread, and runs `glintwork book gears 2 1 <player>` from the console. Its wait is 12 hours. Its name in the menu is Scout Kit, from `kit.example.name` in `lang/en.yml`.
+
+</Step>
+<Step>
+
+### Switch it on
+
+Set `enabled: true` in the file, run `/glintwork validate`, then `/glintwork reload`.
+
+</Step>
+<Step>
+
+### Try it
+
+`/glintwork kits give example` hands the kit to you, without the kit permission and without a wait.
+
+</Step>
+<Step>
+
+### Let players claim it
+
+Give the players `glintwork.kit.example`, for example with LuckPerms:
+
+```text
+/lp group default permission set glintwork.kit.example true
+```
+
+A player then opens `/glintwork kits` and left clicks the kit. Operators can claim every kit without this step, through `glintwork.kit.*`.
+
+</Step>
+</Steps>
+
+To write a kit of your own, copy `example.yml` to a new name in lower case, such as `starter.yml`, and edit it. Its id is then `starter`. Give it a name under `kit.starter.name` in the language files, or the menu shows the id in title case, `Starter`. See [Kit files and menus/kits.yml](/docs/configuration/kits).
+
+## The kit menu
+
+```text
+/glintwork kits
+```
+
+The command opens the kit menu for the player who runs it. It needs `glintwork.player.kits`, which every player has unless you take it away.
+
+The menu lists every kit whose file has `enabled: true`, by the `order` of the files, lower first, and by id where two are equal. The shipped layout has four rows and 14 kits to a page, with buttons for the page before and the next page. With no kit, the middle of the list shows a paper named `No kits yet`.
+
+Each kit shows the item of its `icon`, its name, its description, and lines that say what the player can do with it now:
+
+| State | Shipped lines | When |
+| --- | --- | --- |
+| Ready | `Ready to claim.` and `Left click to claim.` | The player can claim the kit now |
+| Waiting | `Ready again in 11h 59m.` | A wait for this kit runs for the player. The time left is rounded up and shown in the largest unit that is not zero: days and hours, hours and minutes, minutes, or seconds |
+| Locked | `You cannot claim this kit.` | The player lacks the permission of the kit |
+| Unavailable | `Kits cannot be claimed right now.` | Kits are switched off, Glintwork stands by, or, for a kit with a `cooldown`, the waits cannot be kept now (see [The database](#the-database)) |
+
+Each state ends with `Right click to preview.` The icon glints, when its file sets `icon.glow: true`, only while the kit is ready for the player or while the preview button is on.
+
+- **The menu draws itself again each second.** The time left counts down while it is open, and a `/glintwork reload` that changes the kits shows at once.
+- **A left click claims the kit**, with or without shift. A claim that is refused tells the player why in chat.
+- **A right click opens the preview** of the kit, in every state.
+- **The preview button** (a spyglass on slot 30 of the shipped layout) switches what a left click does, for players who cannot right click, such as on a touch screen. While it is on, a left click opens the preview, every kit reads `Click to preview.`, and the button reads `Claim kits`. A second click on it switches back.
+- **`glintwork.player.kits` is asked at every click.** A player whose permission is taken away while the menu is open can no longer claim from it.
+
+### The preview
+
+The preview shows what one kit gives: first the items of a claim, then the `preview-items` of the file, which are shown and never given. Each item shows its name and lore, then one line for each enchantment that is switched on, such as `Protection 2`, `Respiration 1 to 3` for a level drawn at each claim, or `Glowing up to 1, or none` for a level that can be none. An amount above one stack shows as an `Amount` line. The items are copies: no click takes them, and they hold no Glintwork data.
+
+The preview has a claim button (lime dye, `Claim <kit>`), which claims the kit shown with the same checks as a left click in the list, a back button to the list of kits, page buttons and a close button. A kit with no item to show, such as one that only runs commands, reads `This kit gives no items`.
+
+### When the menu does not open
+
+`/glintwork kits` answers with one line and opens nothing:
+
+| Answer | Why |
+| --- | --- |
+| `Glintwork stands by, so nothing can be bought or exchanged.` | CrazyEnchantments is on the server. See [standby](/docs/troubleshooting#status-and-standby) |
+| `Kits cannot be claimed right now. Tell an admin.` | `menus/kits.yml` had a mistake when the server started. The kit menu stays closed until the file is fixed and `/glintwork reload` is run |
+| `Kits are switched off.` | `kits.enabled` is `false` in `config.yml` |
+| `Only a player can open the kit menu.` | The console ran the command |
+| `You may not open the kit menu.` | The player has an admin kit permission and not `glintwork.player.kits`. A player with neither does not have `/glintwork kits` at all |
+
+## What a claim does
+
+A claim is one exchange. It goes through whole or not at all:
+
+- **Every item has to fit.** When the inventory has no room for all of them, nothing is given, nothing is dropped and no wait starts. The player reads `Your inventory has no room for <kit>. It takes at most <slots> free slots. Nothing was given and no wait started.`
+- **Armor with `auto-equip`.** With `auto-equip: true` in the kit file, a helmet, chestplate, leggings or boots goes on the player where that armor slot is empty. A piece the player wears is never replaced: the kit piece goes to the inventory then.
+- **Levels are drawn at each claim.** An enchantment written as `{min: 1, max: 3}` gets a level from 1 to 3, each as likely as the others, anew for every claim. A level drawn as 0 adds nothing.
+- **A switched-off enchantment is left out.** A Glintwork enchantment whose file has `enabled: false` is not put on the item. The rest of the item is given.
+- **A dead player gets nothing.** `You cannot get <kit> while you are dead. Nothing was given and no wait started.`
+- **A kit that changed is not given as it was shown.** When a reload changed the kit after the menu drew it, the claim is refused: `<kit> was changed just now. Nothing was given and no wait started. Claim it again.` When the reload took the kit away or switched it off, the claim answers `This kit is no longer there.`
+- **One claim at a time.** A second click while a claim of the player runs does nothing, so a double click claims once.
+- **The commands run last.** After the items are given, the `commands` of the kit run from the console, in the order of the file, with `<player>` as the name and `<uuid>` as the id of the player. They run also when the player left in the meantime. A command that fails, or that the server does not have, is named in the server log and is not undone: the items and the wait stay, and the commands after it still run.
+
+A claim that went through tells the player `You claimed <kit>.`
+
+## Waits
+
+A kit with a `cooldown`, such as `cooldown: 12h`, starts a wait with each claim. The wait ends one `cooldown` after the claim. While it runs, the menu shows the time left and a claim is refused with `You can claim <kit> again in 11h 59m.`
+
+- **A wait counts in real time.** It is stored as the moment it ends, so it runs on while the player is offline and while the server is stopped, and it outlasts a restart.
+- **A wait belongs to one player and one kit id.** A kit file you rename is a new kit, with no wait for anyone.
+- **A wait keeps the end it got at the claim.** A new `cooldown` in the file counts from the next claim. A kit whose `cooldown` is `0`, or has no `cooldown`, is never refused for a wait, also not for one that was stored before.
+- **Only a claim starts a wait.** `/glintwork kits give` starts none and asks for none.
+- **`glintwork.bypass.kit-cooldown`** lets a player claim while a wait runs. The claim still starts a new wait, which replaces the running one, also where that one would have ended later.
+- **`/glintwork kits reset`** ends a wait. See [Admin commands](#admin-commands).
+
+### The database
+
+Glintwork keeps the waits in `plugins/Glintwork/glintwork.db`, a database file in its folder. Nothing is downloaded for it, and there is nothing to set up. A wait that ended more than 7 days ago is deleted from the file when the server starts.
+
+When the file cannot be opened at the start, the server log has one line:
+
+```text
+Kit cooldowns could not be opened: <reason>. Kits with a cooldown cannot be claimed until this is fixed and the server restarts.
+```
+
+The rest of the plugin runs as before. Kits without a `cooldown` can still be claimed. Kits with one show as unavailable in the menu, a claim of one answers `Kits cannot be claimed right now. Tell an admin.`, and `/glintwork kits reset` answers `Kit cooldowns cannot be kept right now. Nothing was changed. See the server log.` `/glintwork kits give` works, since it asks for no wait. See [Troubleshooting](/docs/troubleshooting#kits-cannot-be-claimed).
+
+`/glintwork diagnostics` shows the state of the kits and of the database under Kits: the kits loaded and switched off, the state of the storage, and the lines `Cooldowns loaded`, `Cooldowns in memory` and `Cooldowns not saved`.
+
+## Admin commands
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/glintwork kits give <kit> [player]` | `glintwork.admin.kits.give` | Hands the kit to the player, without the kit permission and without a wait, and starts no wait |
+| `/glintwork kits claim <kit> [player]` | `glintwork.admin.kits.claim` | Claims the kit for the player as that player would from the menu: the player needs `glintwork.kit.<id>`, a running wait refuses the claim, and the claim starts the wait |
+| `/glintwork kits reset <kit> <player>` | `glintwork.admin.kits.reset` | Ends the wait of the player for the kit |
+
+- **`<kit>`** is the id of a kit, read in lower case, and Tab completion offers the ids. A kit id that no kit has answers `There is no kit named <kit>.` A kit that the last `/glintwork reload` withdrew, because its file got a mistake, answers `The file of the kit <kit> has a mistake, so the kit is not in use. /glintwork validate names the mistake.` From the next reload on it answers `There is no kit named <kit>.` until the file is fixed, and so does a kit whose file had a mistake when the server started.
+- **`[player]`** of `give` and `claim` is an online player or a selector that gives one. Without it the kit goes to the player who runs the command. The console must name a player, or it gets `Name a player at the end of the command.`
+- **`<player>`** of `reset` is a name or a UUID. The player may be offline: a name the server has seen works, and a UUID works whether the server has seen it or not. Tab completion offers the names of the players online, in quotes where a name needs them. A name the server has not seen answers `This server has not seen a player named <player>. Nothing was changed.`
+- **The answer.** `give` answers `You gave <kit> to <player>.` and the player reads `You received <kit>.` `claim` answers `<player> claimed <kit>.` `reset` answers `<player> can claim <kit> again.`, or `<player> has no wait on <kit>.` A give or a claim that does not go through says why, such as `<player> has no room for <kit>. It takes at most <slots> free slots. Nothing was given.`
+- **For yourself.** A player who claims a kit for themselves reads the lines of a claim from the menu, such as `You claimed <kit>.` A player who gives a kit to themselves reads `You received <kit>.`, and the line of the sender only when the give does not go through.
+- **`kits.enabled`.** `claim` follows it and answers `Kits are switched off. Nothing was given.` while it is `false`. `give` and `reset` work either way.
+- **A switched-off kit.** `give` and `claim` refuse a kit whose file has `enabled: false`: `<kit> is switched off or its file is gone. Nothing was given.` `reset` works for it.
+- **The commands of the kit** run after a `give` as after a claim.
+- **A give or a claim that cannot be finished.** When the items cannot all be given and not all can be put back, the answer names a reference, and the exchange is listed in `/glintwork transactions`. See [Money, XP and the review list](/docs/shop/payments).
+
+```text
+/glintwork kits give example Steve
+/glintwork kits claim example Steve
+/glintwork kits reset example Steve
+```
+
+From the console and over RCON, `give` and `claim` need the player. Their answer comes after the command ends, so a remote console reads `The result shows in the server console. A remote console only hears what a command says before it ends.` and finds the answer in the server console. `reset` answers a remote console at once.
+
+While Glintwork stands by, `give` and `claim` answer with the standby message and give nothing. `reset` still works.
+
+## Permissions
+
+| Permission | Default | What it allows |
+| --- | --- | --- |
+| `glintwork.player.kits` | everyone | Opening the kit menu with `/glintwork kits`, and claiming from it. Part of `glintwork.player.*` |
+| `glintwork.kit.<id>` | not declared | Claiming the kit `<id>`: from the menu, by `/glintwork kits claim` and by `/gkitz give`. Where it is set for the player, true or false, it decides |
+| `glintwork.kit.*` | op | Answers for every kit whose own `glintwork.kit.<id>` is not set for the player |
+| `glintwork.bypass.kit-cooldown` | nobody | Claiming while a wait runs. Operators do not have it unless it is given |
+| `glintwork.admin.kits.give` | op | `/glintwork kits give`. Part of `glintwork.admin.*` |
+| `glintwork.admin.kits.claim` | op | `/glintwork kits claim`. Part of `glintwork.admin.*` |
+| `glintwork.admin.kits.reset` | op | `/glintwork kits reset`. Part of `glintwork.admin.*` |
+
+To let a group claim every kit, give it `glintwork.kit.*`. To keep one kit from a group that has `glintwork.kit.*`, set that kit's own permission to false:
+
+```text
+/lp group vip permission set glintwork.kit.* true
+/lp group vip permission set glintwork.kit.staff false
+```
+
+A sender with one of the three admin kit permissions sees `/glintwork kits` with the forms it may use, also without `glintwork.player.kits`. Every permission is on [Commands and permissions](/docs/commands).
+
+## Switching kits off
+
+```yaml title="plugins/Glintwork/config.yml"
+kits:
+  enabled: true
+```
+
+With `kits.enabled: false` the kit menu does not open and no kit can be claimed, also not by `/glintwork kits claim`. `/glintwork kits give` and `/glintwork kits reset` still work. `/glintwork reload` applies the key. A `config.yml` without the key has kits on. To switch off one kit, set `enabled: false` in its own file.
+
+## /gkitz
+
+While `import.ce-aliases` is on in `config.yml`, `/gkitz`, the kit command name of CrazyEnchantments, runs the kit commands of Glintwork:
+
+| Command | What it runs |
+| --- | --- |
+| `/gkitz` | Opens the kit menu, as `/glintwork kits` does |
+| `/gkitz give <kit> [player]` | `/glintwork kits claim`: a claim with every check, which needs `glintwork.admin.kits.claim` |
+| `/gkitz reset <kit> <player>` | `/glintwork kits reset`, which needs `glintwork.admin.kits.reset` |
+
+`/gkitz give` never gives a kit without its checks. The kit is typed as CrazyEnchantments named it and read as a Glintwork id: in lower case, with each character other than a letter, a digit or `_` as `_`, and `kit_` in front of a name that does not start with a letter. `PeaceKeeper` is `peacekeeper`. The kits of CrazyEnchantments are not imported: a kit needs a file in `kits` before `/gkitz` finds it. See [CrazyEnchantments command names](/docs/commands#crazyenchantments-command-names).

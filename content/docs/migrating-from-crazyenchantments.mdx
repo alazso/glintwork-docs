@@ -7,7 +7,7 @@ Glintwork replaces CrazyEnchantments on the same server. The switch has three pa
 
 - **Items need no conversion.** Glintwork reads the data CrazyEnchantments stored on books, enchanted items, dust, scrolls and crystals wherever those items turn up. No command is involved and nothing is scanned. When Glintwork changes such an item, it keeps the CrazyEnchantments data in step, so CrazyEnchantments can be put back until you choose to [finalize](#mirror-mode-and-finalize).
 - **Settings are imported by a command.** `/glintwork import crazyenchantments` reads `config.yml`, `Enchantments.yml`, `Enchantment-Types.yml`, `BlockList.yml` and `Tinker.yml` in `plugins/CrazyEnchantments` and carries the values you edited over to the files of Glintwork. It shows a preview first and changes nothing until you add `apply`. Each run writes its full report to a file. `HeadMap.yml`, `GKitz.yml`, `Data.yml` and `Messages.yml` are not imported, and the report has a section for each.
-- **Command names and permissions follow on request.** `/ce`, `/tinkerer` and `/blacksmith` can run Glintwork commands, and `/glintwork import crazyenchantments permissions` lists the Glintwork permission that stands for each permission of CrazyEnchantments.
+- **Command names and permissions follow on request.** `/ce`, `/tinkerer` and `/blacksmith`, and from Glintwork 0.5.0 `/gkitz`, can run Glintwork commands, and `/glintwork import crazyenchantments permissions` lists the Glintwork permission that stands for each permission of CrazyEnchantments.
 
 Glintwork ships an enchantment for each of the 105 enchantment keys of CrazyEnchantments 2.9.0. See the [enchantment list](/docs/enchantments). It also ships eight enchantments of its own, which CrazyEnchantments does not have, in a category of their own, `glintwork`. See [Glintwork originals](/docs/enchantments/originals). The import leaves that category, its shop button and its enchantments as they are.
 
@@ -239,6 +239,8 @@ While Glintwork runs, it also keeps these items from being used up as the plain 
 ### Book rates
 
 A book keeps its two rates, and Glintwork rolls them in the order CrazyEnchantments does: success first, and only a book that fails can destroy, with its destroy percent. A book with 90 success and 10 destroy adds its enchantment on 90 of 100 uses and destroys the item on 1. A rate stored above 100 or below 0 counts as 100 or 0, and the stored value stays until Glintwork changes the book.
+
+From Glintwork 0.5.0, while `books.chances` is `false` in `config.yml`, a CrazyEnchantments book also always goes on and shows no percent. Its stored rates stay and count again when the key is set back to `true`. See [Books without chances](/docs/shop/books#books-without-chances).
 
 ### How enchantment names map
 
@@ -1040,8 +1042,8 @@ A default `Tinker.yml` holds no such key, so its section reads `Nothing to repor
 `HeadMap.yml`, `GKitz.yml`, `Data.yml` and `Messages.yml` are not imported. Each has a section in the report file.
 
 - **`HeadMap.yml`.** CrazyEnchantments 2.9.0 reads every number under `HeadOdds` as 0, so Headless and Decapitation dropped no mob head there. An edited file gets one line that says so. Set `odds` of the entities in [heads.yml](/docs/configuration/heads-yml) by hand: 100 drops the head each time the enchantment hits. A file you never edited gives `Nothing to report.`
-- **`GKitz.yml`.** Glintwork has no kits, and kits are not imported in this version. The import counts the kits and names them. The three kits CrazyEnchantments ships with (`Hero`, `PeaceKeeper`, `Villain`) are a note. Kits you edited or added are a `-` line.
-- **`Data.yml`.** The import counts the kit cooldowns and the players who have them, and says that they are not imported, since kits are not. A file without cooldowns gives `It holds no kit cooldowns.`
+- **`GKitz.yml`.** Kits are not imported. Glintwork 0.4.0 has no kits. From 0.5.0 Glintwork has [kits](/docs/kits) of its own, one file each in `plugins/Glintwork/kits`, and `GKitz.yml` is still not imported: write a kit file for each kit you want to keep (see [Kit files and menus/kits.yml](/docs/configuration/kits)). The import counts the kits and names them. The three kits CrazyEnchantments ships with (`Hero`, `PeaceKeeper`, `Villain`) are a note. Kits you edited or added are a `-` line.
+- **`Data.yml`.** The import counts the kit cooldowns and the players who have them, and says that they are not imported, since kits are not. A file without cooldowns gives `It holds no kit cooldowns.` From 0.5.0 the waits of Glintwork kits are kept in `glintwork.db`, and they start empty.
 - **`Messages.yml`.** It is not imported, and the report notes it. Glintwork words its messages in the files of its `lang` folder. See [lang/en.yml and translations](/docs/configuration/language).
 
 ## Command names
@@ -1065,8 +1067,9 @@ import:
 | `/ce`, `/enchanter`, `/crazyenchantments` | Run `/glintwork`, with the arguments in the order CrazyEnchantments 2.9.0 took them. |
 | `/tinkerer`, `/tinker` | Open the tinkerer. With `-p <player>` or `--player <player>` they open it for that player, which needs `glintwork.admin.tinkerer`. |
 | `/blacksmith`, `/bsmith`, `/bs` | Open the blacksmith. With `-p <player>` or `--player <player>` they open it for that player, which needs `glintwork.admin.blacksmith`. |
+| `/gkitz` (from 0.5.0) | Opens the kit menu. `/gkitz give <kit> [player]` claims a kit with every check, which needs `glintwork.admin.kits.claim`, and `/gkitz reset <kit> <player>` ends a wait, which needs `glintwork.admin.kits.reset`. |
 
-`/gkitz` is not among them. Glintwork has no kits.
+Glintwork 0.4.0 has no kits and does not take `/gkitz`. From 0.5.0 `/gkitz` reads the kit as CrazyEnchantments named it, in lower case and with each character other than a letter, a digit or `_` as `_`, so `PeaceKeeper` is the kit `peacekeeper`. The kit needs a file in `kits`, since the kits of `GKitz.yml` are not imported. See [The kit name](/docs/commands#the-kit-name).
 
 The subcommands of `/ce`, which `/enchanter` and `/crazyenchantments` take as well:
 
@@ -1119,7 +1122,7 @@ lp group vip permission set glintwork.player.blacksmith true server=survival wor
 lp group vip permission set glintwork.limit.7 true
 lp group vip permission set glintwork.player.tinkerer true
 lp user Steve permission set glintwork.admin.book true
-group vip holds crazyenchantments.gkitz: no Glintwork permission stands for it.
+group vip holds crazyenchantments.bypass.limit: no Glintwork permission stands for it.
 ```
 
 After the commands, one line follows for each held permission that gets no command, with the reason:
@@ -1164,23 +1167,24 @@ When no group and no player holds a CrazyEnchantments permission, the answer is 
 | `crazyenchantments.bypass.wings` | `glintwork.bypass.wings` |
 | `crazyenchantments.bypass.limit` | None |
 | `crazyenchantments.bypass.protectioncrystal` | None |
-| `crazyenchantments.bypass.gkitz` | None |
+| `crazyenchantments.bypass.gkitz` | `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` from 0.5.0, none in 0.4.0 |
 | `crazyenchantments.limit.<n>` | `glintwork.limit.<n>` |
 | `crazyenchantments.base-limit.<n>` | `glintwork.base-limit.<n>` |
 | `crazyenchantments.<enchantment>.deny` | `glintwork.deny.<enchantment>` |
 | `crazyenchantments.admin` | `glintwork.bypass.aura` |
-| `crazyenchantments.player.*` | `glintwork.player.tinkerer`, `glintwork.player.blacksmith`, `glintwork.player.shop`, `glintwork.player.limit`, `glintwork.player.info` |
-| `crazyenchantments.admin.*` | `glintwork.admin.blacksmith`, `glintwork.bypass.aura`, `glintwork.bypass.wings` |
-| `crazyenchantments.gkitz` | None |
-| `crazyenchantments.gkitz.<kit>` | None |
-| `crazyenchantments.gkitz.reset` | None |
-| `crazyenchantments.gkitz.use` | None |
+| `crazyenchantments.player.*` | `glintwork.player.tinkerer`, `glintwork.player.blacksmith`, `glintwork.player.shop`, `glintwork.player.limit`, `glintwork.player.info`, and from 0.5.0 `glintwork.player.kits` |
+| `crazyenchantments.admin.*` | `glintwork.admin.blacksmith`, `glintwork.bypass.aura`, `glintwork.bypass.wings`, and from 0.5.0 `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` |
+| `crazyenchantments.gkitz` | `glintwork.player.kits` from 0.5.0, none in 0.4.0 |
+| `crazyenchantments.gkitz.<kit>` | `glintwork.kit.<kit>` from 0.5.0, none in 0.4.0 |
+| `crazyenchantments.gkitz.reset` | `glintwork.admin.kits.reset` from 0.5.0, none in 0.4.0 |
+| `crazyenchantments.gkitz.use` | `glintwork.admin.kits.claim` from 0.5.0, none in 0.4.0 |
 | `crazyenchantments.gkitz.give` | None |
 | `crazyenchantments.reset` | None |
 | `crazyenchantments.access` | None |
 
 - **`<n>`** is a whole number.
 - **`<enchantment>`** is the key of CrazyEnchantments on the left and the Glintwork id on the right: `crazyenchantments.sticky-shot.deny` gives `glintwork.deny.sticky_shot`.
+- **`<kit>`**, from 0.5.0, is the name of a kit of CrazyEnchantments on the left and the kit id on the right, made as `/gkitz` makes it: `crazyenchantments.gkitz.PeaceKeeper` gives `glintwork.kit.peacekeeper`, and `crazyenchantments.gkitz.*` gives `glintwork.kit.*`. A kit permission does nothing until a kit file of that id exists.
 - **Letter case.** A held permission is matched without regard to letter case.
 - **Operators.** CrazyEnchantments never denies an enchantment to an operator. Glintwork denies it to whoever holds `glintwork.deny.<id>`.
 - **`crazyenchantments.admin`** also showed the tinkerer and blacksmith buttons of the CrazyEnchantments shop. In Glintwork those buttons follow `glintwork.player.tinkerer` and `glintwork.player.blacksmith`.
@@ -1358,7 +1362,7 @@ These are the differences in everyday use. Each enchantment page lists what its 
 - Turning `books.upgrade` off also stops the blacksmith from raising levels.
 - The tinkerer pays a book what `books` in `tinkerer.yml` says. CrazyEnchantments paid a book one mystery dust. See [The tinkerer](/docs/shop/tinkerer).
 - Messages have no prefix.
-- There are no kits.
+- Glintwork 0.4.0 has no kits. From 0.5.0 kits are files in the `kits` folder, claimed from `/glintwork kits`, and each needs `glintwork.kit.<id>`. The kits and cooldowns of CrazyEnchantments are not imported. See [Kits](/docs/kits).
 
 **Enchantments**
 

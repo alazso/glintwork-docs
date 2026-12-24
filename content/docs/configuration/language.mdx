@@ -178,7 +178,11 @@ The placeholders used most:
 | `<reason>`, `<reference>` | Why an exchange did not go through, and the name of its entry in `/glintwork transactions` |
 | `<page>`, `<pages>` | The page of a list and the number of pages |
 | `<multiplier>`, `<hits>`, `<most>` | The rage of a player: what the next hit is multiplied by, the hits that built it and the most that build it |
-| `<seconds>` | The seconds until a flight ends |
+| `<seconds>` | The seconds until a flight ends, and from 0.5.0 a part of the time left of a kit wait |
+| `<kit>` | From 0.5.0. The name of a kit, from `kit.<id>.name` |
+| `<days>`, `<hours>`, `<minutes>` | From 0.5.0. The time left of a kit wait, rounded up, with `<seconds>`. The key of the line is chosen by the largest of them that is not zero |
+| `<slots>` | The item value of an item, and from 0.5.0 the free inventory slots that are enough for a kit |
+| `<line>` | From 0.5.0. One line of the description of a kit, in `gui.kits.kit.description` |
 
 ## The sections of lang/en.yml
 
@@ -199,10 +203,12 @@ The placeholders used most:
 | `tinkerer` | The messages of the tinkerer and the lines of a payout |
 | `xp-bottle` | The bottle of experience the tinkerer pays |
 | `blacksmith` | The messages of the blacksmith |
+| `kit` | From 0.5.0. The name and description of each kit, as `kit.<id>.name` and `kit.<id>.description`. A kit without a name shows its id in title case |
+| `kits` | From 0.5.0. What a player is told about a claim, and why a claim is refused, under `kits.refused` |
 | `exchange` | The messages for a purchase or payout that did not go through |
 | `shop` | What a buyer is told in chat |
-| `gui` | The menus: `gui.shop` (the shop, with one entry for each button), `gui.shop-items` (the pages of other items), `gui.scrambler`, `gui.tinkerer`, `gui.info`, `gui.blacksmith`, the shared `gui.footer` and `gui.common` buttons, `gui.prompt` (a question asked in chat) and `gui.error` |
-| `command` | The answers of `/glintwork` and its subcommands, with one entry for each subcommand |
+| `gui` | The menus: `gui.shop` (the shop, with one entry for each button), `gui.shop-items` (the pages of other items), `gui.scrambler`, `gui.tinkerer`, `gui.info`, `gui.blacksmith`, from 0.5.0 `gui.kits` (the kit menu) and `gui.kit-preview` (the preview of a kit), the shared `gui.footer` and `gui.common` buttons, `gui.prompt` (a question asked in chat) and `gui.error` |
+| `command` | The answers of `/glintwork` and its subcommands, with one entry for each subcommand. From 0.5.0, `command.kits` holds the answers of `/glintwork kits give`, `claim` and `reset` |
 | `combat` | What combat enchantments show: `combat.rage.bar` and `combat.rage.lost` |
 | `movement` | What movement enchantments show above the hotbar: `movement.flight.warning`, `movement.flight.ended` and `movement.flight.left` |
 | `enchant` | The enchantments: `enchant.<id>.name`, which item lore and books show, and `enchant.<id>.description`, which a book and the enchantment info show. An enchantment without a name shows its id |
@@ -247,4 +253,34 @@ gui:
 
 `gui.shop.category` is the button of a category that sells books, and `gui.shop.unavailable` the button of a
 category while none of its enchantments is enabled. While `books.fail-takes-slot` is on, the category button
-shows `gui.shop.category.lore-fail-slot` in place of `gui.shop.category.lore`.
+shows `gui.shop.category.lore-fail-slot` in place of `gui.shop.category.lore`. From 0.5.0, while `books.chances`
+is `false`, it shows `gui.shop.category.lore-no-chances` in place of both, without the success and destroy ranges.
+
+From 0.5.0, the kit menu reads the name of a kit button from `gui.kits.kit.name`, with `<kit>` the name of the kit, and its lore
+from the description of the kit through `gui.kits.kit.description`, then the lines of its state:
+`gui.kits.kit.ready`, `gui.kits.kit.cooldown.days` (and `hours`, `minutes`, `seconds`), `gui.kits.kit.locked`,
+`gui.kits.kit.unavailable` and `gui.kits.kit.preview-mode`. See [Kits](/docs/kits#the-kit-menu).
+
+### Texts without percents
+
+From Glintwork 0.5.0, while `books.chances` is `false` in `config.yml`, these keys are used in place of the ones
+that name a success or destroy percent:
+
+| Key | Used in place of |
+| --- | --- |
+| `book.lore-no-chances` | `book.lore`, the lore of a book |
+| `lost-book.opened-no-chances` | `lost-book.opened` |
+| `shop.bought-no-chances` | `shop.bought` |
+| `scroll.applied.black-no-chances` | `scroll.applied.black` |
+| `blacksmith.done.book-no-chances`, `blacksmith.done.book-free-no-chances` | `blacksmith.done.book`, `blacksmith.done.book-free` |
+| `gui.shop.category.lore-no-chances` | `gui.shop.category.lore` and `gui.shop.category.lore-fail-slot` |
+
+Four more are refusals: `dust.refused.no-chances` and `dust.refused.no-chances-mystery` for a click with dust,
+`scrambler.refused.no-chances` for a click with a scrambler, and `tinkerer.refused.no-chances` for a book the
+tinkerer pays in mystery dust.
+
+`<success>` and `<destroy>` are not filled in while `books.chances` is `false`, also not in `book.name`. Keep both
+out of `book.name` if you ever change `books.chances`: the name of a book is written once, when the book is made, so
+a book made while the key is `false` would show the tag as text for good, and a book made before would keep its
+percent in its name. The lore of a book is written again when its holder joins, opens a container or closes an
+inventory, so it follows the key.

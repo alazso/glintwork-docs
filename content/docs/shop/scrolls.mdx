@@ -27,6 +27,9 @@ enchantment it raises (see `books.upgrade-destroy` in [config.yml](/docs/configu
 protection and its line away instead, and the item stays as it was. The book is still used up. A book that succeeds,
 or fails without destroying, leaves the protection in place.
 
+From Glintwork 0.5.0, while `books.chances` is `false` in `config.yml`, no book fails, so a white scroll has nothing
+to protect from. It is still sold and can still be applied.
+
 A white scroll protection and a protection crystal are different protections. An item can hold both; see
 [Slot limits, slot crystals and protection crystals](/docs/shop/crystals).
 
@@ -35,6 +38,10 @@ A white scroll protection and a protection crystal are different protections. An
 A black scroll draws one of the Glintwork enchantments of the item that are known and enabled, each as likely as the
 others, takes it off the item and gives a book of it at the level the item had. The success and destroy percents of
 the book are drawn from `scrolls.black` in `config.yml`. The book needs one free slot in the inventory.
+
+From Glintwork 0.5.0, while `books.chances` is `false` in `config.yml`, the book is stored with 100 success and 0
+destroy, `scrolls.black` is not drawn from, and the chat line names no percent. See
+[Books without chances](/docs/shop/books#books-without-chances).
 
 ### Transmog scroll
 
@@ -155,6 +162,14 @@ scrambler:
   animation: true
   animation-ticks: 30
 ```
+
+### While books have no chances
+
+From Glintwork 0.5.0, while `books.chances` is `false` in `config.yml`, books have no percents to draw. The shop
+sells no scrambler and its button shows the filler. A scrambler that a player holds stays in the inventory, and a
+click with it on a book is refused with
+`Books have no success or destroy percent on this server, so the scrambler has no use. Nothing was taken.`
+`/glintwork scrambler` still gives scramblers. See [Books without chances](/docs/shop/books#books-without-chances).
 
 ### Giving scramblers
 

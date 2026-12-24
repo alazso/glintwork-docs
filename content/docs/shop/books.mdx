@@ -28,6 +28,9 @@ destroy adds its enchantment on 90 of 100 uses, destroys on 1 and fails without 
 
 A book of 100 success never fails, so its destroy percent never counts.
 
+From Glintwork 0.5.0 a server can turn both percents off with `books.chances: false` in `config.yml`. See
+[Books without chances](#books-without-chances).
+
 The level of a shop book comes from the `levels` range of its category in `categories.yml`, and never goes above
 the highest level of the enchantment. The two percents come from the `success` and `destroy` ranges of the same
 category. The name and the lore of a book are under `book` in `lang/en.yml`.
@@ -88,6 +91,7 @@ books:
   upgrade-destroy: enchantment
   fail-takes-slot: true
   creative: false
+  chances: true
 ```
 
 | Key | Default | What it does |
@@ -96,14 +100,17 @@ books:
 | `books.upgrade-destroy` | `enchantment` | What a raise loses when it destroys: `enchantment` (the item stays, without that enchantment) or `item` |
 | `books.fail-takes-slot` | `true` | Whether a fail that does not destroy takes one place of the limit of the item, for a book of a new enchantment. A raise that fails never takes a place. While it is on, the category buttons of the shop say so |
 | `books.creative` | `false` | Whether a player in creative mode may apply a book |
+| `books.chances` | `true` | From 0.5.0. Whether books have a success and a destroy percent. See [Books without chances](#books-without-chances) |
 
 Every key of the file is on [config.yml](/docs/configuration/config-yml).
 
 ### Changing the rates of a book
 
 Three items change a book before it is applied: success dust raises its success percent, destroy dust lowers its
-destroy percent, and a scrambler draws both again. Destroy dust is not used on a book of 100 success. See
-[Dust](/docs/shop/dust) and [Scrolls and the scrambler](/docs/shop/scrolls). The blacksmith combines two equal
+destroy percent, and a scrambler draws both again. Destroy dust is not used on a book of 100 success. From 0.5.0,
+while `books.chances` is `false`, all three are refused and nothing is taken (see
+[Books without chances](#books-without-chances)). See [Dust](/docs/shop/dust) and
+[Scrolls and the scrambler](/docs/shop/scrolls). The blacksmith combines two equal
 books into one of the next level; see [The blacksmith](/docs/shop/blacksmith).
 
 ### Reading a book
@@ -134,7 +141,7 @@ The shop sells lost books on its lost books page; the price is the `lost-book` k
 
 | What happens | What the player gets |
 | --- | --- |
-| One lost book is held | The book takes its place in the same slot. This works with a full inventory. The chat line names the enchantment, the level and the two percents |
+| One lost book is held | The book takes its place in the same slot. This works with a full inventory. The chat line names the enchantment, the level and the two percents, or from 0.5.0 no percent while `books.chances` is `false` |
 | A stack of lost books is held | One lost book leaves the stack and the book goes to a free slot |
 | A stack is held and the inventory is full | A chat line asking to free one slot. Nothing is taken |
 | The category is not in `categories.yml` | A chat line naming the category. Nothing is taken |
@@ -171,6 +178,48 @@ read in lower case as a category id. Without such a category the player gets the
 category, and nothing is taken. While Glintwork stands by,
 a right click with a lost book does nothing in Glintwork.
 
+## Books without chances
+
+`books.chances` arrives in Glintwork 0.5.0. It ships as `true`, and a `config.yml` without the key reads as `true`,
+so a server that does not set it sees no change.
+
+```yaml title="plugins/Glintwork/config.yml"
+books:
+  chances: false
+```
+
+With `chances: false`, a book has no success and no destroy percent for the players:
+
+- **Every book that may go on an item goes on.** It never fails and never destroys, whatever percents it was made
+  with. The rules still refuse a book: the item groups of the enchantment, conflicts, the highest level, the limit
+  of the item and, while `enchanting.require-permission` is on, `glintwork.enchant.<id>`. See
+  [What a book refuses](#what-a-book-refuses).
+- **No percent shows.** The lore of a book is `book.lore-no-chances`: the description and the line that says how
+  to apply it. The category buttons of the shop show the price and the levels, without the success and destroy
+  ranges, and the chat lines of a purchase, a lost book, a black scroll and the blacksmith name no percent.
+- **New books are stored with 100 success and 0 destroy:** shop books, the books of lost books, the book of a black
+  scroll, and `/glintwork book` without percents. A book the blacksmith makes from two books stores the lower success
+  of the two and the higher destroy of those that can fail. `/glintwork book` with percents stores the percents
+  typed.
+- **Books that exist keep their stored percents, hidden.** They count again when the key is set back to `true`. Two
+  such books with different stored percents look alike and do not stack.
+- **The lore follows the key.** The text on a book a player holds is written again when the player joins, opens a
+  container or closes an inventory, and for the players online at `/glintwork reload`.
+- **Dust and the scrambler have no use.** The shop sells no success, destroy or mystery dust and no scrambler, and
+  their buttons show the filler. Dust and scramblers that players hold stay in their inventories: a click with one
+  on a book is refused, a mystery dust is not opened, and nothing is taken. `/glintwork dust` and
+  `/glintwork scrambler` still give them. See [Dust](/docs/shop/dust) and
+  [Scrolls and the scrambler](/docs/shop/scrolls).
+- **The tinkerer takes no book while it pays books in mystery dust.** See [The tinkerer](/docs/shop/tinkerer).
+- **Nothing fails, so some settings rest.** `books.fail-takes-slot`, `books.upgrade-destroy` and the protection of a
+  white scroll have nothing to act on. The white scroll is still sold and can still be applied.
+
+`/glintwork reload` applies the key. To turn the percents back on, set it to `true` and reload: books made while it
+was `false` stay sure, with 100 success and 0 destroy, and older books count their stored percents again.
+
+Keep `<success>` and `<destroy>` out of `book.name` in the language files if you ever change the key. See
+[Texts without percents](/docs/configuration/language#texts-without-percents).
+
 ## Admin commands
 
 | Command | Permission | What it does |
@@ -187,7 +236,8 @@ of the player. Neither command runs while Glintwork stands by.
 - `level` is 1 without the argument. A level above the highest level of the enchantment is refused.
 - `amount` is 1 to 64, and 1 without the argument. Each book is drawn on its own.
 - `success` and `destroy` are 0 to 100. A percent you leave out is drawn, for each book, from the range of the
-  rarest category that offers the enchantment. An enchantment in no category gets 100 success and 0 destroy.
+  rarest category that offers the enchantment. An enchantment in no category gets 100 success and 0 destroy. From
+  0.5.0, while `books.chances` is `false`, a percent you leave out is 100 success and 0 destroy.
 - The enchantment id completes with Tab. The command also gives a book of an enchantment whose file has
   `enabled: false`; such a book goes on no item until the enchantment is switched on.
 

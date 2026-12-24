@@ -92,6 +92,17 @@ the dust from 1 to 100. A key you leave out has the value shown here. Failed dus
 
 The tinkerer can also pay for books in mystery dust; see [The tinkerer](/docs/shop/tinkerer).
 
+## While books have no chances
+
+From Glintwork 0.5.0, `books.chances: false` in `config.yml` turns the success and destroy percents of books off (see
+[Books without chances](/docs/shop/books#books-without-chances)). Dust then has nothing to change:
+
+- The shop sells no success, destroy or mystery dust, and the dust button shows the filler.
+- Success and destroy dust clicked on a book are refused with `Books have no success or destroy percent on this server, so dust has no use. Nothing was taken.`
+- Mystery dust is not opened, by a right click or on a book: `Books have no success or destroy percent on this server, so mystery dust is not opened. Nothing was taken.`
+- Dust that players hold stays in their inventories, and `/glintwork dust` still gives dust.
+- The tinkerer takes no book while `books.reward` in `tinkerer.yml` is `mystery-dust`.
+
 ## Giving dust
 
 | Command | Permission | What it does |

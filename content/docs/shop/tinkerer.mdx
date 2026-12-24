@@ -77,7 +77,10 @@ These cannot be picked, and the player is told why:
 - an item that holds data of a newer Glintwork,
 - an item without an enchantment,
 - an item that pays nothing under the rates in effect,
-- a stack that would take a total past what one sale pays (see [Limits](#limits)).
+- a stack that would take a total past what one sale pays (see [Limits](#limits)),
+- from Glintwork 0.5.0, a book while `books.reward` is `mystery-dust` and `books.chances` is `false` in
+  `config.yml`: `The tinkerer pays books in mystery dust, which is not handed out on this server, so it buys no book.`
+  Enchanted items still sell. Set `books.reward` to `xp-bottle` or `currency` to buy books again.
 
 The protection of a white scroll or of a protection crystal does not stop a sale: the protection goes with the item.
 A payout the economy declines puts the item back with its protection.
@@ -169,7 +172,7 @@ nothing and cannot be sold.
 | Reward | What the player gets |
 | --- | --- |
 | `xp-bottle` | One bottle of experience that holds the total in experience points |
-| `mystery-dust` | That many mystery dust of `mystery-dust-percent`, in stacks of 64. Books only |
+| `mystery-dust` | That many mystery dust of `mystery-dust-percent`, in stacks of 64. Books only. From 0.5.0, not paid while `books.chances` is `false`: the tinkerer then takes no book |
 | `currency` | The total in the currency named by `currency` |
 
 `books` and `items` can pay in different rewards. One sale then pays each total in its own reward.
@@ -193,6 +196,13 @@ A key under `enchantments` that is neither a Glintwork enchantment nor an enchan
 not a mistake: the entry matches nothing, so the enchantment it meant pays `per-level`. The console names it on
 start and on reload, and so does `/glintwork validate`. A vanilla name without its namespace, such as `sharpness`,
 is named with the fix `minecraft:sharpness`.
+
+From Glintwork 0.5.0, `books.reward: mystery-dust` while `books.chances` is `false` in `config.yml` is a warning at
+the start, at each reload and in `/glintwork validate`:
+
+```text
+tinkerer.yml: books.reward is mystery-dust, and no mystery dust is handed out while books.chances is false in config.yml, so the tinkerer takes no book. Set books.reward to xp-bottle or currency.
+```
 
 A mistake in `tinkerer.yml` when the server starts disables Glintwork until it is fixed. See
 [Configuration overview](/docs/configuration) and [Troubleshooting](/docs/troubleshooting).

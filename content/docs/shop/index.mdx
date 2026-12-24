@@ -54,7 +54,9 @@ row (see [The Glintwork category](#the-glintwork-category)).
 
 Every player has all of these permissions by default, through `glintwork.player.*`. A player without the
 permission of a button sees the filler item in its slot, and a click there does nothing. The lost books, dust,
-scrolls, crystals and scrambler buttons also show the filler while every item they sell is switched off.
+scrolls, crystals and scrambler buttons also show the filler while every item they sell is switched off. From
+Glintwork 0.5.0, the dust and scrambler buttons show the filler while `books.chances` is `false`, since the shop then
+sells no dust and no scrambler.
 
 A button that buys ends its lore with a green "Click to buy" line under its price. A button that opens a page or a
 menu ends with a yellow "Click to open." line.
@@ -72,7 +74,9 @@ success percent and a destroy percent drawn from the ranges of the category.
 
 The button shows the price, the currency and the three ranges by itself, so they are written in one place only:
 `categories.yml`. While `books.fail-takes-slot` is on (the default), the button also says that a book that fails
-without destroying takes one place for an enchantment from the item. What the two percents mean is on
+without destroying takes one place for an enchantment from the item. From Glintwork 0.5.0, while `books.chances` is
+`false` in `config.yml`, the button shows the price and the levels only, and the book is sure to go on (see
+[Books without chances](/docs/shop/books#books-without-chances)). What the two percents mean is on
 [Enchantment books and lost books](/docs/shop/books).
 
 A category with no enabled enchantment shows the item named by `unavailable` in `menus/shop.yml` (a barrier in the
@@ -191,7 +195,7 @@ its book costs unless you say otherwise. The lost book of a category with no ena
 
 | What happened | What the player sees |
 | --- | --- |
-| The book is bought | A chat line with the enchantment, its level, the price, and the success and destroy percents. The book is in the inventory |
+| The book is bought | A chat line with the enchantment, its level, the price, and the success and destroy percents, which it leaves out from 0.5.0 while `books.chances` is `false`. The book is in the inventory |
 | An item other than a book is bought | A chat line that names the item and the price. The item is in the inventory |
 | The inventory is full | "Your inventory has no room. Nothing was taken." This is checked before the payment |
 | The balance is too low | The price that is needed. Nothing is taken |

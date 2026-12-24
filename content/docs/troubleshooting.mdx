@@ -224,6 +224,7 @@ It reads the files as a reload would and puts nothing in effect, so it is safe o
 - `menus/shop.yml` and `menus/info.yml`
 - `tinkerer.yml`
 - `heads.yml`
+- from 0.5.0, every file in `kits`, against the enchantment files as the files now hold them, and `menus/kits.yml`
 
 It does not check the files in `lang`.
 
@@ -243,7 +244,7 @@ lonely.yml: warning: conflicts lists nowhere, which is not an enchantment that l
 
 Read a line in three parts:
 
-1. **The file.** An enchantment file is named without its folder, so `typo.yml` is `plugins/Glintwork/enchantments/typo.yml`. The other files show their path inside `plugins/Glintwork`.
+1. **The file.** An enchantment file is named without its folder, so `typo.yml` is `plugins/Glintwork/enchantments/typo.yml`. The other files show their path inside `plugins/Glintwork`, so from 0.5.0 a kit file shows as `kits/starter.yml`.
 2. **The key.** The path of the key inside the file. `triggers[0].effects[0].type` is the `type` of the first effect of the first trigger. Counting starts at 0.
 3. **What is wrong and a fix.** After the semicolon the line names the closest valid value, or what to do.
 
@@ -282,7 +283,8 @@ Each file is handled by itself:
 - A file with an error keeps what it had in effect before the reload. Every other file takes effect.
 - A new enchantment file with an error is not loaded.
 - An enchantment whose file is gone is dropped. It stays stored on items and shows as `inactive, no file defines it`.
-- A `menus/shop.yml` or `menus/info.yml` with an error is not applied, and the menu keeps its last layout.
+- A `menus/shop.yml` or `menus/info.yml` with an error is not applied, and the menu keeps its last layout. From 0.5.0 the same holds for `menus/kits.yml`.
+- From 0.5.0, a kit file is the exception: a kit file with an error is withdrawn until it is fixed, and does not keep what it had. The console says `The kit <id> is withdrawn until kits/<id>.yml is fixed.`, and the reload answer adds `A kit file with errors gives no kit. Withdrawn until the file is fixed: <kits>.`
 
 So a typo in one file never takes the others down, and never switches off an enchantment that worked. Fix the file and reload again.
 
@@ -290,6 +292,7 @@ At a server start there is no earlier version to keep:
 
 - An enchantment file with an error is left out, and the others load.
 - An error in `config.yml`, `groups.yml`, `categories.yml`, `menus/shop.yml`, `menus/info.yml`, `tinkerer.yml` or `heads.yml` disables Glintwork until the file is fixed. The console says `The settings could not be read, so the plugin is disabled:` with the reason.
+- From 0.5.0, a kit file with an error is left out and the other kits load, and an error in `menus/kits.yml` keeps only the kit menu closed, until the file is fixed and `/glintwork reload` is run. Neither disables Glintwork.
 
 ### What a reload applies
 
@@ -301,6 +304,7 @@ At a server start there is no earlier version to keep:
 | `lang/*.yml` | Yes. Which language is used is set by `locale`, which needs a restart. |
 | `menus/shop.yml`, `menus/info.yml` | Yes. Open shop menus are drawn again. |
 | `tinkerer.yml`, `heads.yml` | Yes. |
+| `kits/*.yml`, `menus/kits.yml` (from 0.5.0) | Yes: changed, new and removed kit files, and the layout of the kit menu. |
 
 A reload also brings what players wear in step with the new files, removes the allies of an enchantment that is now switched off or gone, and reads the server's furnace recipes again for the smelting enchantments.
 
@@ -312,6 +316,7 @@ A reload also brings what players wear in step with the new files, removes the a
 | `economy.provider` and `economy.currency` in `config.yml` | Read when the server starts. After a reload that changed them, the console says `The economy settings are read when the server starts. Restart the server to put the new ones in effect.` |
 | `metrics.enabled` in `config.yml` | Read when the server starts. |
 | `import.ce-aliases` in `config.yml` | Read when the server starts, which is when Glintwork takes the command names of CrazyEnchantments. See [/ce is an unknown command](#ce-is-an-unknown-command). |
+| `glintwork.db`, the kit database, from 0.5.0 | Opened when the server starts. When it could not be opened, kits with a `cooldown` cannot be claimed until a restart. See [The kit database cannot be opened](#the-kit-database-cannot-be-opened). |
 | The shop button of a category you added to `categories.yml` | The shop has one button for each category of the first load. Until the restart, each reload warns that the category `is new since the server started`. |
 | Leaving standby | Standby lasts until the server stops. |
 
@@ -337,8 +342,9 @@ The file starts with the plugin version and the time, then holds these parts in 
 | --- | --- |
 | Server | The plugin and its version, the server and its Minecraft version, the Java version, and whether the scheduler is Paper or Folia. |
 | Enchantments | How many are loaded, how many are switched off, and the number of item groups and categories. |
-| File errors | The errors of `groups.yml`, `categories.yml` and the enchantment files, as `/glintwork validate` lists them, or `None`. |
+| File errors | The errors of `groups.yml`, `categories.yml` and the enchantment files, and from 0.5.0 of the kit files, as `/glintwork validate` lists them, or `None`. |
 | Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. It also says whether the import is finalized, with the items converted since the start, the items left in CrazyEnchantments form and the slots searched since the start. |
+| Kits | From 0.5.0. The kits loaded, the kits switched off, the kits whose `bypass-policy` sets a rule aside, the state of the database `glintwork.db`, and the lines `Cooldowns loaded`, `Cooldowns in memory` and `Cooldowns not saved`. |
 | Protection | Whether WorldGuard is hooked, failed region and relation checks, the `protection.unhooked-pvp-check` in use, the order of the damage listeners, the probe answers held, and for each kind of action how often it was allowed, denied or dealt nothing. |
 | Relations | Whether scoreboard teams are read, failed reads, and how often a relation was answered friendly, neutral, hostile or unknown. |
 | Mining | The runs of the mining enchantments and the blocks they broke, refused and passed over. |
@@ -350,7 +356,7 @@ The file starts with the plugin version and the time, then holds these parts in 
 | Ally summons | The allies out now, those summoned and not summoned and why, why allies went, and the targets and hits that were stopped. |
 | Metrics | The state of the usage statistics. |
 | Engine | Tracked actors, actors with a trace, generated events passed over, held events, the worn deny check, and one line for each trigger. |
-| Config files | One `Config <path>` block for each of `config.yml`, `groups.yml`, `categories.yml`, `menus/shop.yml`, `tinkerer.yml`, `menus/info.yml`, `heads.yml` and `transactions.log`, with the text of the file. |
+| Config files | One `Config <path>` block for each of `config.yml`, `groups.yml`, `categories.yml`, `menus/shop.yml`, `tinkerer.yml`, `menus/info.yml`, `heads.yml` and `transactions.log`, and from 0.5.0 `menus/kits.yml` and each kit file, with the text of the file. |
 | Recent log | The latest lines Glintwork wrote to the console, oldest first. |
 
 The lines of each section are explained with the feature they count: [mining and drops](/docs/enchantments/mining-and-drops), [farming](/docs/enchantments/farming), [projectiles](/docs/enchantments/projectiles), [combat](/docs/enchantments/combat), [movement and auras](/docs/enchantments/movement-and-auras), [ally summons](/docs/enchantments/ally-summons) and [protection and friends](/docs/configuration/protection-and-friends).
@@ -392,7 +398,7 @@ The count is the number of enchantments in effect, the switched-off ones include
 Glintwork stands by when it finds the plugin CrazyEnchantments on the server, at its own start or when that plugin is enabled later. Both plugins would otherwise act on the same items. On standby:
 
 - No enchantment runs: no trigger, no worn effect, no check each second. Allies are dismissed.
-- No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why.
+- No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why. From 0.5.0 the kit menu does not open and `/glintwork kits give` and `claim` are refused. `/glintwork kits reset` still works.
 - Reading still works: `/glintwork inspect`, `/glintwork explain`, `/glintwork info`, `/glintwork list` and `/glintwork limit`.
 - The console warns once, with the same reason.
 - `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is refused, and `/ce` and the other command names of CrazyEnchantments stay with CrazyEnchantments.
@@ -549,13 +555,13 @@ Check these in order:
 6. **Is it a shop item or a lost book CrazyEnchantments did not sell?** `InGUI` is carried over only when you edited it. An item CrazyEnchantments left off sale by default stays on sale in Glintwork, also when you edited its cost. The report names these items and lost books under `Set by hand:`, with the key to set.
 7. **Is it the price of a shop item or a lost book?** The cost and the currency are one price. When you edited one of them, both are imported. Where the currency came along unedited and is not the one Glintwork had, the line ends with `The cost comes with money, the currency CrazyEnchantments charged it in.` When you edited neither, Glintwork keeps its own price, and where CrazyEnchantments sold the item at another price, a note names that price.
 8. **Is it the slot of a category you added?** When another button holds that slot, the category takes the first free slot, and its line names both slots. To put it on its own slot, move the other button in `menus/shop.yml`, then import again.
-9. **Is it something the import never carries over?** Kits are not imported (`GKitz.yml` and `Data.yml` are only counted), and neither are `Messages.yml`, `HeadMap.yml` and the colours of texts.
+9. **Is it something the import never carries over?** Kits are not imported (`GKitz.yml` and `Data.yml` are only counted), and neither are `Messages.yml`, `HeadMap.yml` and the colours of texts. From 0.5.0, write a kit file for each kit you want to keep: see [Kits](/docs/kits).
 
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) lists what each file of CrazyEnchantments becomes.
 
 ### /ce is an unknown command
 
-With `import.ce-aliases` on, `/ce`, `/enchanter`, `/crazyenchantments`, `/tinkerer`, `/tinker`, `/blacksmith`, `/bsmith` and `/bs` run Glintwork commands. When one of them is unknown or does nothing, check these in order:
+With `import.ce-aliases` on, `/ce`, `/enchanter`, `/crazyenchantments`, `/tinkerer`, `/tinker`, `/blacksmith`, `/bsmith` and `/bs` run Glintwork commands, and from 0.5.0 `/gkitz` as well. When one of them is unknown or does nothing, check these in order:
 
 1. **The setting.** `import.ce-aliases` must be `true` in `config.yml`. It ships as `false`, and `/glintwork import crazyenchantments apply` sets it to `true`. An apply that could not set it says so in its report, in a line that holds `import.ce-aliases is not set`: `config.yml` could not be edited, so set the key by hand, or it changed while the import ran, so import again.
 2. **A restart.** The setting is read when the server starts. `/glintwork reload` does not apply it. The apply that turned it on ends with `Restart the server without CrazyEnchantments to put import.ce-aliases in effect.`
@@ -566,9 +572,9 @@ With `import.ce-aliases` on, `/ce`, `/enchanter`, `/crazyenchantments`, `/tinker
    [Glintwork] /ce, /enchanter, /crazyenchantments, /tinkerer, /tinker, /blacksmith, /bsmith, /bs run Glintwork commands (import.ce-aliases).
    ```
 
-   A name that is missing from this line belongs to another plugin: see the next entry. No such line means that the setting was off or Glintwork stood by at that start.
+   From 0.5.0 the line ends with `/bs, /gkitz run Glintwork commands (import.ce-aliases).` A name that is missing from this line belongs to another plugin: see the next entry. No such line means that the setting was off or Glintwork stood by at that start.
 5. **The permission.** Each name asks for the Glintwork permission of the command it runs, and a player without it does not have the command. A permission of CrazyEnchantments gives nothing. `/glintwork import crazyenchantments permissions` lists what to give: see [Permissions of CrazyEnchantments](/docs/commands#permissions-of-crazyenchantments).
-6. **The subcommand.** `/ce spawn`, `/ce debug` and `/ce migrate` answer that Glintwork has no such command, and `/gkitz` is not taken, because Glintwork has no kits. `give`, `list`, `validate`, `explain`, `diagnostics`, `status`, `transactions` and `import` exist only under `/glintwork`.
+6. **The subcommand.** `/ce spawn`, `/ce debug` and `/ce migrate` answer that Glintwork has no such command. Glintwork 0.4.0 does not take `/gkitz`, because it has no kits. From 0.5.0 `/gkitz` takes `give` and `reset`, and the kit must have a file in `kits`. `give`, `list`, `validate`, `explain`, `diagnostics`, `status`, `transactions` and `import` exist only under `/glintwork`.
 7. **The arguments.** `/ce` takes its arguments in the order CrazyEnchantments 2.9.0 took them, which is not always the order of `/glintwork`. See [The arguments of /ce](/docs/commands#the-arguments-of-ce).
 
 ### Another plugin has one of the command names
@@ -625,7 +631,57 @@ Read the console from the start. `The settings could not be read, so the plugin 
 
 ### A shipped enchantment file you deleted does not come back
 
-Glintwork writes each shipped enchantment file once, so a file you delete stays deleted, also after an update. `plugins/Glintwork/received-enchantments.txt` lists the files the server received. Remove the line of a file to get that file back on the next start.
+Glintwork writes each shipped enchantment file once, so a file you delete stays deleted, also after an update. `plugins/Glintwork/received-enchantments.txt` lists the files the server received. Remove the line of a file to get that file back on the next start. From 0.5.0, `kits/example.yml` follows the same rule, with `received-kits.txt`.
+
+### Kits cannot be claimed
+
+Kits arrive in Glintwork 0.5.0. Check the answer the player gets:
+
+| Answer | Cause | Fix |
+| --- | --- | --- |
+| `Kits are switched off.` | `kits.enabled` is `false` in `config.yml`. | Set it to `true` and run `/glintwork reload`. |
+| `Kits cannot be claimed right now. Tell an admin.`, when `/glintwork kits` is run | `menus/kits.yml` had a mistake when the server started, so the kit menu is off. The console named it at the start: `menus/kits.yml has a mistake, so the kit menu is off until it is fixed and /glintwork reload is run: ...` | `/glintwork validate` names the mistake. Fix it and run `/glintwork reload`. |
+| `Kits cannot be claimed right now. Tell an admin.`, for a kit with a `cooldown` | The waits cannot be kept: the database `glintwork.db` could not be opened, or a save is failing. | See [The kit database cannot be opened](#the-kit-database-cannot-be-opened). Kits without a `cooldown` can still be claimed. |
+| `You cannot claim <kit>.` | The player lacks `glintwork.kit.<id>`. | Give the permission, or `glintwork.kit.*`. Operators have every kit through `glintwork.kit.*`. |
+| `You can claim <kit> again in ...` | A wait runs. | Wait, or end it with `/glintwork kits reset <kit> <player>`. |
+| `Your inventory has no room for <kit>. ...` | Not every item fits. | The player frees the slots the line names. Nothing was given and no wait started. |
+| `<kit> could not be put together. Tell an admin.` | An item of the kit could not be made, for example because the server no longer has that item. | The console names the item. Run `/glintwork validate`. |
+
+A kit that is missing from the menu has `enabled: false`, and `/glintwork kits give <kit>` answers `<kit> is switched off or its file is gone. Nothing was given.`, or its file has a mistake, and the command answers `There is no kit named <kit>.`, or, for a kit the last `/glintwork reload` withdrew, `The file of the kit <kit> has a mistake, so the kit is not in use. /glintwork validate names the mistake.` A kit file must end in `.yml`, sit directly in `kits`, and have a name of lower case letters, digits and underscores that starts with a letter. A reload also withdraws a kit whose enchantments no longer pass the rules, such as after the `max-level` of an enchantment was lowered or its file deleted. See [Kit files and menus/kits.yml](/docs/configuration/kits#a-kit-file-with-a-mistake).
+
+### A player waits for a kit after a claim that failed
+
+Kits arrive in Glintwork 0.5.0. A claim gives the whole kit or nothing, and a claim whose items were all taken back starts no wait. A wait that runs belongs to a claim that went through, or to one that could not be finished:
+
+- **The items went somewhere.** With `auto-equip`, armor went on the player. Check the inventory and the armor slots.
+- **A command of the kit failed.** The commands run after the items are given, and one that fails is not undone: the items and the wait stay. The console names the command, as in `Kit <id>: the command "..." for <player> failed: ...` or `... did not run, because the server has no command of that name.`
+- **The kit was claimed earlier,** by the player or by `/glintwork kits claim`. `/glintwork kits give` starts no wait.
+- **The claim could not be finished.** When the items could not all be given and not all could be put back, the wait stays. The answer names a reference, and the exchange is listed in `/glintwork transactions`. See [Money, XP and the review list](/docs/shop/payments).
+
+To let the player claim again, end the wait:
+
+```text
+/glintwork kits reset <kit> <player>
+```
+
+It answers `<player> can claim <kit> again.`, or `<player> has no wait on <kit>.` The player may be offline, named by name or by UUID. To hand the kit over without touching the wait, use `/glintwork kits give <kit> <player>`.
+
+### The kit database cannot be opened
+
+Glintwork 0.5.0 keeps the waits of kits in `plugins/Glintwork/glintwork.db`. When it cannot open the file at the start, the console says:
+
+```text
+Kit cooldowns could not be opened: <reason>. Kits with a cooldown cannot be claimed until this is fixed and the server restarts.
+```
+
+Everything else runs. Kits without a `cooldown` can be claimed, and `/glintwork kits give` works. Kits with one cannot be claimed, and `/glintwork kits reset` answers `Kit cooldowns cannot be kept right now. Nothing was changed. See the server log.`
+
+1. Read the reason. Check that the server may write to `plugins/Glintwork` and to `glintwork.db`.
+2. Restart the server. A reload does not open the database again.
+
+`/glintwork diagnostics` shows the state of the database under Kits. `Cooldowns loaded: no` means the waits were not read.
+
+When a save fails later, the console says `Kit cooldowns could not be saved: <reason>. Kits with a cooldown cannot be claimed until a save goes through, which Glintwork keeps trying.`, and `Kit cooldowns are saved again.` once a save works. A server that stops before the last change was saved says how many changes were not saved, as in `The last change of 2 kit cooldowns was not saved before the plugin stopped.`
 
 ### The shop does not sell the new enchantments after an update
 
@@ -648,6 +704,20 @@ Then run `/glintwork reload`. The button shows at once, with no restart. Use ano
 
 `/glintwork validate` does not point at the missing entry, since a `menus/shop.yml` may leave this category out. See [The glintwork button after an update](/docs/configuration/menus#the-glintwork-button-after-an-update).
 
+### Dust and the scrambler are refused
+
+From Glintwork 0.5.0, `books.chances: false` in `config.yml` turns the success and destroy percents of books off, so dust and the scrambler have nothing to change:
+
+| What players see | When |
+| --- | --- |
+| The dust and scrambler buttons of the shop show the filler | Always: the shop sells no dust and no scrambler |
+| `Books have no success or destroy percent on this server, so dust has no use. Nothing was taken.` | Success or destroy dust is clicked on a book |
+| `Books have no success or destroy percent on this server, so mystery dust is not opened. Nothing was taken.` | Mystery dust is opened or clicked on a book |
+| `Books have no success or destroy percent on this server, so the scrambler has no use. Nothing was taken.` | A scrambler is clicked on a book |
+| `The tinkerer pays books in mystery dust, which is not handed out on this server, so it buys no book.` | A book is picked in the tinkerer while `books.reward` in `tinkerer.yml` is `mystery-dust` |
+
+To have dust and the scrambler back, set `books.chances` to `true` and run `/glintwork reload`. To keep the key `false` and let the tinkerer buy books, set `books.reward` in `tinkerer.yml` to `xp-bottle` or `currency` and run `/glintwork reload`. See [Books without chances](/docs/shop/books#books-without-chances).
+
 ### A whole group gets nothing from any enchantment
 
 `/glintwork inspect` shows every enchantment as `inactive, denied by permission`, and `/glintwork explain` shows `denied`. The group has a wildcard such as `*` or `glintwork.*`, and the permission plugin resolves it to every `glintwork.deny.<id>`. LuckPerms does. Keep the wildcard and set the deny permissions to false for that group:
@@ -656,7 +726,13 @@ Then run `/glintwork reload`. The button shows at once, with no restart. Use ano
 /lp group admin permission set glintwork.deny.* false
 ```
 
-The same wildcard gives `glintwork.bypass.aura` and `glintwork.bypass.wings`. See [Bypass permissions](/docs/commands#bypass-permissions).
+The same wildcard gives `glintwork.bypass.aura` and `glintwork.bypass.wings`, and from 0.5.0 `glintwork.bypass.kit-cooldown`, which lets the group claim kits while a wait runs. To keep the waits for that group, set it to false:
+
+```text
+/lp group admin permission set glintwork.bypass.kit-cooldown false
+```
+
+See [Bypass permissions](/docs/commands#bypass-permissions).
 
 ### An operator can put any level on an item
 
@@ -676,7 +752,7 @@ The sender lacks its permission. A player sees only the subcommands they may use
 
 ### A command over RCON prints nothing or one line
 
-A remote console (RCON) hears only what a command says before it ends. Some Glintwork commands answer after that: `diagnostics`, `inspect`, `limit`, the commands that give an item or change a held one, and the import.
+A remote console (RCON) hears only what a command says before it ends. Some Glintwork commands answer after that: `diagnostics`, `inspect`, `limit`, the commands that give an item or change a held one, the import, and from 0.5.0 `kits give` and `kits claim`.
 
 - **One line at once.** Such a command answers a remote console at once with one line, and the result goes to the server console. The line is `The result shows in the server console. A remote console only hears what a command says before it ends.` For the preview and `apply` of the import it is `The import runs. Its result shows in the server console, which also names its report file in the imports folder of the plugin folder.` The `permissions` form of the import answers late only on a server with LuckPerms, and it gets the first line.
 - **Before 0.4.0** a remote console gets no answer from these commands.

@@ -49,7 +49,10 @@ below `min`.
   at this price. See [The shop](/docs/shop).
 - **Success, destroy and levels.** A bought book, and the book a lost book opens into, has a level, a success
   percent and a destroy percent drawn from these ranges. See
-  [Enchantment books and lost books](/docs/shop/books).
+  [Enchantment books and lost books](/docs/shop/books). From Glintwork 0.5.0, while `books.chances` is `false` in
+  `config.yml`, such a book is stored with 100 success and 0 destroy, and the category button shows the price and
+  the levels only. The levels are still drawn from `levels`. See
+  [Books without chances](/docs/shop/books#books-without-chances).
 - **Color.** The color of the category name and, while `lore.color-by-category` is on, of the lore line of its
   enchantments.
 

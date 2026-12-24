@@ -99,7 +99,7 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 
 | File | Content |
 | --- | --- |
-| `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info, metrics and the command names of CrazyEnchantments |
+| `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info, metrics, the command names of CrazyEnchantments and, from 0.5.0, the kit switch `kits.enabled` |
 | `categories.yml` | The tiers: Common, Rare, Legendary, Mythical and Glintwork, with the price, the rates and the color of each |
 | `groups.yml` | The sets of items an enchantment fits, such as `sword`, and the blocks the mining and farming enchantments act on |
 | `tinkerer.yml` | What the tinkerer pays for books and enchanted items |
@@ -109,6 +109,15 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 | `lang/en.yml` | Messages, menu texts, enchantment names and descriptions |
 | `enchantments/<id>.yml` | One enchantment each: 113 enchantments and the commented `example.yml`, which is switched off |
 | `received-enchantments.txt` | The names of the default enchantment files this server received |
+
+From Glintwork 0.5.0 the first start also writes the files of [kits](/docs/kits):
+
+| File | Content |
+| --- | --- |
+| `menus/kits.yml` | The layout of the kit menu and of the preview of a kit |
+| `kits/example.yml` | A commented example kit, which is switched off |
+| `received-kits.txt` | The names of the default kit files this server received |
+| `glintwork.db` | The database that keeps the waits of kits |
 
 Each default enchantment file is written once. A file you delete stays deleted, and a later version of the
 plugin adds only the files that are new. To get a deleted default back, remove its line from
@@ -181,7 +190,11 @@ Wrote the default menus/info.yml.
 Wrote the default heads.yml.
 ```
 
-On a later start only the `Loaded` line is left. It also counts the files with mistakes:
+From 0.5.0 the list also has `Wrote the default menus/kits.yml.`, `Wrote 1 default kit file.` and
+`Loaded 1 kit.`
+
+On a later start only the `Loaded` line is left, and from 0.5.0 also the one of the kits, such as `Loaded 1 kit.`
+Each also counts the files with mistakes:
 
 ```text
 Loaded 113 enchantments; 1 file has errors and was not loaded.
@@ -303,6 +316,9 @@ The success percent is the chance that the enchantment goes on the item. A book 
 and its destroy percent is the chance that the fail destroys the item. Any other fail uses up the book and
 leaves the item, and with `books.fail-takes-slot: true` (the default) it also takes one of the item's places
 for enchantments when the book is for a new enchantment.
+
+From Glintwork 0.5.0, `books.chances: false` in `config.yml` turns both percents off, so every book that may go
+on an item goes on. See [Books without chances](/docs/shop/books#books-without-chances).
 
 A player in creative mode cannot apply a book unless `books.creative` is `true` in `config.yml`.
 

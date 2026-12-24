@@ -8,6 +8,10 @@ The `menus` folder holds the layout of two menus:
 - `menus/shop.yml` places the buttons of the shop that `/glintwork` opens.
 - `menus/info.yml` places the list and the buttons of the enchantment info that `/glintwork info` opens.
 
+From Glintwork 0.5.0 the folder also holds `menus/kits.yml`, the layout of the kit menu that `/glintwork kits` opens
+and of the preview of one kit. Its keys are on [Kit files and menus/kits.yml](/docs/configuration/kits#menuskitsyml).
+It follows the rules below, except that a mistake in it never disables Glintwork.
+
 A layout file places buttons and names the item each one shows. It holds no title, name or lore: those are in the
 language files, under `gui.shop`, `gui.shop-items` and `gui.info` (see [Language](/docs/configuration/language)).
 Prices are not here either: they are in `categories.yml` and under `shop.items` in `config.yml`.
@@ -102,7 +106,9 @@ The file knows eight buttons. A button with no entry is not in the shop.
 | `tinkerer` | 43 | `GRINDSTONE` | Opens the tinkerer, which buys books and enchanted items | `glintwork.player.tinkerer` |
 | `info` | 49 | `COMPASS` | Opens the enchantment info | `glintwork.player.info` |
 
-The first five show the filler while every item they sell is switched off. The prices of their items are under
+The first five show the filler while every item they sell is switched off. From Glintwork 0.5.0, the `dust` and
+`scrambler` buttons also show the filler while `books.chances` is `false` in `config.yml`, since the shop then sells
+no dust and no scrambler. The prices of their items are under
 `shop.items` in [config.yml](/docs/configuration/config-yml), and those of lost books in
 [categories.yml](/docs/configuration/categories-yml). The name and lore of a button are under
 `gui.shop.<button>` in the language files, and the texts of the pages under `gui.shop-items`. See

@@ -1,0 +1,307 @@
+---
+title: Kit files and menus/kits.yml
+description: "Every key of a kit file in plugins/Glintwork/kits and of menus/kits.yml, with defaults, the rules a kit item follows, and what a file with a mistake does."
+---
+
+The kit files arrive in Glintwork 0.5.0: the `kits` folder, `received-kits.txt` and `menus/kits.yml` are written from 0.5.0 on, and a server on 0.4.0 reads none of them. For the menu, the waits and the commands, see [Kits](/docs/kits).
+
+Each kit is one file in `plugins/Glintwork/kits`. `menus/kits.yml` lays out the kit menu and the preview of one kit. The names and texts players read are in the language files, under `kit`, `kits`, `gui.kits` and `gui.kit-preview` (see [Language](/docs/configuration/language)).
+
+## The kits folder
+
+- **One file, one kit.** Each `.yml` file directly in `kits` is one kit. The name of the file without `.yml` is the id of the kit: lower case letters, digits and underscores, starting with a letter, at most 64 characters, such as `starter.yml`. A file with another name is a mistake that asks you to rename it.
+- **The example is written once.** The first start writes `kits/example.yml`, switched off, and logs `Wrote 1 default kit file.` `received-kits.txt` lists the kit files the server received, so a file you delete stays deleted. Remove its line from `received-kits.txt` to get it back at the next start.
+- **Reading strictly.** A key the file does not have, such as a misspelled one, is a mistake.
+- **Checking and applying.** `/glintwork validate` checks every kit file, against the enchantment files as they are on disk, and `/glintwork reload` applies the folder: changed, new and removed files.
+- **The console counts the kits** at each start and reload: `Loaded 2 kits; 1 file has errors and gives no kit.`
+
+## Keys of a kit file
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file. Leave it as it is. A file without the key is brought to the current version and saved when the kits are read. A file of a newer version than the plugin knows is not read and gives no kit |
+| `enabled` | `true` | Whether the kit is in use. A kit with `enabled: false` is not in the menu and cannot be claimed, and `/glintwork kits give` refuses it. Its waits stay |
+| `order` | `0` | Where the kit stands in the menu, 0 to 10000. Lower numbers come first, and kits with the same number go by id |
+| `cooldown` | none | The wait between two claims of one player: `0`, or one whole number followed by `s`, `m`, `h` or `d`, from `1s` to `36500d`, such as `30m`, `12h` or `7d`. Without the key, and with `0`, there is no wait. One unit only: `1d12h` is a mistake, so write `36h` |
+| `auto-equip` | `false` | Whether a helmet, chestplate, leggings or boots of the kit goes on the player where that armor slot is empty. A worn piece is never replaced: the kit piece goes to the inventory then. The example file sets `true` |
+| `icon` | a chest | The item of the kit in the menu. See [The icon](#the-icon) |
+| `items` | none | The items a claim gives, as a list. See [Items](#items) |
+| `preview-items` | none | Items the preview shows after `items`, which are never given, such as a book that one of the `commands` gives. They take the keys of `items`, and their enchantments are not checked against the rules of Glintwork |
+| `commands` | none | Commands the console runs after the items are given, as a list, in this order. `<player>` is the name of the player and `<uuid>` the id. A leading `/` is taken off, and an entry that is only a `/` is a mistake. A command that fails is named in the server log and is not undone |
+
+A kit whose `items` and `commands` are both empty is a mistake, since it gives nothing.
+
+### The icon
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `icon.material` | `chest` | The item, such as `iron_chestplate`. A name that is not an item of the server is a mistake |
+| `icon.glow` | `false` | Whether the icon has the enchanted glint. It glints only while the kit is ready for the player, or while the preview button is on |
+| `icon.item-model` | none | An item model of a resource pack, as a key such as `myserver:hero` |
+| `icon.custom-model-data` | none | The custom model data of a resource pack: one number or a list of numbers, such as `[1, 2.5]` |
+
+The name and the description on the icon come from the language files, not from this file: `kit.<id>.name` and `kit.<id>.description`.
+
+### Items
+
+Each entry of `items` is one item, with these keys:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `material` | Required, or `item` | The item, such as `iron_sword`. A name that is not an item of the server is a mistake |
+| `item` | none | In place of `material`: an item as the `/give` command writes it, for potions, dyed armor, banners and other items with components, such as `'minecraft:potion[potion_contents={potion:"minecraft:swiftness"}]'`. It may not stand beside `material`, may not be in the `serialized:` form, and may not hold Glintwork enchantments: name those under `enchantments` |
+| `amount` | `1` | How many, 1 to 2304. An amount above one stack is given as several stacks |
+| `name` | none | The name of the item, in MiniMessage, such as `"<aqua>Scout Helmet"` |
+| `lore` | none | The lore lines, a list in MiniMessage |
+| `enchantments` | none | The enchantments and their levels. See [Enchantments of an item](#enchantments-of-an-item) |
+| `flags` | none | Item flags in lower case, such as `[hide_armor_trim]`. A name that is not an item flag is a mistake, and the message suggests the closest one |
+| `trim` | none | An armor trim, as `{material: copper, pattern: coast}`, with keys of the server's trim materials and patterns. Only a helmet, a chestplate, leggings or boots takes one |
+| `item-model` | none | An item model of a resource pack, as a key such as `myserver:loaf` |
+| `custom-model-data` | none | One number or a list of numbers |
+| `head` | none | The skin of a `player_head`: exactly one of `texture`, the texture value of a skin, or `url`, the address of a skin. Only a `player_head` takes one |
+| `unbreakable` | `false` | Whether the item never loses durability |
+| `damage` | `0` | The damage the item has taken, from 0 to one below its durability. An item without durability takes no `damage` |
+| `bypass-policy` | `false` | Whether the Glintwork enchantments of this item are given as written, past the rules below |
+
+A name or a lore line with an old colour code, the section sign, is a mistake: write colours as tags such as `<red>`. See [MiniMessage](/docs/configuration/language#minimessage).
+
+### Enchantments of an item
+
+```yaml title="plugins/Glintwork/kits/starter.yml"
+items:
+  - material: diamond_sword
+    enchantments:
+      minecraft:sharpness: 3
+      viper: {min: 1, max: 2}
+      lifesteal: {min: 0, max: 1}
+```
+
+- **The key.** A Glintwork enchantment is named by its id, the name of its file. A vanilla enchantment is named by its key with the namespace, such as `minecraft:sharpness`. A key that is neither is a mistake. A vanilla name without `minecraft:`, such as `sharpness`, is a mistake whose message names the key to write.
+- **One level.** A whole number from 1 to 255. `0` is a mistake, since it adds nothing.
+- **A drawn level.** `{min, max}`, both from 0 to 255, with `min` not above `max`. The level is drawn anew at each claim, each number as likely as the others. A `min` of 0 means the claim may add nothing. A `max` of 0 is a mistake.
+- **A switched-off enchantment.** A Glintwork enchantment whose file has `enabled: false` is a warning, not a mistake: `items[0].enchantments.<id> is switched off, so claims leave it out.` The preview does not list it either.
+
+**The rules of Glintwork.** The Glintwork enchantments of each entry of `items` are checked when the file is read, as if they went on a new item in the order of the file, each at its highest level: the item groups of the enchantment, conflicts in both directions, the highest level of the enchantment, and the limit of enchantments a new item holds under `config.yml`. Vanilla enchantments are checked only to exist, and count toward the limit while `enchanting.count-vanilla` is on. An entry that breaks a rule is a mistake whose line names the rule, such as:
+
+```text
+kits/starter.yml: items[0].enchantments.viper gives up to level 9, above the highest level 3 of viper; lower it, or set bypass-policy: true on this item to give it as written.
+```
+
+With `bypass-policy: true` on the entry, the enchantments are given as written. The console then says at each start and reload which rules the kit sets aside, as in `Kit starter: bypass-policy sets aside the highest level of viper on 1 item.`, and `/glintwork diagnostics` counts such kits under Kits. `preview-items` are never checked against the rules.
+
+**The slots of a kit.** A kit that needs more than the 36 slots of an inventory is a mistake, since it can never be claimed. Each stack counts one slot. With `auto-equip: true`, the first single helmet, chestplate, leggings and boots do not count.
+
+### The example file
+
+The shipped `kits/example.yml`, without its comments:
+
+```yaml title="plugins/Glintwork/kits/example.yml"
+config-version: 1
+enabled: false
+order: 0
+cooldown: 12h
+auto-equip: true
+
+icon:
+  material: iron_chestplate
+  glow: true
+
+items:
+  - material: iron_helmet
+    name: "<aqua>Scout Helmet"
+    lore:
+      - "<gray>Light, and good under water."
+    enchantments:
+      minecraft:protection: 2
+      minecraft:respiration: {min: 1, max: 3}
+      glowing: {min: 0, max: 1}
+    trim: {material: copper, pattern: coast}
+    flags: [hide_armor_trim]
+  - material: iron_chestplate
+    name: "<aqua>Scout Chestplate"
+    enchantments:
+      overload: {min: 1, max: 3}
+    unbreakable: true
+  - material: iron_boots
+    name: "<aqua>Scout Boots"
+    enchantments:
+      minecraft:feather_falling: 2
+      gears: {min: 1, max: 2}
+  - material: iron_sword
+    damage: 40
+  - material: bread
+    amount: 16
+
+preview-items:
+  - material: enchanted_book
+    name: "<yellow>A Gears II book"
+
+commands:
+  - "glintwork book gears 2 1 <player>"
+```
+
+### Example: a starter kit without a wait
+
+```yaml title="plugins/Glintwork/kits/starter.yml"
+config-version: 1
+order: 1
+auto-equip: true
+
+icon:
+  material: stone_sword
+
+items:
+  - material: leather_chestplate
+  - material: stone_sword
+  - material: stone_pickaxe
+    enchantments:
+      minecraft:efficiency: 1
+  - material: cooked_beef
+    amount: 8
+```
+
+```yaml title="plugins/Glintwork/lang/en.yml"
+kit:
+  starter:
+    name: "Starter Kit"
+    description:
+      - "Tools for the first night."
+```
+
+Without `cooldown` a player can claim it as often as the kit permission `glintwork.kit.starter` allows.
+
+## A kit file with a mistake
+
+| When | What happens |
+| --- | --- |
+| When the server starts | The kit is left out and the other kits load. The console names each mistake with its file and key. Glintwork stays enabled |
+| At `/glintwork reload` | The kit is withdrawn until the file is fixed: unlike an enchantment file, a kit file does not keep its last working version. The console says `The kit <id> is withdrawn until kits/<id>.yml is fixed.`, and the reload answers `A kit file with errors gives no kit. Withdrawn until the file is fixed: <kits>.` |
+| When the file is deleted | At the next reload the kit is removed: `The kit <id> is removed, because its file is gone.` |
+| When the `kits` folder cannot be read at the start | There is no kit until a reload reads the folder. At a reload, the kits in effect stay |
+
+A withdrawn or removed kit is not in the menu, and `/glintwork kits give`, `claim` and `reset` refuse it. For a kit the last reload withdrew they answer `The file of the kit <kit> has a mistake, so the kit is not in use. /glintwork validate names the mistake.` From the next reload on, and for a kit whose file had a mistake when the server started, they answer `There is no kit named <kit>.` until the file is fixed. The waits of players stay in `glintwork.db`, so a kit that comes back has them again. A file that is not valid YAML gives one line for the whole file. `/glintwork validate` lists every mistake and warning of the kit files, each line starting with `kits/` and the file name.
+
+A reload also checks the kits against the enchantment files it puts in effect. Lowering the `max-level` of an enchantment, or deleting its file, can withdraw a kit that gives it; run `/glintwork validate` after such an edit.
+
+## menus/kits.yml
+
+`menus/kits.yml` places the list of kits and the buttons of the kit menu, under its top keys, and those of the preview of one kit, under `preview`. It follows the rules of the other menu files (see [Menus](/docs/configuration/menus)): slots count from 0 at the top left, 9 to a row, each button needs its own slot outside the list, an item is the name of an item such as `PAPER`, and a key or a button the file does not have is a mistake whose message suggests the closest name.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `config-version` | `1` | The layout version of the file. Leave it as it is |
+| `rows` | `4` | The number of rows of the list of kits, 1 to 6. Required |
+| `filler` | `GRAY_STAINED_GLASS_PANE` | The item in every slot that holds nothing else. Required |
+| `list.slots` | 14 slots | The slots the kits fill, in order. Required, with each slot listed once and inside the menu |
+| `list.empty-slot` | `13` | The slot that says there is no kit. It must be one of `list.slots`. Without the key, an empty list shows nothing |
+| `list.empty-item` | `PAPER` | The item of that slot |
+| `buttons.<button>.slot` | See below | The slot of the button. Required in an entry |
+| `buttons.<button>.material` | See below | The item of the button. Required in an entry |
+| `preview` | See below | The layout of the preview of one kit, with the same keys: `rows`, `filler`, `list` and `buttons`. Required |
+
+A button with no entry is not shown.
+
+### Buttons of the list
+
+| Button | Slot | Material | What it does |
+| --- | --- | --- | --- |
+| `previous-page` | 28 | `ARROW` | Turns to the page before |
+| `preview` | 30 | `SPYGLASS` | Switches a left click on a kit between claiming it and showing its preview |
+| `close` | 32 | `BARRIER` | Closes the menu |
+| `next-page` | 34 | `ARROW` | Turns to the next page |
+| `back` | none | | Known to the file, but the list opens only from `/glintwork kits` and `/gkitz`, so it has no menu to return to. The shipped file has no entry |
+
+### The preview
+
+| Key | Default |
+| --- | --- |
+| `preview.rows` | `6` |
+| `preview.filler` | `GRAY_STAINED_GLASS_PANE` |
+| `preview.list.slots` | 21 slots, the middle of the second, third and fourth rows |
+| `preview.list.empty-slot` | `22` |
+| `preview.list.empty-item` | `PAPER` |
+
+| Button | Slot | Material | What it does |
+| --- | --- | --- | --- |
+| `back` | 45 | `ARROW` | Returns to the list of kits |
+| `previous-page` | 48 | `ARROW` | Turns to the page before |
+| `claim` | 49 | `LIME_DYE` | Claims the kit shown |
+| `next-page` | 50 | `ARROW` | Turns to the next page |
+| `close` | 53 | `BARRIER` | Closes the menu |
+
+### A mistake in menus/kits.yml
+
+A mistake in this file never disables Glintwork.
+
+- **When the server starts**, the kit menu stays closed until the mistake is fixed and `/glintwork reload` is run. The log says `menus/kits.yml has a mistake, so the kit menu is off until it is fixed and /glintwork reload is run:` with the mistake, and `/glintwork kits` answers players `Kits cannot be claimed right now. Tell an admin.` `/glintwork kits give`, `claim` and `reset` keep working.
+- **At a reload**, a file with a mistake is not applied and the menus keep their last layout. The reload answers that a file has errors.
+- **A file that does not exist** is written again from the plugin jar at the next start or reload.
+
+`/glintwork validate` checks the file, and `/glintwork diagnostics` holds its text and the text of every kit file.
+
+### Shipped file
+
+The shipped file, without its comments:
+
+```yaml title="plugins/Glintwork/menus/kits.yml"
+config-version: 1
+
+rows: 4
+filler: GRAY_STAINED_GLASS_PANE
+
+list:
+  slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
+  empty-slot: 13
+  empty-item: PAPER
+
+buttons:
+  previous-page:
+    slot: 28
+    material: ARROW
+  preview:
+    slot: 30
+    material: SPYGLASS
+  close:
+    slot: 32
+    material: BARRIER
+  next-page:
+    slot: 34
+    material: ARROW
+
+preview:
+  rows: 6
+  filler: GRAY_STAINED_GLASS_PANE
+  list:
+    slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
+    empty-slot: 22
+    empty-item: PAPER
+  buttons:
+    back:
+      slot: 45
+      material: ARROW
+    previous-page:
+      slot: 48
+      material: ARROW
+    claim:
+      slot: 49
+      material: LIME_DYE
+    next-page:
+      slot: 50
+      material: ARROW
+    close:
+      slot: 53
+      material: BARRIER
+```
+
+## Texts of the kits
+
+| Key | What it holds |
+| --- | --- |
+| `kit.<id>.name` | The name of the kit. A kit without one shows its id in title case, with each `_` as a space |
+| `kit.<id>.description` | The lines under the name on the icon, a list. A kit without one has none |
+| `kits` | What a player reads about a claim, such as `kits.claimed` and the refusals under `kits.refused` |
+| `gui.kits` | The title, the lines of each state of a kit, the preview button and the empty slot of the list |
+| `gui.kit-preview` | The title, the enchantment and amount lines, the claim button and the empty slot of the preview |
+| `command.kits` | The answers of `/glintwork kits give`, `claim` and `reset` |
+
+See [Language](/docs/configuration/language).

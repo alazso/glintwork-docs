@@ -102,6 +102,25 @@ fails without destroying it on 9. See [Enchantment books and lost books](/docs/s
 | `books.upgrade-destroy` | `enchantment` | What a raise loses when it destroys: `enchantment` (the item stays, without that enchantment) or `item` |
 | `books.fail-takes-slot` | `true` | Whether a fail that does not destroy takes one place of the item's limit, for a book of a new enchantment. The player is told, with the places left, and the category buttons of the shop say so while it is on. A raise that fails never takes a place |
 | `books.creative` | `false` | Whether a player in creative mode may apply a book |
+| `books.chances` | `true` | From Glintwork 0.5.0. Whether books have a success percent and a destroy percent. `false` turns both off: every book that may go on an item goes on and never destroys, and no percent shows on a book, in a menu or in a message. A `config.yml` without the key reads as `true` |
+
+### books.chances
+
+```yaml title="plugins/Glintwork/config.yml"
+books:
+  chances: false
+```
+
+The key arrives in Glintwork 0.5.0. `/glintwork reload` applies it. While it is `false`:
+
+- The limit of an item, conflicts, the item groups, the highest level and `glintwork.enchant.<id>` still refuse a book.
+- A new book is stored with 100 success and 0 destroy: a shop book, the book of a lost book, the book of a black scroll and a `/glintwork book` given without percents. A book the blacksmith makes from two books stores the lower success of the two and the higher destroy of those that can fail. `/glintwork book` with percents stores the percents typed.
+- A book that exists already keeps its stored percents, hidden. They count again when the key is set back to `true`.
+- The shop sells no success, destroy or mystery dust and no scrambler. The tinkerer takes no book while `books.reward` in `tinkerer.yml` is `mystery-dust`, and the console warns about it.
+- Dust and scramblers that players hold do nothing: a click with one is refused and nothing is taken. `/glintwork dust` and `/glintwork scrambler` still give them.
+- `books.fail-takes-slot`, `books.upgrade-destroy` and the white scroll have nothing to act on, since no book fails.
+
+See [Books without chances](/docs/shop/books#books-without-chances) for what players see.
 
 ## lost-books
 
@@ -130,6 +149,9 @@ dust. See [Dust](/docs/shop/dust).
 The three shares are parts of their sum: 40, 40 and 20 are 40 percent success dust, 40 percent destroy dust and
 20 percent failed dust. At least one of the three must be above 0.
 
+From Glintwork 0.5.0, while `books.chances` is `false`, the shop sells no dust and a click with dust is refused, so
+these keys have no effect. See [books.chances](#bookschances).
+
 ## scrolls
 
 A white scroll protects the item from the next book that would destroy it or take an enchantment off it. A black
@@ -152,6 +174,9 @@ scrolls:
     destroy: {min: 5, max: 20}
 ```
 
+From Glintwork 0.5.0, while `books.chances` is `false`, the book of a black scroll is stored with 100 success and 0
+destroy, and `scrolls.black` is not drawn from. See [books.chances](#bookschances).
+
 ## scrambler
 
 The scrambler gives an enchantment book a new success and a new destroy percent, drawn from the ranges in
@@ -162,6 +187,9 @@ changes at the click.
 | --- | --- | --- |
 | `scrambler.animation` | `true` | Whether a menu then shows a few drawn rates before it lands on the new ones. The menu only shows the book: closing it or leaving the server changes nothing |
 | `scrambler.animation-ticks` | `30` | How long the animation runs, in ticks (20 ticks are one second), 2 to 200 |
+
+From Glintwork 0.5.0, while `books.chances` is `false`, the shop sells no scrambler and a click with one is refused,
+so these keys have no effect. See [books.chances](#bookschances).
 
 ## protection-crystals
 
@@ -266,6 +294,21 @@ The enchantment info that `/glintwork info`, `/glintwork list` and the info menu
 | --- | --- | --- |
 | `info.book-right-click` | `true` | Whether a right click with an enchantment book in the hand tells the player in chat what its enchantment does. The click changes nothing: the book is not used, and a block that answers a click still gets it |
 
+## kits
+
+Kits, claimed from the kit menu of `/glintwork kits`. The section arrives in Glintwork 0.5.0. A `config.yml`
+without it has kits on. The kits themselves are files in the `kits` folder. See [Kits](/docs/kits) and
+[Kit files and menus/kits.yml](/docs/configuration/kits).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `kits.enabled` | `true` | Whether players can open the kit menu and claim kits, also through `/glintwork kits claim`. `/glintwork kits give` and `/glintwork kits reset` work either way. `/glintwork reload` applies it |
+
+```yaml title="plugins/Glintwork/config.yml"
+kits:
+  enabled: true
+```
+
 ## import
 
 The command names of CrazyEnchantments, for a server that moved from it. A `config.yml` written before 0.4.0 does
@@ -274,7 +317,7 @@ the server.
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `import.ce-aliases` | `false` | Whether the command names of CrazyEnchantments run Glintwork commands. `/ce`, `/enchanter` and `/crazyenchantments` run `/glintwork`, with the arguments in the order CrazyEnchantments 2.9.0 took them. `/tinkerer` and `/tinker` open the tinkerer, and `/blacksmith`, `/bsmith` and `/bs` open the blacksmith |
+| `import.ce-aliases` | `false` | Whether the command names of CrazyEnchantments run Glintwork commands. `/ce`, `/enchanter` and `/crazyenchantments` run `/glintwork`, with the arguments in the order CrazyEnchantments 2.9.0 took them. `/tinkerer` and `/tinker` open the tinkerer, and `/blacksmith`, `/bsmith` and `/bs` open the blacksmith. From 0.5.0, `/gkitz` opens the kit menu, `/gkitz give` claims a kit with every check and `/gkitz reset` ends a wait |
 
 ```yaml title="plugins/Glintwork/config.yml"
 import:
@@ -299,6 +342,8 @@ another plugin has:
 /ce, /enchanter, /crazyenchantments, /tinkerer, /tinker, /blacksmith, /bsmith run Glintwork commands (import.ce-aliases).
 Another plugin has /bs, so import.ce-aliases leaves it alone.
 ```
+
+From 0.5.0 the first line also names `/gkitz`, at its end. See [The kit name](/docs/commands#the-kit-name).
 
 See [Commands and permissions](/docs/commands) for the commands and
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) for the import.
