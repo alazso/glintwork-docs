@@ -57,9 +57,9 @@ With the shipped file:
 | `mystery-dust` | The amount in mystery dust, each of `mystery-dust-percent`. Books only (see [Dust](/docs/shop/dust)) |
 | `currency` | The amount in the currency of the `currency` key |
 
-From Glintwork 0.5.0, no mystery dust is handed out while `books.chances` is `false` in `config.yml`. With
-`books.reward: mystery-dust` the tinkerer then takes no book, and the console says so at the start, at each reload
-and in `/glintwork validate`:
+No mystery dust is handed out while `books.chances` is `false` in `config.yml`. With `books.reward: mystery-dust`
+the tinkerer then takes no book, and the server log warns about it at the start and at each reload, and so does
+`/glintwork validate`:
 
 ```text
 tinkerer.yml: books.reward is mystery-dust, and no mystery dust is handed out while books.chances is false in config.yml, so the tinkerer takes no book. Set books.reward to xp-bottle or currency.
@@ -160,8 +160,8 @@ items:
 ```
 
 Every book pays one mystery dust of 30 percent, and a Viper book pays one more for each of its levels. An
-enchanted item pays 50 of the economy's money for each level it holds, and 200 for Mending. From Glintwork 0.5.0,
-while `books.chances` is `false` in `config.yml`, this tinkerer takes no book and still buys enchanted items.
+enchanted item pays 50 of the economy's money for each level it holds, and 200 for Mending. While `books.chances`
+is `false` in `config.yml`, this tinkerer takes no book and still buys enchanted items.
 
 ## The CrazyEnchantments import
 

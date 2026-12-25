@@ -63,8 +63,7 @@ import reads its files.
 While CrazyEnchantments is installed, Glintwork stands by and does nothing (see
 [Standby](#standby-while-crazyenchantments-is-installed)).
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments) covers the rest of the switch: the
-import of your settings (from 0.5.0 also of your kits and their running waits), the command names and the
-permissions.
+import of your settings, of your kits and of their running waits, the command names and the permissions.
 
 </Step>
 <Step>
@@ -100,22 +99,17 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 
 | File | Content |
 | --- | --- |
-| `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info, metrics, the command names of CrazyEnchantments and, from 0.5.0, the kit switch `kits.enabled` |
+| `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info, metrics, the command names of CrazyEnchantments and the kit switch `kits.enabled` |
 | `categories.yml` | The tiers: Common, Rare, Legendary, Mythical and Glintwork, with the price, the rates and the color of each |
 | `groups.yml` | The sets of items an enchantment fits, such as `sword`, and the blocks the mining and farming enchantments act on |
 | `tinkerer.yml` | What the tinkerer pays for books and enchanted items |
 | `heads.yml` | The heads Headless and Decapitation drop, by the entity killed, with their odds |
 | `menus/shop.yml` | The layout of the shop: rows, filler and the slot and item of each button |
 | `menus/info.yml` | The layout of the enchantment info menu |
-| `lang/en.yml` | Messages, menu texts, enchantment names and descriptions |
+| `menus/kits.yml` | The layout of the [kit](/docs/kits) menu and of the preview of a kit |
+| `lang/en.yml` | Messages, menu texts, enchantment names and descriptions, and the names and descriptions of kits |
 | `enchantments/<id>.yml` | One enchantment each: 113 enchantments and the commented `example.yml`, which is switched off |
 | `received-enchantments.txt` | The names of the default enchantment files this server received |
-
-From Glintwork 0.5.0 the first start also writes the files of [kits](/docs/kits):
-
-| File | Content |
-| --- | --- |
-| `menus/kits.yml` | The layout of the kit menu and of the preview of a kit |
 | `kits/example.yml` | A commented example kit, which is switched off |
 | `received-kits.txt` | The names of the default kit files this server received, and of the kit files an import of CrazyEnchantments wrote or found already holding the kit |
 | `glintwork.db` | The database that keeps the waits of kits, and the ones an import of CrazyEnchantments takes from its `Data.yml` |
@@ -125,6 +119,11 @@ plugin adds only the files that are new. To get a deleted default back, remove i
 `received-enchantments.txt` and restart the server. See
 [Enchantments that arrive with an update](#enchantments-that-arrive-with-an-update) for what an update to 0.4.0
 brings.
+
+A server that updates from 0.4.0 gets `menus/kits.yml`, `kits/example.yml`, `received-kits.txt` and `glintwork.db`
+at the first start after the update. It keeps its `menus/info.yml`, which shows the new buttons of
+[the held item](/docs/shop/enchantment-info#the-held-item) once they are added under `buttons` and
+`/glintwork reload` runs, and the new texts are added to its `lang/en.yml`.
 
 More entries appear later, when they are needed:
 
@@ -189,20 +188,21 @@ Wrote the default menus/shop.yml.
 Wrote the default tinkerer.yml.
 Wrote the default menus/info.yml.
 Wrote the default heads.yml.
+Wrote the default menus/kits.yml.
+Wrote 1 default kit file.
+Loaded 1 kit.
 ```
 
-From 0.5.0 the list also has `Wrote the default menus/kits.yml.`, `Wrote 1 default kit file.` and
-`Loaded 1 kit.`
-
-On a later start only the `Loaded` line is left, and from 0.5.0 also the one of the kits, such as `Loaded 1 kit.`
+On a later start only the two `Loaded` lines are left, such as `Loaded 114 enchantments.` and `Loaded 1 kit.`
 Each also counts the files with mistakes:
 
 ```text
 Loaded 113 enchantments; 1 file has errors and was not loaded.
 ```
 
-Each mistake has a line of its own above it, which names the file. After an update that adds messages,
-the console says how many were added to `lang/en.yml`.
+Each mistake has a line of its own above it, which names the file. A kit whose `bypass-policy` sets a rule aside
+also gets a line at each load, as in `Kit <id>: bypass-policy sets aside the highest level of <enchantment> on 1 item.`
+After an update that adds messages, the console says how many were added to `lang/en.yml`.
 
 If `config.yml` or another settings file cannot be read at the start, Glintwork disables itself and says why:
 
@@ -318,8 +318,8 @@ and its destroy percent is the chance that the fail destroys the item. Any other
 leaves the item, and with `books.fail-takes-slot: true` (the default) it also takes one of the item's places
 for enchantments when the book is for a new enchantment.
 
-From Glintwork 0.5.0, `books.chances: false` in `config.yml` turns both percents off, so every book that may go
-on an item goes on. See [Books without chances](/docs/shop/books#books-without-chances).
+`books.chances: false` in `config.yml` turns both percents off, so every book that may go on an item goes on,
+and no percent shows on a book. See [Books without chances](/docs/shop/books#books-without-chances).
 
 A player in creative mode cannot apply a book unless `books.creative` is `true` in `config.yml`.
 
@@ -338,7 +338,8 @@ and wear, and `/glintwork inspect <player>` does the same for another player. Bo
 <Callout type="info" title="Skip the dice while you test">
 An operator can make a book with fixed rates (permission `glintwork.admin.book`):
 `/glintwork book <enchantment> <level> <amount> <player> <success> <destroy>`. For example,
-`/glintwork book viper 3 1 Steve 100 0` gives the player Steve one Viper III book that always succeeds.
+`/glintwork book viper 3 1 Steve 100 0` gives the player Steve one Viper III book that always succeeds. The book
+stores the percents you type also while `books.chances` is `false`.
 `/glintwork add <enchantment> <level>` (permission `glintwork.admin.add`) puts an enchantment on the held item
 without a book.
 </Callout>

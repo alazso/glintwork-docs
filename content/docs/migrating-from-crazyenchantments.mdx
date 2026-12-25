@@ -6,8 +6,8 @@ description: "How to switch a server from CrazyEnchantments to Glintwork: what G
 Glintwork replaces CrazyEnchantments on the same server. The switch has three parts, and they work in different ways:
 
 - **Items need no conversion.** Glintwork reads the data CrazyEnchantments stored on books, enchanted items, dust, scrolls and crystals wherever those items turn up. No command is involved and nothing is scanned. When Glintwork changes such an item, it keeps the CrazyEnchantments data in step, so CrazyEnchantments can be put back until you choose to [finalize](#mirror-mode-and-finalize).
-- **Settings are imported by a command.** `/glintwork import crazyenchantments` reads `config.yml`, `Enchantments.yml`, `Enchantment-Types.yml`, `BlockList.yml` and `Tinker.yml` in `plugins/CrazyEnchantments` and carries the values you edited over to the files of Glintwork. From Glintwork 0.5.0 it also imports `GKitz.yml`, writing each of its kits as a [kit file](/docs/kits) of Glintwork, and the kit cooldowns of `Data.yml` that still run, as the waits of those kits. It shows a preview first and changes nothing until you add `apply`. Each run writes its full report to a file. `HeadMap.yml` and `Messages.yml` are not imported, and in 0.4.0 neither are `GKitz.yml` and `Data.yml`. The report has a section for each.
-- **Command names and permissions follow on request.** `/ce`, `/tinkerer` and `/blacksmith`, and from Glintwork 0.5.0 `/gkitz`, can run Glintwork commands, and `/glintwork import crazyenchantments permissions` lists the Glintwork permission that stands for each permission of CrazyEnchantments.
+- **Settings are imported by a command.** `/glintwork import crazyenchantments` reads `config.yml`, `Enchantments.yml`, `Enchantment-Types.yml`, `BlockList.yml` and `Tinker.yml` in `plugins/CrazyEnchantments` and carries the values you edited over to the files of Glintwork. It also imports `GKitz.yml`, writing each of its kits as a [kit file](/docs/kits) of Glintwork, and the kit cooldowns of `Data.yml` that still run, as the waits of those kits. It shows a preview first and changes nothing until you add `apply`. Each run writes its full report to a file. `HeadMap.yml` and `Messages.yml` are not imported, and the report has a section for each.
+- **Command names and permissions follow on request.** `/ce`, `/tinkerer`, `/blacksmith` and `/gkitz` can run Glintwork commands, and `/glintwork import crazyenchantments permissions` lists the Glintwork permission that stands for each permission of CrazyEnchantments.
 
 Glintwork ships an enchantment for each of the 105 enchantment keys of CrazyEnchantments 2.9.0. See the [enchantment list](/docs/enchantments). It also ships eight enchantments of its own, which CrazyEnchantments does not have, in a category of their own, `glintwork`. See [Glintwork originals](/docs/enchantments/originals). The import leaves that category, its shop button and its enchantments as they are.
 
@@ -17,7 +17,7 @@ Glintwork and CrazyEnchantments would act on the same items. When the CrazyEncha
 
 ## Recommended sequence
 
-The steps from "Preview the import" on need Glintwork 0.4.0 or later.
+The steps from "Preview the import" on need Glintwork 0.4.0 or later, and the kit steps 0.5.0 or later. A server that ran the import on 0.4.0 gets its kits and their waits from one more import: see [Running the import again](#running-the-import-again).
 
 <Steps>
 
@@ -87,7 +87,7 @@ The preview shows every change an import would make, and everything it leaves ou
 /glintwork import crazyenchantments apply
 ```
 
-Each file of Glintwork that changes is first copied to `plugins/Glintwork/backups/import`. The `apply` also sets `import.ce-aliases` to `true` in the `config.yml` of Glintwork, so that `/ce`, `/tinkerer` and `/blacksmith` run Glintwork commands after the next restart. If it could not set the key, a line of the report says `import.ce-aliases is not set`. From 0.5.0 it also writes a kit file in `plugins/Glintwork/kits` for each kit of `GKitz.yml`, and it never replaces a kit file that is there. It also puts the kit cooldowns of `Data.yml` that still run into `glintwork.db`, with the end each one had, where they count at once. See [GKitz.yml](#gkitzyml) and [Data.yml](#datayml). It writes a report file of its own.
+Each file of Glintwork that changes is first copied to `plugins/Glintwork/backups/import`. The `apply` also sets `import.ce-aliases` to `true` in the `config.yml` of Glintwork, so that `/ce`, `/tinkerer` and `/blacksmith` run Glintwork commands after the next restart. If it could not set the key, a line of the report says `import.ce-aliases is not set`. It also writes a kit file in `plugins/Glintwork/kits` for each kit of `GKitz.yml`, and it never replaces a kit file that is there. It also puts the kit cooldowns of `Data.yml` that still run into `glintwork.db`, with the end each one had, where they count at once. See [GKitz.yml](#gkitzyml) and [Data.yml](#datayml). It writes a report file of its own.
 
 The answer ends with what to do next. After an `apply` that changed files and turned `import.ce-aliases` on, these are its last two lines, and the next two steps follow them:
 
@@ -102,7 +102,7 @@ Restart the server without CrazyEnchantments to put import.ce-aliases in effect.
 
 ### Reload and check
 
-Run `/glintwork reload` to put the changed files in effect, then `/glintwork validate` to list any mistake in the files. Set by hand what the report named, and open the shop to check prices, categories and buttons. From 0.5.0 the reload also loads the kit files the import wrote: open `/glintwork kits` to check them. From 0.5.0 the waits the `apply` took from `Data.yml` count already, without the reload. If the report asked you to fix something first, fix it, reload and import again. See [Troubleshooting](/docs/troubleshooting) for the commands that explain why something does not work.
+Run `/glintwork reload` to put the changed files in effect, then `/glintwork validate` to list any mistake in the files. Set by hand what the report named, and open the shop to check prices, categories and buttons. The reload also loads the kit files the import wrote: open `/glintwork kits` to check them. The waits the `apply` took from `Data.yml` count already, without the reload. If the report asked you to fix something first, fix it, reload and import again. See [Troubleshooting](/docs/troubleshooting) for the commands that explain why something does not work.
 
 </Step>
 
@@ -113,12 +113,12 @@ Run `/glintwork reload` to put the changed files in effect, then `/glintwork val
 `import.ce-aliases` is read when the server starts, so the `apply` that turned it on ended with the restart line. Restart the server, still without the CrazyEnchantments jar. The console then names the commands Glintwork took:
 
 ```text
-[Glintwork] /ce, /enchanter, /crazyenchantments, /tinkerer, /tinker, /blacksmith, /bsmith, /bs run Glintwork commands (import.ce-aliases).
+[Glintwork] /ce, /enchanter, /crazyenchantments, /tinkerer, /tinker, /blacksmith, /bsmith, /bs, /gkitz run Glintwork commands (import.ce-aliases).
 ```
 
-A name another plugin has stays with that plugin. To keep the old names off, set `import.ce-aliases` to `false` before the restart. The restart also shows the shop button of a category the import added, and puts an imported `metrics.enabled` in effect. From 0.5.0 it also lets a command of an imported kit that calls `/ce`, such as `ce book ...`, run the Glintwork command. See [Command names](#command-names).
+A name another plugin has stays with that plugin. To keep the old names off, set `import.ce-aliases` to `false` before the restart. The restart also shows the shop button of a category the import added, and puts an imported `metrics.enabled` in effect. It also lets a command of an imported kit that calls `/ce`, such as `ce book ...`, run the Glintwork command. See [Command names](#command-names).
 
-From 0.5.0, if you ran an `apply` while CrazyEnchantments was still on the server, its report has a note that `Data.yml` may miss the waits of players who were online. Now that CrazyEnchantments is removed and the server restarted, run `/glintwork import crazyenchantments apply` once more, so those waits are carried over too. It takes no wait it took before, but it runs the whole import again: run the preview first, and if you set `import.ce-aliases` to `false`, set it to `false` again after this `apply`. See [While CrazyEnchantments runs](#while-crazyenchantments-runs).
+If you ran an `apply` while CrazyEnchantments was still on the server, its report has a note that `Data.yml` may miss the waits of players who were online. Now that CrazyEnchantments is removed and the server restarted, run `/glintwork import crazyenchantments apply` once more, so those waits are carried over too. It takes no wait it took before, but it runs the whole import again: run the preview first, and if you set `import.ce-aliases` to `false`, set it to `false` again after this `apply`. See [While CrazyEnchantments runs](#while-crazyenchantments-runs).
 
 </Step>
 
@@ -146,7 +146,7 @@ Test as a player who is not an operator, so that the permissions are part of the
 - Put a book on an item CrazyEnchantments enchanted, and use the item.
 - Sell an item to the tinkerer, and combine two books at the blacksmith.
 - Use dust, a scroll and a crystal that came from CrazyEnchantments.
-- From 0.5.0, claim an imported kit from `/glintwork kits`. A player needs `glintwork.kit.<id>` for it. A wait carried over from `Data.yml` shows its time left on a kit with a `cooldown`.
+- Claim an imported kit from `/glintwork kits`. A player needs `glintwork.kit.<id>` for it. A wait carried over from `Data.yml` shows its time left on a kit with a `cooldown`.
 
 When an enchantment does not run, `/glintwork explain <player> <enchantment>` says why. Until a finalize, CrazyEnchantments can still be put back. See [Going back before a finalize](#going-back-before-a-finalize).
 
@@ -185,7 +185,7 @@ CrazyEnchantments reads the current state of every enchanted item and book, with
 - Enchantments only Glintwork has are stored in its own format and do nothing in CrazyEnchantments.
 - Dust, scrolls, lost books, scramblers, crystals and bottles that Glintwork made hold no CrazyEnchantments data, so CrazyEnchantments reads them as plain items.
 - What players paid in the shop of Glintwork stays paid.
-- From 0.5.0, the waits of kits claimed in Glintwork. Glintwork never writes `Data.yml`, so CrazyEnchantments 2.8.1 gets back only the waits it wrote there itself, and 2.9.0 none, since it never reads them back.
+- The waits of kits claimed in Glintwork. Glintwork never writes `Data.yml`, so CrazyEnchantments 2.8.1 gets back only the waits it wrote there itself, and 2.9.0 none, since it never reads them back.
 
 This is a fallback for item state, not a rollback. For everything as it was, restore the backup of the first step. After a finalize, restoring a backup is the only way back.
 
@@ -197,7 +197,7 @@ Glintwork checks for a loaded plugin named `CrazyEnchantments` when it starts, w
 - No item is changed. Every command that gives or changes an item answers with the standby message, and nothing can be bought or exchanged in the shop.
 - Books, lost books, dust, scrolls, scramblers, crystals and bottles in the format of Glintwork still cannot be placed, thrown, eaten or fired by a dispenser, so the game does not use them up. Items in the CrazyEnchantments format are left to CrazyEnchantments.
 - `/glintwork inspect`, `/glintwork explain` and `/glintwork status` still work. `inspect` and `explain` print the standby message first and then their report.
-- The preview, `apply` and `permissions` of `/glintwork import crazyenchantments` still work, since they touch files and no item. You can preview an import while CrazyEnchantments still runs. From 0.5.0 such an import notes that `Data.yml` may miss the waits of players who are online: see [While CrazyEnchantments runs](#while-crazyenchantments-runs).
+- The preview, `apply` and `permissions` of `/glintwork import crazyenchantments` still work, since they touch files and no item. You can preview an import while CrazyEnchantments still runs. Such an import notes that `Data.yml` may miss the waits of players who are online: see [While CrazyEnchantments runs](#while-crazyenchantments-runs).
 - `/glintwork import finalize` is refused, and `import.ce-aliases` does nothing: the command names stay with CrazyEnchantments.
 
 The console prints two lines when standby starts:
@@ -244,7 +244,7 @@ While Glintwork runs, it also keeps these items from being used up as the plain 
 
 A book keeps its two rates, and Glintwork rolls them in the order CrazyEnchantments does: success first, and only a book that fails can destroy, with its destroy percent. A book with 90 success and 10 destroy adds its enchantment on 90 of 100 uses and destroys the item on 1. A rate stored above 100 or below 0 counts as 100 or 0, and the stored value stays until Glintwork changes the book.
 
-From Glintwork 0.5.0, while `books.chances` is `false` in `config.yml`, a CrazyEnchantments book also always goes on and shows no percent. Its stored rates stay and count again when the key is set back to `true`. See [Books without chances](/docs/shop/books#books-without-chances).
+While `books.chances` is `false` in `config.yml`, a CrazyEnchantments book also always goes on and shows no percent. Glintwork writes its lore again without the percents: for the players online at `/glintwork reload`, and when the holder joins, opens a container or a menu, closes an inventory, or picks up or selects a book. Its CrazyEnchantments data and its stored rates stay, and the rates count and show again when the key is set back to `true`. See [Books without chances](/docs/shop/books#books-without-chances).
 
 ### How enchantment names map
 
@@ -264,7 +264,7 @@ A stored level below 1 is not read, and enchantment data that is not in the form
 
 ### What happens when Glintwork changes an item
 
-- **Unchanged items stay unchanged.** As long as Glintwork does not write to an item, the item is exactly as CrazyEnchantments left it.
+- **Unchanged items stay unchanged.** As long as Glintwork does not write to an item, the item is exactly as CrazyEnchantments left it. While `books.chances` is `false`, Glintwork writes the lore of a book: see [Book rates](#book-rates).
 - **Both formats are kept in step.** From the first start that finds a `plugins/CrazyEnchantments` folder, every change Glintwork makes to an item (an added, raised or removed enchantment, used up protection, the rates of a book) is also written in the CrazyEnchantments form. Glintwork remembers this in `plugins/Glintwork/crazyenchantments.state`, so it stays on after the folder is gone. Enchantments only Glintwork has are stored in its own format and do nothing in CrazyEnchantments. This is mirror mode, and it lasts until a finalize.
 - **Changes CrazyEnchantments made in between are followed.** If CrazyEnchantments ran again and changed an item Glintwork had written, Glintwork takes the CrazyEnchantments values for everything CrazyEnchantments can hold.
 - **A cleaned item is clean.** When the last enchantment and protection is taken off an item, both formats are removed, so the item stacks with a fresh one. An unknown enchantment key still stays.
@@ -298,12 +298,12 @@ The import runs off the server thread, so a player or the console gets the answe
 
 A remote console (RCON) hears only what a command says before it ends. The preview and `apply` answer it at once with `The import runs. Its result shows in the server console, which also names its report file in the imports folder of the plugin folder.`, and the result goes to the server console. The list of `permissions` on a server with LuckPerms goes there too, and the remote console gets `The result shows in the server console. A remote console only hears what a command says before it ends.` `finalize` is refused over RCON. See [Over RCON](/docs/commands#over-rcon).
 
-The source files are read apart and in this order: `config.yml`, `Enchantments.yml`, `Enchantment-Types.yml`, `BlockList.yml`, `Tinker.yml`, `HeadMap.yml`, `GKitz.yml`, `Data.yml`. The first five are imported, and from 0.5.0 `GKitz.yml` and `Data.yml` as well. `HeadMap.yml` is read for the report only, and so are `GKitz.yml` and `Data.yml` in 0.4.0. `Messages.yml` gets one note. One file that is missing or broken does not keep the others from being imported:
+The source files are read apart and in this order: `config.yml`, `Enchantments.yml`, `Enchantment-Types.yml`, `BlockList.yml`, `Tinker.yml`, `HeadMap.yml`, `GKitz.yml`, `Data.yml`. The first five are imported, and so are `GKitz.yml` and `Data.yml`. `HeadMap.yml` is read for the report only. `Messages.yml` gets one note. One file that is missing or broken does not keep the others from being imported:
 
 - A missing `config.yml`, `Enchantments.yml` or `Enchantment-Types.yml` gets one line in the report. One of the other files that is missing gets no line: its section of the report file reads `Not found.`
 - A file with YAML errors gets one line.
 - So does a file without its top section: `Settings` or `Categories` in `config.yml`, `Enchantments` in `Enchantments.yml`, `Types` in `Enchantment-Types.yml`. A `config.yml` with only one of its two sections is imported for that section.
-- A source file that is not UTF-8 is read as Latin-1 with a note, and names and descriptions with letters outside English are then left out until you save the file as UTF-8. From 0.5.0 so is a kit of `GKitz.yml` whose `Items`, `Fake-Items` or `Commands` hold such letters.
+- A source file that is not UTF-8 is read as Latin-1 with a note, and names and descriptions with letters outside English are then left out until you save the file as UTF-8. So is a kit of `GKitz.yml` whose `Items`, `Fake-Items` or `Commands` hold such letters.
 
 The import never changes a file of CrazyEnchantments, and it never changes an item.
 
@@ -315,7 +315,7 @@ Every run, a preview or an `apply`, answers in chat and writes its full report t
 2. Every `+` line, then every `-` line, then every `!` line, across all source files. Inside a group the lines follow the order of the source files.
 3. One line about the items of the players who are online.
 4. The name of the report file.
-5. One or two closing lines that say what to do next. From 0.5.0 an `apply` whose only changes are kit cooldowns has none: see the closing lines below.
+5. One or two closing lines that say what to do next. An `apply` whose only changes are kit cooldowns has none: see the closing lines below.
 
 | Line starts with | Meaning |
 | --- | --- |
@@ -334,41 +334,27 @@ In the count of the first line, each value of `config.yml`, `Tinker.yml` and `He
 This is the preview of a CrazyEnchantments 2.9.0 folder that was never edited, on a new install of Glintwork with no player online:
 
 ```text
-Import from CrazyEnchantments, nothing written: 747 read, 1 to change, 0 skipped, 9 notes.
+Import from CrazyEnchantments, nothing written: 747 read, 4 to change, 0 skipped, 8 notes.
 + config.yml: import.ce-aliases false to true
++ Kit Hero is imported as kits/hero.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
++ Kit PeaceKeeper is imported as kits/peacekeeper.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
++ Kit Villain is imported as kits/villain.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
 ! CrazyEnchantments did not sell the lost books of common, rare, legendary, mythical. Glintwork does. To match, add lost-book: {enabled: false} to them in categories.yml.
 ! CrazyEnchantments allowed 3 enchantments on an item and gave it 0 places before permissions and slot crystals. Glintwork keeps enchanting.limit 10 and enchanting.base-limit 8 of config.yml.
 ! CrazyEnchantments did not sell mystery-dust, transmog-scroll, slot-crystal, protection-crystal, scrambler in its shop. Glintwork does. To match, set enabled: false for them under shop.items in config.yml.
 ! CrazyEnchantments sold success-dust for 500 money, destroy-dust for 500 money, white-scroll for 2000 money, black-scroll for 1000 money. Glintwork keeps its own prices for them under shop.items in config.yml.
 ! Opening a lost book set off a firework in CrazyEnchantments (common, rare, legendary, mythical). Glintwork has lost-books.firework false in config.yml.
 ! Opening a lost book played no sound in CrazyEnchantments (common, rare, legendary, mythical). Glintwork has lost-books.sound true in config.yml.
-! import.ce-aliases is on: once the server has restarted without CrazyEnchantments, /ce, /enchanter, /tinkerer, /blacksmith and /bs run Glintwork commands, unless another plugin has the name. They ask for Glintwork permissions, which /glintwork import crazyenchantments permissions lists.
-! GKitz.yml of CrazyEnchantments holds the 3 kits it ships with: Hero, PeaceKeeper, Villain. Kits are not imported in this version: Glintwork has no kits.
+! import.ce-aliases is on: once the server has restarted without CrazyEnchantments, /ce, /enchanter, /tinkerer, /blacksmith, /bs and /gkitz run Glintwork commands, unless another plugin has the name. They ask for Glintwork permissions, which /glintwork import crazyenchantments permissions lists.
 ! Messages.yml of CrazyEnchantments is not imported. Glintwork words its messages in the files of its lang folder.
 No player is online, so no item was counted. Items in the CrazyEnchantments format are read when next used.
 The full report is in imports/crazyenchantments-<yyyyMMdd>-<HHmmss>-preview.txt of the plugin folder.
 Run /glintwork import crazyenchantments apply to make these changes. Each changed file is copied to backups/import first.
 ```
 
-The one change is the switch for the command names, and nothing is skipped: every value of the folder is at its default. The untouched files of CrazyEnchantments 2.8.1 give `748 read`, the same one change, nothing skipped and 9 notes.
+The four changes are the switch for the command names and the three kits of the default `GKitz.yml`, and nothing is skipped: every value of the folder is at its default. The untouched files of CrazyEnchantments 2.8.1 give `748 read`, the same four changes, nothing skipped and 8 notes. The default `Data.yml` of both versions holds no kit cooldown and gives no line. These counts hold with the CrazyEnchantments jar out of `plugins`, as in the [recommended sequence](#recommended-sequence). While CrazyEnchantments still runs, the section of `Data.yml` has one note more: see [While CrazyEnchantments runs](#while-crazyenchantments-runs).
 
-From Glintwork 0.5.0 the three kits of the default `GKitz.yml` are imported. The same preview of the 2.9.0 folder then counts `747 read, 4 to change, 0 skipped, 8 notes`. The note about `GKitz.yml` is gone, and three `+` lines follow the one of `config.yml`:
-
-```text
-+ Kit Hero is imported as kits/hero.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
-+ Kit PeaceKeeper is imported as kits/peacekeeper.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
-+ Kit Villain is imported as kits/villain.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
-```
-
-The note about `import.ce-aliases` also names `/gkitz` from 0.5.0:
-
-```text
-! import.ce-aliases is on: once the server has restarted without CrazyEnchantments, /ce, /enchanter, /tinkerer, /blacksmith, /bs and /gkitz run Glintwork commands, unless another plugin has the name. They ask for Glintwork permissions, which /glintwork import crazyenchantments permissions lists.
-```
-
-The untouched files of 2.8.1 then give `748 read`, the same four changes, nothing skipped and 8 notes. The default `Data.yml` of both versions holds no kit cooldown and gives no line. These counts hold with the CrazyEnchantments jar out of `plugins`, as in the [recommended sequence](#recommended-sequence). While CrazyEnchantments still runs, the section of `Data.yml` has one note more: see [While CrazyEnchantments runs](#while-crazyenchantments-runs).
-
-A `-` line shows for something that is not imported. With `Settings.Prefix` set to a text of your own, the same preview counts `1 skipped` and has this line after the `+` line:
+A `-` line shows for something that is not imported. With `Settings.Prefix` set to a text of your own, the same preview counts `1 skipped` and has this line after the `+` lines:
 
 ```text
 - config.yml of CrazyEnchantments: Settings.Prefix is not imported. Glintwork has no prefix.
@@ -401,7 +387,7 @@ Restart the server without CrazyEnchantments to put import.ce-aliases in effect.
 
 - The first line shows when the `apply` changed a value which `/glintwork reload` puts in effect.
 - The second shows when the `apply` turned `import.ce-aliases` on, which only a restart puts in effect. An `apply` that changed nothing else ends with this line alone.
-- From 0.5.0 the kit cooldowns of `Data.yml` need neither, since they count as soon as the `apply` saved them. An `apply` whose only changes are kit cooldowns ends with neither line.
+- The kit cooldowns of `Data.yml` need neither, since they count as soon as the `apply` saved them. An `apply` whose only changes are kit cooldowns ends with neither line.
 
 The report file has the same lines in its `Next` section.
 
@@ -429,7 +415,7 @@ Source: CrazyEnchantments
 Run: preview, nothing was written
 Time: 2026-12-23 09:26:47 -08:00
 Glintwork: <version>
-Totals: 747 read, 1 to change, 0 not imported, 9 notes
+Totals: 747 read, 4 to change, 0 not imported, 8 notes
 ```
 
 The `Time` line gives the time of the run in the time zone of the server, and ends with the offset of that zone from UTC, here `-08:00`. The name of the file holds the same date and time.
@@ -446,10 +432,10 @@ One section follows for each file, in this order: `config.yml`, `Enchantments.ym
 | `Not imported:` | `-` | Something that is not imported and has no key to set. |
 | `Notes:` | `!` | A difference between the two plugins, or something to check. |
 
-- A section without a line reads `Nothing to report.`, or `Not found.` when the file is not in the folder. The section of `Data.yml` reads `It holds no kit cooldowns.` instead. From 0.5.0 the section of `GKitz.yml` reads `Nothing to import: it holds no kit that differs from the kits folder.` instead, and the section of `Data.yml` reads `Nothing to import: its running kit cooldowns were imported before.` when an earlier `apply` took every wait it holds that still runs.
+- A section without a line reads `Nothing to report.`, or `Not found.` when the file is not in the folder. The section of `GKitz.yml` reads `Nothing to import: it holds no kit that differs from the kits folder.` instead. The section of `Data.yml` reads `It holds no kit cooldowns.`, or `Nothing to import: its running kit cooldowns were imported before.` when an earlier `apply` took every wait it holds that still runs.
 - The headings sort the lines by their wording, so a line can have another mark here than in chat. `CrazyEnchantments did not sell the lost books of ...` is a `!` line in chat, and stands under `Set by hand:` with `-` in the file. The file is the better list to work from.
 - `Items` holds the count of the item line in full: the players online, the players counted, the players with CrazyEnchantments items, the enchanted items, and the stacks of books, dust, scrolls and other tokens.
-- `Next` says what to do after the run. For a preview with changes it names the `apply` command. For an `apply` that changed something it holds the reload line, the restart line or both, as chat does. For a run that changes nothing it reads `Nothing to do.`, or `Fix what the lines above name, then run the import again.` From 0.5.0 an `apply` whose only changes are kit cooldowns of `Data.yml` reads the same: `Nothing to do.`, or the fix line when a line of the report still names something to fix.
+- `Next` says what to do after the run. For a preview with changes it names the `apply` command. For an `apply` that changed something it holds the reload line, the restart line or both, as chat does. For a run that changes nothing it reads `Nothing to do.`, or `Fix what the lines above name, then run the import again.` An `apply` whose only changes are kit cooldowns of `Data.yml` reads the same: `Nothing to do.`, or the fix line when a line of the report still names something to fix.
 
 The file of the preview above, a CrazyEnchantments 2.9.0 folder that was never edited:
 
@@ -459,7 +445,7 @@ Source: CrazyEnchantments
 Run: preview, nothing was written
 Time: 2026-12-23 09:26:47 -08:00
 Glintwork: <version>
-Totals: 747 read, 1 to change, 0 not imported, 9 notes
+Totals: 747 read, 4 to change, 0 not imported, 8 notes
 
 == config.yml ==
 Imported:
@@ -472,7 +458,7 @@ Notes:
   ! CrazyEnchantments sold success-dust for 500 money, destroy-dust for 500 money, white-scroll for 2000 money, black-scroll for 1000 money. Glintwork keeps its own prices for them under shop.items in config.yml.
   ! Opening a lost book set off a firework in CrazyEnchantments (common, rare, legendary, mythical). Glintwork has lost-books.firework false in config.yml.
   ! Opening a lost book played no sound in CrazyEnchantments (common, rare, legendary, mythical). Glintwork has lost-books.sound true in config.yml.
-  ! import.ce-aliases is on: once the server has restarted without CrazyEnchantments, /ce, /enchanter, /tinkerer, /blacksmith and /bs run Glintwork commands, unless another plugin has the name. They ask for Glintwork permissions, which /glintwork import crazyenchantments permissions lists.
+  ! import.ce-aliases is on: once the server has restarted without CrazyEnchantments, /ce, /enchanter, /tinkerer, /blacksmith, /bs and /gkitz run Glintwork commands, unless another plugin has the name. They ask for Glintwork permissions, which /glintwork import crazyenchantments permissions lists.
 
 == Enchantments.yml ==
 Nothing to report.
@@ -490,8 +476,10 @@ Nothing to report.
 Nothing to report.
 
 == GKitz.yml ==
-Notes:
-  ! GKitz.yml of CrazyEnchantments holds the 3 kits it ships with: Hero, PeaceKeeper, Villain. Kits are not imported in this version: Glintwork has no kits.
+Imported:
+  + Kit Hero is imported as kits/hero.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
+  + Kit PeaceKeeper is imported as kits/peacekeeper.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
+  + Kit Villain is imported as kits/villain.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
 
 == Data.yml ==
 It holds no kit cooldowns.
@@ -508,18 +496,6 @@ The import changes no item.
 == Next ==
 Run /glintwork import crazyenchantments apply to make these changes. Each changed file is copied to backups/import first.
 ```
-
-From Glintwork 0.5.0 the head of this file reads `Totals: 747 read, 4 to change, 0 not imported, 8 notes`, and the section of `GKitz.yml` reads:
-
-```text
-== GKitz.yml ==
-Imported:
-  + Kit Hero is imported as kits/hero.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
-  + Kit PeaceKeeper is imported as kits/peacekeeper.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
-  + Kit Villain is imported as kits/villain.yml: 4 items, 1 preview item, 1 command, cooldown 1d.
-```
-
-The last note of the section of `config.yml` names `/gkitz` too, as in chat above. The section of `Data.yml` still reads `It holds no kit cooldowns.`
 
 This file has no `Fix, then import again:` and no `Not imported:` heading, since no line stands under them. With `Settings.Prefix` set to a text of your own, the totals read `1 not imported`, and the section of `config.yml` has this heading between `Set by hand:` and `Notes:`:
 
@@ -540,8 +516,8 @@ Restart the server without CrazyEnchantments to put import.ce-aliases in effect.
 
 These rules hold for every value:
 
-- **Only edited values are carried over.** The import compares each value with the default CrazyEnchantments ships. A value equal to that default is left alone, so the file of Glintwork keeps what it has. The defaults are those of CrazyEnchantments 2.9.0, in three tables inside the Glintwork jar: `ce-defaults.properties` (the enchantments of `Enchantments.yml`), `ce-type-defaults.properties` (the items of each type in `Enchantment-Types.yml`) and `ce-settings-defaults.properties` (every key of the default `config.yml`, `Tinker.yml`, `BlockList.yml` and `HeadMap.yml`, and from 0.5.0 the keys of the default `GKitz.yml` the import compares: `Settings.GUI-Size`, `Settings.Inventory-Name`, `Settings.GUI-Customization`, and `Display.Name` and `Display.Lore` of its three kits).
-- **From 0.5.0 the kits of `GKitz.yml` are the exception.** Each kit is written as a kit file, the three default ones too. Only their `Display.Name` and `Display.Lore` and the menu settings under `Settings` are compared with the defaults. See [GKitz.yml](#gkitzyml). The kit cooldowns of `Data.yml` have no default: each one that still runs is taken once. See [Data.yml](#datayml).
+- **Only edited values are carried over.** The import compares each value with the default CrazyEnchantments ships. A value equal to that default is left alone, so the file of Glintwork keeps what it has. The defaults are those of CrazyEnchantments 2.9.0, in three tables inside the Glintwork jar: `ce-defaults.properties` (the enchantments of `Enchantments.yml`), `ce-type-defaults.properties` (the items of each type in `Enchantment-Types.yml`) and `ce-settings-defaults.properties` (every key of the default `config.yml`, `Tinker.yml`, `BlockList.yml` and `HeadMap.yml`, and the keys of the default `GKitz.yml` the import compares: `Settings.GUI-Size`, `Settings.Inventory-Name`, `Settings.GUI-Customization`, and `Display.Name` and `Display.Lore` of its three kits).
+- **The kits of `GKitz.yml` are the exception.** Each kit is written as a kit file, the three default ones too. Only their `Display.Name` and `Display.Lore` and the menu settings under `Settings` are compared with the defaults. See [GKitz.yml](#gkitzyml). The kit cooldowns of `Data.yml` have no default: each one that still runs is taken once. See [Data.yml](#datayml).
 - **The defaults of CrazyEnchantments 2.8.1 count as unedited too.** A fourth table, `ce-settings-defaults-2.8.1.properties`, holds what the default `config.yml`, `Tinker.yml`, `BlockList.yml` and `HeadMap.yml` of 2.8.1 have otherwise or in addition. A value equal to the default of either release is left alone, so `Settings.Prefix` gives no line at the default text of 2.9.0 or of 2.8.1. `Settings.Tinker-Version`, which 2.8.1 writes in `Tinker.yml`, never counts as edited. The untouched files of 2.8.1 give no line about an edited key.
 - **A removed key counts with the value CrazyEnchantments uses for it.** This holds for the imported keys of `config.yml`. A `config.yml` without `Settings.Toggle-Metrics` counts as `false`, and one without `Settings.EnchantmentOptions.Limit.Default-Limit` counts as a limit of 0. A category without `Cost` counts as 100, without `Currency` as `XP_Total`, without `Rarity` as 0 and without `LostBook.InGUI` as `false`. A category without an end of a range counts as -1 for it, which is no range Glintwork takes and is reported. Such a value is imported like an edited one when it differs from the shipped default. A key removed from `Enchantments.yml` is not imported. An amount removed from `Tinker.yml` is not imported either, and the report notes it. See [Tinker.yml](#tinkeryml).
 - **A category CrazyEnchantments does not ship has no defaults.** Every value such a category holds counts as edited, and a key it lacks does not. A category is matched to its default without regard to letter case.
@@ -549,7 +525,7 @@ These rules hold for every value:
 - **One line changes for each value.** A value is written on the line of its key. A key the file lacks is added on a new line: at the end of its section in `categories.yml`, `config.yml`, `menus/shop.yml` and `tinkerer.yml`, above `triggers`, `passive` or `mechanic` in a definition file, at the end of the language file, and below the name of the group in `groups.yml`. A list of `groups.yml` that would pass 120 characters goes on below its last line. Comments, the order of the keys and every other line stay as they are. A change is kept only when the file still loads with it. When a file writes a key in a form the import cannot change on one line, the report says so and names the key to set by hand.
 - **A file of Glintwork that is missing or has errors is not changed.** The report has one line for it, such as `categories.yml has errors or is not UTF-8, so no category is imported. Fix it, then import again.`, and the other files are still imported. Without `categories.yml` no key under `Categories` is looked at, and without the `config.yml` of Glintwork no setting is imported.
 
-The import writes to seven places in `plugins/Glintwork`: `categories.yml`, `config.yml`, `menus/shop.yml`, the files in `enchantments`, the language file of `locale.default` in `lang`, `groups.yml` and `tinkerer.yml`. From 0.5.0 it also writes to three more: the `kits` folder, where it only ever creates files, `received-kits.txt`, and `glintwork.db`, which takes the kit cooldowns of `Data.yml`. `groups.yml` and the language file are each written once in a run, whatever number of source files change them.
+The import writes to seven places in `plugins/Glintwork`: `categories.yml`, `config.yml`, `menus/shop.yml`, the files in `enchantments`, the language file of `locale.default` in `lang`, `groups.yml` and `tinkerer.yml`. It also writes to three more: the `kits` folder, where it only ever creates files, `received-kits.txt`, and `glintwork.db`, which takes the kit cooldowns of `Data.yml`. `groups.yml` and the language file are each written once in a run, whatever number of source files change them.
 
 ### Enchantments.yml
 
@@ -705,7 +681,7 @@ These settings under `Settings` mean the same in both plugins and are written to
 | `ProtectionCrystal.Lose-Protection-On-Death` | `protection-crystals.lose-protection-on-death` | `true` or `false`. |
 | `BlackSmith.Transaction.Currency` | `blacksmith.currency` | Mapped as the currencies above. |
 | `Toggle-Metrics` | `metrics.enabled` | Only `false` is imported. It is in effect after a server restart, not a reload. |
-| `GKitz.Enabled` | `kits.enabled` | From 0.5.0. Only `false` is imported, since `true` is the default of CrazyEnchantments. In 0.4.0 it is not imported: see [From config.yml](#from-configyml). |
+| `GKitz.Enabled` | `kits.enabled` | Only `false` is imported, since `true` is the default of CrazyEnchantments. See [GKitz.yml](#gkitzyml). |
 
 ```text
 + config.yml: books.fail-takes-slot true to false
@@ -923,7 +899,7 @@ What is not imported from this file is listed under [From Tinker.yml](#from-tink
 
 ### GKitz.yml
 
-From Glintwork 0.5.0 the import writes each kit of `GKitz.yml` as a kit file, `plugins/Glintwork/kits/<id>.yml`. [Kits](/docs/kits) and [Kit files and menus/kits.yml](/docs/configuration/kits) describe these files. Glintwork 0.4.0 has no kits and imports none: see [Files that are not imported](#files-that-are-not-imported).
+The import writes each kit of `GKitz.yml` as a kit file, `plugins/Glintwork/kits/<id>.yml`. [Kits](/docs/kits) and [Kit files and menus/kits.yml](/docs/configuration/kits) describe these files.
 
 | Key of a kit in `GKitz.yml` | Written to | Details |
 | --- | --- | --- |
@@ -948,13 +924,15 @@ Each kit file the import writes gets one `+` line, with the number of items, pre
 
 Besides `config-version: 1`, keys at their default are not written to the kit file, and its first comment line names the kit. See [Kits imported from CrazyEnchantments](/docs/configuration/kits#kits-imported-from-crazyenchantments).
 
-**Commands.** The commands of a kit run from the console after a claim, as the import wrote them. A command of CrazyEnchantments, such as `ce book <enchantment> ...`, then runs the `/ce` of Glintwork, which needs `import.ce-aliases`. The `apply` turns that key on, and it is in effect after a restart without CrazyEnchantments. Before that restart, on a server without CrazyEnchantments, such a command does not run, and the server log names it. See [Command names](#command-names).
+**Commands.** The commands of a kit run from the console after a claim, as the import wrote them, with `<player>` as the name of the player who gets the kit. A command you add to a kit file may also name `<uuid>`, the id of that player. A command of CrazyEnchantments, such as `ce book <enchantment> ...`, then runs the `/ce` of Glintwork, which needs `import.ce-aliases`. The `apply` turns that key on, and it is in effect after a restart without CrazyEnchantments. Before that restart, on a server without CrazyEnchantments, such a command does not run, and the server log names it with the kit and the player. The log names a kit command only when the server has no command of that name or the command ends in an exception. See [Command names](#command-names).
 
 **`Settings.GKitz.Enabled`.** `false` in the `config.yml` of CrazyEnchantments becomes `kits.enabled: false` in the `config.yml` of Glintwork, unless that is already `false`. The line stands in the section of `config.yml`, as on a new install:
 
 ```text
 + config.yml: kits.enabled true to false
 ```
+
+While `kits.enabled` is `false`, the kit menu stays closed, a player who tries to open it reads that kits are switched off, and every claim is refused, `/gkitz give` included. `/glintwork kits give` and `/glintwork kits reset` work either way. See [Switching kits off](/docs/kits#switching-kits-off).
 
 **After the apply.** Run `/glintwork reload` to load the kit files. A player needs `glintwork.kit.<id>` to claim a kit, and `/glintwork import crazyenchantments permissions` maps the kit permissions of CrazyEnchantments to these. See [Permissions](#permissions). The waits of `Data.yml` for these kits come over in the same `apply`: see [Data.yml](#datayml).
 
@@ -978,7 +956,7 @@ Each string of `Items` and `Fake-Items` becomes one item. It is split at each co
 | An item flag, such as `HIDE_ENCHANTS` | `flags` | In lower case. |
 
 - **Levels.** A level is a whole number, or a range such as `2-5`, from which each claim draws a level anew. An enchantment without a level gets level 1. A level of `0`, or the range `0-0`, leaves the enchantment out with no line. A level above 255, a range whose first number is the larger, or a level that is no number or range leaves the enchantment out with a line.
-- **Enchantments of CrazyEnchantments** are carried only while the `Enchantments.yml` of CrazyEnchantments holds their key, since CrazyEnchantments knew no other, and only when `plugins/Glintwork/enchantments` has their file. Without an `Enchantments.yml`, or with one that cannot be read, every enchantment counts as held.
+- **Enchantments of CrazyEnchantments** are carried only while the `Enchantments.yml` of CrazyEnchantments holds their key, since CrazyEnchantments knew no other, and only when `plugins/Glintwork/enchantments` has their file. Without an `Enchantments.yml`, or with one that cannot be read, every enchantment counts as held. An enchantment that is switched off in Glintwork, such as one whose `Enabled: false` the import carried over, is still written: the kit loads with a warning that names it, and a claim leaves it out.
 - **Options that are left out.** A trim, a banner pattern on a banner or a shield, a head texture, an old name of a vanilla enchantment such as `DAMAGE_ALL`, and the name of an enchantment written with hyphens are left out with a line under `Set by hand:`, which says what to add to the kit file. Any other option that names nothing the import knows is left out with a line under `Not imported:`. `Slot` is left out with no line, and so is `Anti-Gravity`, which the default file puts on the boots of its kits. The key of that enchantment is `AntiGravity`, so `Anti-Gravity` matched no enchantment in CrazyEnchantments either, and those boots never had it.
 - **Texts.** A colour code that has no tag leaves the text without its colours, with a line. A name or lore of `Items` with a placeholder such as `%player_name%` is imported as written, and a kit item shows it as written, so it gets a line too.
 
@@ -1001,11 +979,11 @@ A cooldown is one or more parts of a whole number and `d`, `h`, `m` or `s`, such
 | --- | --- | --- |
 | `Kit <kit> has Time "<time>" and Cooldown "<cooldown>". Time is imported.` | `Notes:` | The kit has both, with different values |
 | `Kit <kit> has no Cooldown, so it is imported without a wait between claims.` | `Notes:` | The kit has neither |
-| `Kit <kit>: the cooldown "<value>" is not a list of numbers with d, h, m or s. The kit is imported switched off. Set cooldown and enabled in kits/<id>.yml by hand.` | `Set by hand:` | The value is written in another way, or is above 36500 days. The kit file gets `enabled: false` |
+| `Kit <kit>: the cooldown "<value>" is not a list of numbers with d, h, m or s. The kit is imported switched off. Set cooldown and enabled in kits/<id>.yml by hand.` | `Set by hand:` | The value is written in another way, or is above 36500 days. The kit file gets `enabled: false`, so the kit is neither given nor claimed until you set it |
 
 #### Levels and bypass-policy
 
-CrazyEnchantments gave a kit item as its file wrote it. So each entry of `items` that holds a Glintwork enchantment gets `bypass-policy: true`, and Glintwork gives it as written, past the rules of Glintwork such as the highest level of an enchantment. An item with only vanilla enchantments gets no `bypass-policy`, and neither does an entry of `preview-items`, which the rules of Glintwork never check.
+CrazyEnchantments gave a kit item as its file wrote it. So each entry of `items` that holds a Glintwork enchantment gets `bypass-policy: true`, and Glintwork gives it as written, past the rules of Glintwork such as the highest level of an enchantment. An item with only vanilla enchantments gets no `bypass-policy`, and neither does an entry of `preview-items`, which the rules of Glintwork never check. Each load of the kit files, at the start and at `/glintwork reload`, names in the server log every kit whose `bypass-policy` sets a rule aside, with what it sets aside, and `/glintwork diagnostics` counts those kits under Kits.
 
 To make an item follow the rules of Glintwork, delete its `bypass-policy` line and run `/glintwork validate`. It names each enchantment of the item that breaks a rule. Lower or remove each enchantment it names, as its line says, or put the line back, before you run `/glintwork reload`: a kit file with a mistake gives no kit until it is fixed. See [Enchantments of an item](/docs/configuration/kits#enchantments-of-an-item).
 
@@ -1081,7 +1059,7 @@ The kit button of Glintwork shows the time left of a wait itself, so the lore li
 
 ### Data.yml
 
-From Glintwork 0.5.0 the import carries the kit cooldowns of `Data.yml` that still run over to the kits of Glintwork. A kit cooldown is the wait of one player for one kit, and it goes into `glintwork.db` with the end it had. Glintwork 0.4.0 has no kits and only counts them: see [Files that are not imported](#files-that-are-not-imported).
+The import carries the kit cooldowns of `Data.yml` that still run over to the kits of Glintwork. A kit cooldown is the wait of one player for one kit, and it goes into `glintwork.db` with the end it had. While `glintwork.db` is not open, the import brings over none: see [The lines of Data.yml](#the-lines-of-datayml).
 
 - **Both layouts.** CrazyEnchantments 2.8.1 writes a wait under `Players.<uuid>.GKitz.<kit>`, and 2.9.0 under `<uuid>.GKitz.<kit>` at the top of the file. The import reads both. When both hold a wait of one player for one kit, the later end counts.
 - **The end stays as it is.** Each value is the moment the wait ends, and the import keeps it. The `cooldown` of the kit file plays no part, except that a kit without a `cooldown`, or with `0`, refuses no claim for a wait. See [Waits](/docs/kits#waits).
@@ -1203,7 +1181,7 @@ Each line starts with `config.yml of CrazyEnchantments:` and the full key.
 | `CESuccessOverride` | Glintwork has no override: a book rolls the percent it shows. For new books, set `success` of each category in `categories.yml` and `scrolls.black.success` in `config.yml` to this number. |
 | `CEFailureOverride` | Glintwork has no override: a book rolls the percent it shows. For new books, set `destroy` of each category in `categories.yml` and `scrolls.black.destroy` in `config.yml` to this number. |
 | `Reset-Players-Max-Health`, `Refresh-Potion-Effects-On-World-Change` | Glintwork has no such setting. |
-| `GKitz.InGUI`, `GKitz.Enabled`, `GKitz.Slot`, `GKitz.Item`, `GKitz.Glowing`, `GKitz.Name`, `GKitz.Lore` | In 0.4.0: Glintwork has no kits. From 0.5.0 `GKitz.Enabled` is imported as `kits.enabled` (see [config.yml: settings](#configyml-settings)), and the others, with `GKitz.Player`, give `Glintwork has no kits button in its shop: players open the kits with /glintwork kits.` |
+| `GKitz.InGUI`, `GKitz.Slot`, `GKitz.Item`, `GKitz.Glowing`, `GKitz.Player`, `GKitz.Name`, `GKitz.Lore` | Glintwork has no kits button in its shop: players open the kits with `/glintwork kits`. `GKitz.Enabled` is imported as `kits.enabled`: see [config.yml: settings](#configyml-settings). |
 
 **The look of items**
 
@@ -1212,7 +1190,7 @@ Each line starts with `config.yml of CrazyEnchantments:` and the full key.
 | `Item` of `LostBook`, `Slot_Crystal`, `ProtectionCrystal`, the four kinds of dust and the three scrolls, `Scrambler.GUI.Pointer.Item`, `BlackSmith.Results.Item.Type` | The item is fixed in Glintwork. |
 | `Model.Namespace`, `Model.Key` of the same ten items and of `BlackSmith.Results.Item` | Glintwork has no item model setting. |
 | `Glowing` of `Scrambler`, `Slot_Crystal`, `ProtectionCrystal`, `BlackSmith`, `Tinker`, `Info` and the three scrolls | Glintwork has no glow setting for it. |
-| `Player` of `Scrambler`, `Slot_Crystal`, `ProtectionCrystal`, `GKitz`, `BlackSmith`, `Tinker`, `Info`, `Dust.SuccessDust`, `Dust.DestroyDust` and the three scrolls | Glintwork has no skull owner setting. From 0.5.0 `GKitz.Player` gives the line of the other `GKitz` keys under General. |
+| `Player` of `Scrambler`, `Slot_Crystal`, `ProtectionCrystal`, `BlackSmith`, `Tinker`, `Info`, `Dust.SuccessDust`, `Dust.DestroyDust` and the three scrolls | Glintwork has no skull owner setting. `GKitz.Player` gives the line of the other `GKitz` keys under General. |
 
 **The shop menu**
 
@@ -1254,7 +1232,7 @@ Most texts are imported. See [config.yml: texts](#configyml-texts). These are no
 | `Break-Rage-On-Damage` | Set `reset` in `enchantments/rage.yml`. |
 | `Rage-Boss-Bar` | Set `display` in `enchantments/rage.yml`. |
 | `Rage-Increase` | Set `step` in `enchantments/rage.yml`. |
-| `UnSafe-Enchantments` | In 0.4.0: Glintwork never takes a level above the highest of an enchantment. From 0.5.0: Glintwork has no switch for this. Books, the shop and the blacksmith stop at the highest level of an enchantment, and an item that already holds a higher level keeps it. Kits imported from `GKitz.yml` follow this value: with `false` their levels stop at `MaxPower`. See [Levels and bypass-policy](#levels-and-bypass-policy). |
+| `UnSafe-Enchantments` | Glintwork has no switch for this. Books, the shop and the blacksmith stop at the highest level of an enchantment, and an item that already holds a higher level keeps it. Kits imported from `GKitz.yml` follow this value: with `false` their levels stop at `MaxPower`. See [Levels and bypass-policy](#levels-and-bypass-policy). |
 | `Blast-Full-Durability`, `VeinMiner-Full-Durability`, `TreeFeller-Full-Durability` | Set `durability` in `enchantments/blast.yml`, `enchantments/veinminer.yml` or `enchantments/treefeller.yml`. |
 | `Wings.Enemy-Toggle`, `Wings.Distance` | Set `enemy-radius` in `enchantments/wings.yml`. |
 | `Wings.Regions` | Set `regions` in `enchantments/wings.yml`. |
@@ -1310,11 +1288,9 @@ A default `Tinker.yml` holds no such key, so its section reads `Nothing to repor
 
 ### Files that are not imported
 
-`HeadMap.yml` and `Messages.yml` are not imported, and in 0.4.0 neither are `GKitz.yml` and `Data.yml`. Each has a section in the report file.
+`HeadMap.yml` and `Messages.yml` are not imported. Each has a section in the report file.
 
 - **`HeadMap.yml`.** CrazyEnchantments 2.9.0 reads every number under `HeadOdds` as 0, so Headless and Decapitation dropped no mob head there. An edited file gets one line that says so. Set `odds` of the entities in [heads.yml](/docs/configuration/heads-yml) by hand: 100 drops the head each time the enchantment hits. A file you never edited gives `Nothing to report.`
-- **`GKitz.yml`.** In 0.4.0 kits are not imported, since Glintwork 0.4.0 has no kits. The import counts the kits and names them. The three kits CrazyEnchantments ships with (`Hero`, `PeaceKeeper`, `Villain`) are a note. Kits you edited or added are a `-` line. From 0.5.0 Glintwork has [kits](/docs/kits) of its own, one file each in `plugins/Glintwork/kits`, and the import writes each kit of `GKitz.yml` as such a file. See [GKitz.yml](#gkitzyml).
-- **`Data.yml`.** In 0.4.0 the import counts the kit cooldowns and the players who have them, and says that they are not imported, since kits are not. A file without cooldowns gives `It holds no kit cooldowns.` From 0.5.0 the waits of Glintwork kits are kept in `glintwork.db`, and the import carries the kit cooldowns of `Data.yml` that still run over to them. See [Data.yml](#datayml).
 - **`Messages.yml`.** It is not imported, and the report notes it. Glintwork words its messages in the files of its `lang` folder. See [lang/en.yml and translations](/docs/configuration/language).
 
 ## Command names
@@ -1338,9 +1314,9 @@ import:
 | `/ce`, `/enchanter`, `/crazyenchantments` | Run `/glintwork`, with the arguments in the order CrazyEnchantments 2.9.0 took them. |
 | `/tinkerer`, `/tinker` | Open the tinkerer. With `-p <player>` or `--player <player>` they open it for that player, which needs `glintwork.admin.tinkerer`. |
 | `/blacksmith`, `/bsmith`, `/bs` | Open the blacksmith. With `-p <player>` or `--player <player>` they open it for that player, which needs `glintwork.admin.blacksmith`. |
-| `/gkitz` (from 0.5.0) | Opens the kit menu. `/gkitz give <kit> [player]` claims a kit with every check, which needs `glintwork.admin.kits.claim`, and `/gkitz reset <kit> <player>` ends a wait, which needs `glintwork.admin.kits.reset`. |
+| `/gkitz` | Opens the kit menu. `/gkitz give <kit> [player]` claims a kit with every check, which needs `glintwork.admin.kits.claim`, and `/gkitz reset <kit> <player>` ends a wait, which needs `glintwork.admin.kits.reset`. |
 
-Glintwork 0.4.0 has no kits and does not take `/gkitz`. From 0.5.0 `/gkitz` reads the kit as CrazyEnchantments named it, in lower case and with each character other than a letter, a digit or `_` as `_`, so `PeaceKeeper` is the kit `peacekeeper`. The import gives the kit file of that kit the same id, unless two kit names give the same id. See [GKitz.yml](#gkitzyml) and [The kit name](/docs/commands#the-kit-name).
+`/gkitz` takes the kit as CrazyEnchantments named it and reads it as a kit id: in lower case, with each character other than a letter, a digit or `_` as `_`, and `kit_` in front of a name that does not start with a letter, so `PeaceKeeper` is the kit `peacekeeper`. The import gives the kit file of that kit the same id, unless two kit names give the same id. A kit that no file in effect gives is answered `There is no kit named <kit>.`, and one whose file the last `/glintwork reload` withdrew for a mistake is answered with a line that names `/glintwork validate`. See [GKitz.yml](#gkitzyml) and [The kit name](/docs/commands#the-kit-name).
 
 The subcommands of `/ce`, which `/enchanter` and `/crazyenchantments` take as well:
 
@@ -1348,7 +1324,7 @@ The subcommands of `/ce`, which `/enchanter` and `/crazyenchantments` take as we
 | --- | --- | --- |
 | `/ce` | `/glintwork` | Opens the shop, or lists the commands, as `/glintwork` alone does. |
 | `/ce help` | `help` | |
-| `/ce info [enchantment]` | `info [enchantment]` | |
+| `/ce info [enchantment]` | `info [enchantment]` | Alone, it opens the enchantment info as `/glintwork info` does: unless Glintwork stands by, on the held item when that holds an enchantment Glintwork reads, a CrazyEnchantments one included, or an enchantment that is switched on fits it. A book, dust or other token of either plugin, a stack and an item a newer Glintwork wrote open the item groups. See [The held item](/docs/shop/enchantment-info#the-held-item). |
 | `/ce limit` | `limit` | Takes no player. |
 | `/ce reload` | `reload` | |
 | `/ce add <enchantment> [level] [player]` | `add` | |
@@ -1438,24 +1414,24 @@ When no group and no player holds a CrazyEnchantments permission, the answer is 
 | `crazyenchantments.bypass.wings` | `glintwork.bypass.wings` |
 | `crazyenchantments.bypass.limit` | None |
 | `crazyenchantments.bypass.protectioncrystal` | None |
-| `crazyenchantments.bypass.gkitz` | `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` from 0.5.0, none in 0.4.0 |
+| `crazyenchantments.bypass.gkitz` | `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` |
 | `crazyenchantments.limit.<n>` | `glintwork.limit.<n>` |
 | `crazyenchantments.base-limit.<n>` | `glintwork.base-limit.<n>` |
 | `crazyenchantments.<enchantment>.deny` | `glintwork.deny.<enchantment>` |
 | `crazyenchantments.admin` | `glintwork.bypass.aura` |
-| `crazyenchantments.player.*` | `glintwork.player.tinkerer`, `glintwork.player.blacksmith`, `glintwork.player.shop`, `glintwork.player.limit`, `glintwork.player.info`, and from 0.5.0 `glintwork.player.kits` |
-| `crazyenchantments.admin.*` | `glintwork.admin.blacksmith`, `glintwork.bypass.aura`, `glintwork.bypass.wings`, and from 0.5.0 `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` |
-| `crazyenchantments.gkitz` | `glintwork.player.kits` from 0.5.0, none in 0.4.0 |
-| `crazyenchantments.gkitz.<kit>` | `glintwork.kit.<kit>` from 0.5.0, none in 0.4.0 |
-| `crazyenchantments.gkitz.reset` | `glintwork.admin.kits.reset` from 0.5.0, none in 0.4.0 |
-| `crazyenchantments.gkitz.use` | `glintwork.admin.kits.claim` from 0.5.0, none in 0.4.0 |
+| `crazyenchantments.player.*` | `glintwork.player.tinkerer`, `glintwork.player.blacksmith`, `glintwork.player.shop`, `glintwork.player.limit`, `glintwork.player.info`, `glintwork.player.kits` |
+| `crazyenchantments.admin.*` | `glintwork.admin.blacksmith`, `glintwork.bypass.aura`, `glintwork.bypass.wings`, `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` |
+| `crazyenchantments.gkitz` | `glintwork.player.kits` |
+| `crazyenchantments.gkitz.<kit>` | `glintwork.kit.<kit>` |
+| `crazyenchantments.gkitz.reset` | `glintwork.admin.kits.reset` |
+| `crazyenchantments.gkitz.use` | `glintwork.admin.kits.claim` |
 | `crazyenchantments.gkitz.give` | None |
 | `crazyenchantments.reset` | None |
 | `crazyenchantments.access` | None |
 
 - **`<n>`** is a whole number.
 - **`<enchantment>`** is the key of CrazyEnchantments on the left and the Glintwork id on the right: `crazyenchantments.sticky-shot.deny` gives `glintwork.deny.sticky_shot`.
-- **`<kit>`**, from 0.5.0, is the name of a kit of CrazyEnchantments on the left and the kit id on the right, made as `/gkitz` makes it: `crazyenchantments.gkitz.PeaceKeeper` gives `glintwork.kit.peacekeeper`, and `crazyenchantments.gkitz.*` gives `glintwork.kit.*`. A kit permission does nothing until a kit file of that id exists, such as one the import writes for a kit of `GKitz.yml`.
+- **`<kit>`** is the name of a kit of CrazyEnchantments on the left and the kit id on the right, made as `/gkitz` makes it: `crazyenchantments.gkitz.PeaceKeeper` gives `glintwork.kit.peacekeeper`, and `crazyenchantments.gkitz.*` gives `glintwork.kit.*`. A kit permission does nothing until a kit file of that id exists, such as one the import writes for a kit of `GKitz.yml`.
 - **Letter case.** A held permission is matched without regard to letter case.
 - **Operators.** CrazyEnchantments never denies an enchantment to an operator. Glintwork denies it to whoever holds `glintwork.deny.<id>`.
 - **`crazyenchantments.admin`** also showed the tinkerer and blacksmith buttons of the CrazyEnchantments shop. In Glintwork those buttons follow `glintwork.player.tinkerer` and `glintwork.player.blacksmith`.
@@ -1550,7 +1526,7 @@ viper.yml.a41c77e09b35.20261222-141503-402.bak
 ```
 
 - The time in the name of a copy is UTC. The report files in `imports` have the time of the server in their names instead. On a server eight hours behind UTC, an `apply` at 09:27:07 names its copy of `config.yml` `config.yml.ca4c17d6b77e.20261223-172707-775.bak`.
-- Only files that change are copied: `categories.yml`, `config.yml`, `groups.yml`, `menus/shop.yml`, `tinkerer.yml`, the language file and each changed file of `enchantments`. From 0.5.0 `received-kits.txt` is copied too. A kit file the import writes is a new file, so it has no copy. From 0.5.0 the kit cooldowns of `Data.yml` go into `glintwork.db`, which is not copied: `/glintwork kits reset <kit> <player>` ends such a wait.
+- Only files that change are copied: `categories.yml`, `config.yml`, `groups.yml`, `menus/shop.yml`, `tinkerer.yml`, the language file and each changed file of `enchantments`. `received-kits.txt` is copied too. A kit file the import writes is a new file, so it has no copy. The kit cooldowns of `Data.yml` go into `glintwork.db`, which is not copied: `/glintwork kits reset <kit> <player>` ends such a wait.
 - A preview copies nothing.
 - All copies are in the one folder. The id keeps apart two files with the same name.
 - A second copy of a file in the same millisecond gets `-1` after the time, the next `-2`.
@@ -1597,14 +1573,15 @@ The import can run any number of times.
 
 - **Each run writes a report file.** The folder `imports` keeps the 10 previews and the 20 applies written last, so you can compare a run with the one before it.
 - **A second import changes nothing.** Each value is compared with what the file of Glintwork holds, and only a differing value is written. Right after an `apply`, a preview shows no `+` line and ends with `Nothing to change: the files of Glintwork already hold what this import writes.`, unless a line still names something to fix. The `-` lines appear again, since they describe the source files, and so do the `!` lines about the source files and about the defaults of the two plugins. A note that belongs to a written value appears only in the preview and in the `apply` that writes it: the notes about ranges, levels, rarity, the price of a lost book, money, the limit permissions, `books.upgrade`, the command names, a long description, the other language files and keeping `Enchantments.yml`. Read them then, or in the report file of that run.
-- **Kits, from 0.5.0.** A kit file the import wrote is not written again. A section of `GKitz.yml` with no other line then reads `Nothing to import: it holds no kit that differs from the kits folder.` A kit file you edited stays as it is, and one you deleted stays deleted, each with a note. See [A kit file is never replaced](#a-kit-file-is-never-replaced).
-- **Kit cooldowns, from 0.5.0.** Each wait of `Data.yml` is taken once. A later `apply` takes only a wait that is new in `Data.yml` or ends later than the one it took before, so a wait you ended with `/glintwork kits reset` stays ended, and no wait is shortened. A section of `Data.yml` with no other line then reads `Nothing to import: its running kit cooldowns were imported before.` See [Each wait is taken once](#each-wait-is-taken-once).
+- **Kits.** A kit file the import wrote is not written again. A section of `GKitz.yml` with no other line then reads `Nothing to import: it holds no kit that differs from the kits folder.` A kit file you edited stays as it is, and one you deleted stays deleted, each with a note. See [A kit file is never replaced](#a-kit-file-is-never-replaced).
+- **Kit cooldowns.** Each wait of `Data.yml` is taken once. A later `apply` takes only a wait that is new in `Data.yml` or ends later than the one it took before, so a wait you ended with `/glintwork kits reset` stays ended, and no wait is shortened. A section of `Data.yml` with no other line then reads `Nothing to import: its running kit cooldowns were imported before.` See [Each wait is taken once](#each-wait-is-taken-once).
+- **After an update from Glintwork 0.4.0.** The import of 0.4.0 carried over no kit and no kit cooldown: its report only counted the kits of `GKitz.yml` and the kit cooldowns of `Data.yml`. With the folder `plugins/CrazyEnchantments` still in place, run the preview and then the `apply` once more. The `apply` writes a kit file for each kit of `GKitz.yml` and takes the waits of `Data.yml` that still run. Like every `apply`, this one also writes back a value of an earlier import that you changed in a file of Glintwork since, and sets `import.ce-aliases` to `true` again, so read the `+` lines of the preview first. While `import.ce-aliases` is `true`, `/gkitz` runs Glintwork commands from the first start of 0.5.0, unless another plugin has the name.
 - **After you fix something.** When the report asked you to add a category or a group, fix a file with errors or save a source file as UTF-8, do so, run `/glintwork reload`, and import again. The import then carries over what it left out.
-- **After you edit a file of Glintwork.** The import brings an imported value back to the CrazyEnchantments value. If you imported a cost of 30 and later set it to 50 in `categories.yml`, the next `apply` writes 30 again, as long as `plugins/CrazyEnchantments/config.yml` still says 30. Run the preview first: its `+` lines show exactly what would be overwritten. From 0.5.0 a kit file is the exception: the import never replaces one. Nor does it change a `kit.<id>.name` or `kit.<id>.description` the language file already has.
+- **After you edit a file of Glintwork.** The import brings an imported value back to the CrazyEnchantments value. If you imported a cost of 30 and later set it to 50 in `categories.yml`, the next `apply` writes 30 again, as long as `plugins/CrazyEnchantments/config.yml` still says 30. Run the preview first: its `+` lines show exactly what would be overwritten. A kit file is the exception: the import never replaces one. Nor does it change a `kit.<id>.name` or `kit.<id>.description` the language file already has.
 - **A value set back to its default does not undo an import.** If you imported an edited value and then set the CrazyEnchantments file back to its default, a new import reads the value as unedited and does not undo the earlier change in Glintwork. Set it by hand or restore the copy in `backups/import`. A value that is read as one with another, such as a cost with its currency, is the exception: while the other one is still edited, both are imported, the one you set back at its default.
 - **After you edit a file of CrazyEnchantments.** The import reads the files as they are when it runs, so new edits are carried over by the next `apply`.
 
-Once the settings are as you want them, there is no need to run the import again. From 0.5.0, when CrazyEnchantments ran on the server after your last `apply`, run the `apply` once more without it, so its last kit cooldowns come over: see [While CrazyEnchantments runs](#while-crazyenchantments-runs).
+Once the settings are as you want them, there is no need to run the import again. When CrazyEnchantments ran on the server after your last `apply`, run the `apply` once more without it, so its last kit cooldowns come over: see [While CrazyEnchantments runs](#while-crazyenchantments-runs).
 
 ## Differences you notice after the switch
 
@@ -1635,8 +1612,8 @@ These are the differences in everyday use. Each enchantment page lists what its 
 - Turning `books.upgrade` off also stops the blacksmith from raising levels.
 - The tinkerer pays a book what `books` in `tinkerer.yml` says. CrazyEnchantments paid a book one mystery dust. See [The tinkerer](/docs/shop/tinkerer).
 - Messages have no prefix.
-- Glintwork 0.4.0 has no kits, and imports none. From 0.5.0 kits are files in the `kits` folder, claimed from `/glintwork kits`, and each needs `glintwork.kit.<id>`. The import writes each kit of `GKitz.yml` as such a file, and carries the waits of `Data.yml` that still run over to it. See [Kits](/docs/kits), [GKitz.yml](#gkitzyml) and [Data.yml](#datayml).
-- From 0.5.0 a wait of a kit lasts until its end, also after the player leaves and joins again. A player from a CrazyEnchantments 2.9.0 server, which lost these waits at each join, may wait longer than before. See [Waits CrazyEnchantments no longer held](#waits-crazyenchantments-no-longer-held).
+- Kits are files in the `kits` folder, claimed from `/glintwork kits`, and each needs `glintwork.kit.<id>`. The import writes each kit of `GKitz.yml` as such a file, and carries the waits of `Data.yml` that still run over to it. See [Kits](/docs/kits), [GKitz.yml](#gkitzyml) and [Data.yml](#datayml).
+- A wait of a kit lasts until its end, also after the player leaves and joins again. A player from a CrazyEnchantments 2.9.0 server, which lost these waits at each join, may wait longer than before. See [Waits CrazyEnchantments no longer held](#waits-crazyenchantments-no-longer-held).
 
 **Enchantments**
 

@@ -222,9 +222,9 @@ A line of `/glintwork transactions` holds the same fields:
 | Time | When the exchange ended, in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`. Before 0.4.0 in UTC |
 | Outcome | `payment unknown` or `needs review` |
 | Player | The name of the player |
-| Kind | What asked for the exchange: `shop`, `blacksmith`, `tinkerer`, `lost-book`, `xp-bottle`, `dust`, `mystery-dust`, `scroll`, `scrambler`, `slot-crystal` or `protection-crystal`, and from 0.5.0 `kit` (a claim, from the kit menu, `/glintwork kits claim` or `/gkitz give`) and `kit-give` (`/glintwork kits give`) |
+| Kind | What asked for the exchange: `shop`, `blacksmith`, `tinkerer`, `lost-book`, `xp-bottle`, `dust`, `mystery-dust`, `scroll`, `scrambler`, `slot-crystal`, `protection-crystal`, `kit` (a claim, from the kit menu, `/glintwork kits claim` or `/gkitz give`) or `kit-give` (`/glintwork kits give`) |
 | Amount and currency | The price and the id of its currency. A payout shows as `payout <amount>`. An exchange without a price shows `-` |
-| Items | The goods, in one line |
+| Items | The goods, in one line. A book shows its stored success and destroy percents, also while `books.chances` is `false` |
 | Error | What went wrong: what the economy threw, or which of the steps give, undo and refund failed |
 
 <Callout type="warn" title="Glintwork does not correct the balance for you">

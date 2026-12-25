@@ -8,8 +8,8 @@ The `menus` folder holds the layout of two menus:
 - `menus/shop.yml` places the buttons of the shop that `/glintwork` opens.
 - `menus/info.yml` places the list and the buttons of the enchantment info that `/glintwork info` opens.
 
-From Glintwork 0.5.0 the folder also holds `menus/kits.yml`, the layout of the kit menu that `/glintwork kits` opens
-and of the preview of one kit. Its keys are on [Kit files and menus/kits.yml](/docs/configuration/kits#menuskitsyml).
+The folder also holds `menus/kits.yml`, the layout of the kit menu that `/glintwork kits` opens and of the preview
+of one kit. Its keys are on [Kit files and menus/kits.yml](/docs/configuration/kits#menuskitsyml).
 It follows the rules below, except that a mistake in it never disables Glintwork.
 
 A layout file places buttons and names the item each one shows. It holds no title, name or lore: those are in the
@@ -106,9 +106,9 @@ The file knows eight buttons. A button with no entry is not in the shop.
 | `tinkerer` | 43 | `GRINDSTONE` | Opens the tinkerer, which buys books and enchanted items | `glintwork.player.tinkerer` |
 | `info` | 49 | `COMPASS` | Opens the enchantment info | `glintwork.player.info` |
 
-The first five show the filler while every item they sell is switched off. From Glintwork 0.5.0, the `dust` and
-`scrambler` buttons also show the filler while `books.chances` is `false` in `config.yml`, since the shop then sells
-no dust and no scrambler. The prices of their items are under
+The first five show the filler while every item they sell is switched off. The `dust` and `scrambler` buttons also
+show the filler while `books.chances` is `false` in `config.yml`, since the shop then sells no dust and no
+scrambler. The prices of their items are under
 `shop.items` in [config.yml](/docs/configuration/config-yml), and those of lost books in
 [categories.yml](/docs/configuration/categories-yml). The name and lore of a button are under
 `gui.shop.<button>` in the language files, and the texts of the pages under `gui.shop-items`. See
@@ -183,10 +183,12 @@ buttons:
 
 ## menus/info.yml
 
-From Glintwork 0.5.0 the info menu opens on the item in the main hand when that item has a list: what is on it,
-what fits it, what cannot share it with what is on it, and what does not fit it. Back then lists the item groups of
-`groups.yml`, where the menu opens otherwise and always in 0.4.0. A click on a group lists its enabled enchantments,
-and the search button lists those whose name holds what the player types. See
+The info menu opens on the item in the main hand when it holds a Glintwork enchantment or an enabled enchantment
+fits it, unless Glintwork stands by. Its list shows what is on the item, what fits it, what cannot share it with what
+is on it, and what does not fit it. Back then lists the item groups of `groups.yml`, where the menu opens otherwise:
+a book or another token of Glintwork or of CrazyEnchantments, a stack and an item a newer Glintwork wrote open the
+item groups too, and so does every item while `info.open-on-held-item` is `false` in `config.yml`. A click on a
+group lists its enabled enchantments, and the search button lists those whose name holds what the player types. See
 [Enchantment info](/docs/shop/enchantment-info).
 
 | Key | Default | What it does |
@@ -197,11 +199,11 @@ and the search button lists those whose name holds what the player types. See
 | `enchantment` | `ENCHANTED_BOOK` | The item of an enchantment in the list. Required |
 | `group` | `BOOK` | The item of an item group that `groups` does not name and that holds no item of its own. Required |
 | `groups` | 20 entries | The item of each item group, by the id of the group. A group with no entry here shows the first item it holds |
-| `entries` | Five entries | From 0.5.0. The items of the entries of the list of the held item. Each key may be left out |
+| `entries` | Five entries | The items of the entries of the list of the held item. Each key may be left out |
 | `list.slots` | 28 slots | The slots the list fills, in order. Required, with each slot listed once |
 | `list.empty-slot` | `22` | The slot that says the list is empty. It must be one of `list.slots`. Without the key, an empty list shows nothing |
 | `list.empty-item` | `PAPER` | The item of that slot |
-| `buttons` | Ten entries | The buttons of the menu. A button with no entry is not shown. A file written by 0.4.0 has five |
+| `buttons` | Ten entries | The buttons of the menu. A button with no entry is not shown. A file kept from 0.4.0 has five |
 | `buttons.<button>.slot` | See below | The slot of the button, outside `list.slots`. Required in an entry |
 | `buttons.<button>.material` | See below | The item of the button. Required in an entry |
 
@@ -225,9 +227,8 @@ the menu is `group.<id>.name` in the language files.
 
 ### Held item entries
 
-The keys under `entries` arrive in Glintwork 0.5.0. Each names the item of one kind of entry in the list of the held
-item. A key you leave out has the item in the table, except `entries.on-item`, which then has the item of
-`enchantment`.
+Each key under `entries` names the item of one kind of entry in the list of the held item. A key you leave out has
+the item in the table, except `entries.on-item`, which then has the item of `enchantment`.
 
 | Entry | Material | The item of |
 | --- | --- | --- |
@@ -242,11 +243,11 @@ item. A key you leave out has the item in the table, except `entries.on-item`, w
 | Button | Slot | Material | What it does |
 | --- | --- | --- | --- |
 | `back` | 45 | `ARROW` | Returns to the list the menu was opened from |
-| `held` | 4 | `ITEM_FRAME` | From 0.5.0. Shows a copy of the item in the main hand and the places it uses. A click lists what goes on it, and on that list reads the item again. Its material shows while the hand is empty |
-| `on-item` | 2 | `ENCHANTED_BOOK` | From 0.5.0. Counts the enchantments on the held item. A click shows them alone |
-| `fits` | 3 | `BOOK` | From 0.5.0. Counts the enchantments that fit the held item. A click shows them alone |
-| `conflicts` | 5 | `RED_DYE` | From 0.5.0. Counts the enchantments that cannot share the held item with one on it. A click shows them alone |
-| `no-fit` | 6 | `GRAY_DYE` | From 0.5.0. Counts the enchantments that do not fit the held item. A click shows them alone |
+| `held` | 4 | `ITEM_FRAME` | Shows a copy of the item in the main hand and the places it uses. A click lists what goes on it, and on that list reads the item again. Its material shows while the hand is empty |
+| `on-item` | 2 | `ENCHANTED_BOOK` | Counts the enchantments on the held item. A click shows them alone |
+| `fits` | 3 | `BOOK` | Counts the enchantments that fit the held item. A click shows them alone |
+| `conflicts` | 5 | `RED_DYE` | Counts the enchantments that cannot share the held item with one on it. A click shows them alone |
+| `no-fit` | 6 | `GRAY_DYE` | Counts the enchantments that do not fit the held item. A click shows them alone |
 | `previous-page` | 48 | `ARROW` | Turns to the page before |
 | `search` | 49 | `SPYGLASS` | Asks for a part of a name and lists the enchantments that match |
 | `next-page` | 50 | `ARROW` | Turns to the next page |

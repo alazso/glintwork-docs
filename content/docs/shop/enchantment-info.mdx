@@ -5,12 +5,12 @@ description: How players look up what an enchantment does and what goes on the i
 
 Players look up what the enchantments do in four ways: the info menu, `/glintwork info <enchantment>` in chat,
 `/glintwork list`, and a right click with an enchantment book in the hand. All four read the enchantment files in
-effect, so `/glintwork reload` shows the new numbers the next time a page is drawn or a command runs. From
-Glintwork 0.5.0 the info menu also shows what goes on the item in the main hand (see [The held item](#the-held-item)).
+effect, so `/glintwork reload` shows the new numbers the next time a page is drawn or a command runs. The info
+menu also shows what goes on the item in the main hand (see [The held item](#the-held-item)).
 
 | Command | Permission | What it does |
 | --- | --- | --- |
-| `/glintwork info` | `glintwork.player.info` | Opens the info menu, from 0.5.0 on the item in the main hand when it has a list |
+| `/glintwork info` | `glintwork.player.info` | Opens the info menu, on the item in the main hand when it has a list |
 | `/glintwork info <enchantment>` | `glintwork.player.info` | Prints the details of one enchantment in chat |
 | `/glintwork list [page]` | `glintwork.player.list` | Prints the enabled enchantments, ten to a page |
 
@@ -18,10 +18,10 @@ Every player has both permissions by default, through `glintwork.player.*`.
 
 ## The info menu
 
-`/glintwork info` opens the menu, and so does the Enchantment info button of the [shop](/docs/shop). From
-Glintwork 0.5.0 the menu opens on the item in the main hand when that item has a list, and its Back button then
-lists the item groups (see [The held item](#the-held-item)). Otherwise it opens on the item groups, as it always
-does in 0.4.0. Opened from the shop, the Back button of the item groups returns to the shop.
+`/glintwork info` opens the menu, and so does the Enchantment info button of the [shop](/docs/shop). The menu
+opens on the item in the main hand when that item has a list, and its Back button then lists the item groups (see
+[The held item](#the-held-item)). Otherwise it opens on the item groups. Opened from the shop, the Back button of
+the item groups returns to the shop.
 
 The list of item groups shows each item group of `groups.yml` with the number of its enabled enchantments. A click
 on a group shows its enchantments, a page at a time, sorted by name. The shipped layout shows 28 entries to a page.
@@ -45,8 +45,8 @@ decimals. Long lines are cut at their spaces to fit the item.
 
 ### Which enchantments are listed where
 
-- An enchantment with `enabled: false` is not shown under any item group or in a search. From 0.5.0 the list of
-  the held item shows it while the item holds it, marked as switched off (see [The four parts](#the-four-parts)).
+- An enchantment with `enabled: false` is not shown under any item group or in a search. The list of the held
+  item shows it while the item holds it, marked as switched off (see [The four parts](#the-four-parts)).
 - An enchantment appears once under each item group its file names and once under each group those include in
   `groups.yml`, since it goes on their items too: one for `armor` is also under Helmets, Chestplates, Leggings and
   Boots.
@@ -69,9 +69,9 @@ Searching needs `glintwork.player.info`.
 
 ## The held item
 
-The held item arrives in Glintwork 0.5.0. The info menu then shows what goes on the item in the main hand: what is
-on it, what fits it, what cannot share it with what is on it, and what does not fit it. The list follows the rules
-books and the blacksmith follow, and it changes nothing on the item. Glintwork 0.4.0 has none of it.
+The info menu shows what goes on the item in the main hand: what is on it, what fits it, what cannot share it with
+what is on it, and what does not fit it. The list follows the rules books and the blacksmith follow, and it
+changes nothing on the item.
 
 ### Opening on the held item
 
@@ -94,7 +94,7 @@ The menu also opens on the item groups while `info.open-on-held-item` is `false`
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `info.open-on-held-item` | `true` | From 0.5.0. Whether `/glintwork info` and the info button of the shop open on the held item when it has a list. With `false` they open on the item groups, and the held button still opens the list. A `config.yml` without the key reads as `true`. `/glintwork reload` applies it |
+| `info.open-on-held-item` | `true` | Whether `/glintwork info` and the info button of the shop open on the held item when it has a list. With `false` they open on the item groups, and the held button still opens the list. A `config.yml` without the key reads as `true`. `/glintwork reload` applies it |
 
 ```yaml title="plugins/Glintwork/config.yml"
 info:
@@ -242,15 +242,15 @@ info:
 ## While Glintwork stands by
 
 The menu, `/glintwork info` and `/glintwork list` only read, so they keep working while Glintwork stands by
-because CrazyEnchantments is on the server. The right click with a book says nothing in that state. From 0.5.0 the
-menu then opens on the item groups and shows no held button.
+because CrazyEnchantments is on the server. The right click with a book says nothing in that state. The menu then
+opens on the item groups and shows no held button.
 
 ## Layout and texts
 
 `menus/info.yml` places the menu: the rows, the filler, the item of an enchantment, the item of each item group
 under `groups`, the slots of the list, the item and the slot shown when nothing matches, and the Back, page,
-Search and Close buttons. From 0.5.0 it also names the items of the entries of the held item under `entries`, and
-places the held button and the four part buttons. It holds no text. See
+Search and Close buttons. It also names the items of the entries of the held item under `entries`, and places the
+held button and the four part buttons. It holds no text. See
 [menus/shop.yml and menus/info.yml](/docs/configuration/menus). A `menus/info.yml` that a server kept from 0.4.0
 has no held button and no part buttons until they are added: see
 [The held buttons after an update](/docs/configuration/menus#the-held-buttons-after-an-update).
@@ -259,7 +259,7 @@ The texts are in `lang/en.yml`:
 
 | Section | What it holds |
 | --- | --- |
-| `gui.info` | The titles of the menu, the group button, the Search button, the question and the "Nothing to show" item, and from 0.5.0 the texts of the held item: its titles, the held button, the names and first lines of its entries, and the part buttons |
+| `gui.info` | The titles of the menu, the group button, the Search button, the question and the "Nothing to show" item, and the texts of the held item: its titles, the held button, the names and first lines of its entries, and the part buttons |
 | `gui.footer` | The Back, Previous page, Next page and Close buttons |
 | `gui.prompt` | The lines of the search question: the hint, the cancel word, and the lines for a cancelled or timed out question |
 | `info` | The details of an enchantment, the names of the triggers under `info.trigger`, the line of a right click (`info.book`) and the list (`info.list`) |

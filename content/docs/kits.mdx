@@ -3,7 +3,7 @@ title: Kits
 description: "Sets of items a player claims from the kit menu, the wait between two claims and the database that keeps it, the commands that give, claim and reset kits, and their permissions."
 ---
 
-A kit is a set of items a player claims from a menu. Kits arrive in Glintwork 0.5.0, with the kit menu, `/glintwork kits`, the `kits` folder, `menus/kits.yml` and the database file `glintwork.db`. A server on 0.4.0 does not have them. The keys of the files are on [Kit files and menus/kits.yml](/docs/configuration/kits).
+A kit is a set of items a player claims from a menu, the kit menu of `/glintwork kits`. The kits are the files of the `kits` folder, `menus/kits.yml` lays out the menu, and the database file `glintwork.db` keeps the waits. The keys of the files are on [Kit files and menus/kits.yml](/docs/configuration/kits).
 
 Each kit is one file in `plugins/Glintwork/kits`, and the name of the file without `.yml` is the id of the kit. A kit gives its items, with vanilla and Glintwork enchantments on them, and can run commands from the console after a claim. A kit with a `cooldown` makes the player wait between two claims.
 
@@ -48,7 +48,7 @@ A player then opens `/glintwork kits` and left clicks the kit. Operators can cla
 
 To write a kit of your own, copy `example.yml` to a new name in lower case, such as `starter.yml`, and edit it. Its id is then `starter`. Give it a name under `kit.starter.name` in the language files, or the menu shows the id in title case, `Starter`. See [Kit files and menus/kits.yml](/docs/configuration/kits).
 
-On a server that ran CrazyEnchantments, `/glintwork import crazyenchantments apply` writes a kit file for each kit of its `GKitz.yml`, with the items, preview items, commands, cooldown and icon of the kit. It never replaces a kit file that is there. It also carries the waits of its `Data.yml` that still run over to those kits. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml) and [Waits from CrazyEnchantments](#waits-from-crazyenchantments).
+On a server that ran CrazyEnchantments, `/glintwork import crazyenchantments apply` writes a kit file for each kit of its `GKitz.yml`, with the items, preview items, commands, cooldown and icon of the kit. It never replaces a kit file that is there. A kit whose name holds a dot, or that has no item and no command to carry over, is not imported, and the report says so. The import also carries the waits of its `Data.yml` that still run over to those kits, and to a kit file of the same id that was there already. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml) and [Waits from CrazyEnchantments](#waits-from-crazyenchantments).
 
 ## The kit menu
 
@@ -106,7 +106,7 @@ A claim is one exchange. It goes through whole or not at all:
 - **A dead player gets nothing.** `You cannot get <kit> while you are dead. Nothing was given and no wait started.`
 - **A kit that changed is not given as it was shown.** When a reload changed the kit after the menu drew it, the claim is refused: `<kit> was changed just now. Nothing was given and no wait started. Claim it again.` When the reload took the kit away or switched it off, the claim answers `This kit is no longer there.`
 - **One claim at a time.** A second click while a claim of the player runs does nothing, so a double click claims once.
-- **The commands run last.** After the items are given, the `commands` of the kit run from the console, in the order of the file, with `<player>` as the name and `<uuid>` as the id of the player. They run also when the player left in the meantime. A command that fails, or that the server does not have, is named in the server log and is not undone: the items and the wait stay, and the commands after it still run.
+- **The commands run last.** After the items are given, the `commands` of the kit run from the console, in the order of the file, with `<player>` as the name and `<uuid>` as the id of the player. They run also when the player left in the meantime. A command the server does not have, or one that ends in an exception, is named in the server log with the kit and the player. The claim is not undone: the items and the wait stay, and the commands after it still run.
 
 A claim that went through tells the player `You claimed <kit>.`
 
@@ -123,8 +123,10 @@ A kit with a `cooldown`, such as `cooldown: 12h`, starts a wait with each claim.
 
 ### Waits from CrazyEnchantments
 
-`/glintwork import crazyenchantments apply` takes the waits of the `Data.yml` of CrazyEnchantments that still run, for the kits the same import keeps, and saves them in `glintwork.db` with the end each one had. They count at once, without `/glintwork reload`, and once the kit is loaded the menu shows their time left, for a kit with a `cooldown`.
+`/glintwork import crazyenchantments apply` takes the waits of the `Data.yml` of CrazyEnchantments that still run and saves them in `glintwork.db` with the end each one had. They count at once, without `/glintwork reload`, and once the kit is loaded the menu shows their time left, for a kit with a `cooldown`.
 
+- **Which kits get waits.** Each kit that has a kit file of its id: one the same import writes, or one that was there already and stays as it is. A kit the import left out, or whose file was deleted, gets no wait.
+- **Not without the database.** While `glintwork.db` is not open, the import brings over no wait, and its report says so. Fix the database, restart the server and import again.
 - **Each wait is taken once.** A wait you end with `/glintwork kits reset <kit> <player>` stays ended at a later import, unless the player claimed the kit again in CrazyEnchantments since. No import shortens a wait that Glintwork holds.
 - **A wait may be longer than in CrazyEnchantments.** `/gkitz reset` of CrazyEnchantments ends a wait only in the running plugin, so an end it saved in `Data.yml` before the reset may still be there. CrazyEnchantments 2.9.0 saves the waits of kits to `Data.yml` and never reads them back, so its players lost their waits when they joined again. The import takes every end the file still holds that has not passed. When the player should claim at once, end such a wait with `/glintwork kits reset` once the kit is loaded.
 
@@ -140,7 +142,15 @@ When the file cannot be opened at the start, the server log has one line:
 Kit cooldowns could not be opened: <reason>. Kits with a cooldown cannot be claimed until this is fixed and the server restarts.
 ```
 
-The rest of the plugin runs as before. Kits without a `cooldown` can still be claimed. Kits with one show as unavailable in the menu, a claim of one answers `Kits cannot be claimed right now. Tell an admin.`, and `/glintwork kits reset` answers `Kit cooldowns cannot be kept right now. Nothing was changed. See the server log.` `/glintwork kits give` works, since it asks for no wait. See [Troubleshooting](/docs/troubleshooting#kits-cannot-be-claimed).
+The rest of the plugin runs as before. Kits without a `cooldown` can still be claimed. Kits with one show as unavailable in the menu and cannot be claimed, from the menu, by `/glintwork kits claim` or by `/gkitz give`: the player reads `Kits cannot be claimed right now. Tell an admin.`, and a sender who claims for another player reads `Kit cooldowns cannot be kept right now. Nothing was changed. See the server log.` `/glintwork kits reset` is refused with that same line. `/glintwork kits give` works, since it asks for no wait. See [Troubleshooting](/docs/troubleshooting#kits-cannot-be-claimed).
+
+When a save to the file fails, the server log names it once:
+
+```text
+Kit cooldowns could not be saved: <reason>. Kits with a cooldown cannot be claimed until a save goes through, which Glintwork keeps trying.
+```
+
+Until a save goes through, kits with a `cooldown` and `/glintwork kits reset` are refused as above. Glintwork keeps trying the save, and logs `Kit cooldowns are saved again.` once it goes through. No restart is needed for that.
 
 `/glintwork diagnostics` shows the state of the kits and of the database under Kits: the kits loaded and switched off, the state of the storage, and the lines `Cooldowns loaded`, `Cooldowns in memory` and `Cooldowns not saved`.
 
@@ -149,15 +159,15 @@ The rest of the plugin runs as before. Kits without a `cooldown` can still be cl
 | Command | Permission | What it does |
 | --- | --- | --- |
 | `/glintwork kits give <kit> [player]` | `glintwork.admin.kits.give` | Hands the kit to the player, without the kit permission and without a wait, and starts no wait |
-| `/glintwork kits claim <kit> [player]` | `glintwork.admin.kits.claim` | Claims the kit for the player as that player would from the menu: the player needs `glintwork.kit.<id>`, a running wait refuses the claim, and the claim starts the wait |
+| `/glintwork kits claim <kit> [player]` | `glintwork.admin.kits.claim` | Claims the kit for the player as that player would from the menu: the player needs `glintwork.kit.<id>`, a running wait refuses the claim, and the claim starts the wait. It does not ask `glintwork.player.kits` |
 | `/glintwork kits reset <kit> <player>` | `glintwork.admin.kits.reset` | Ends the wait of the player for the kit |
 
-- **`<kit>`** is the id of a kit, read in lower case, and Tab completion offers the ids. A kit id that no kit has answers `There is no kit named <kit>.` A kit that the last `/glintwork reload` withdrew, because its file got a mistake, answers `The file of the kit <kit> has a mistake, so the kit is not in use. /glintwork validate names the mistake.` From the next reload on it answers `There is no kit named <kit>.` until the file is fixed, and so does a kit whose file had a mistake when the server started.
+- **`<kit>`** is the id of a kit, read in lower case, and Tab completion offers the ids. Only a kit that the last `/glintwork reload` withdrew, because its file got a mistake, answers `The file of the kit <kit> has a mistake, so the kit is not in use. /glintwork validate names the mistake.` Every other kit id that no kit has answers `There is no kit named <kit>.`: so does a withdrawn kit from the next reload on, until its file is fixed, and a kit whose file had a mistake when the server started.
 - **`[player]`** of `give` and `claim` is an online player or a selector that gives one. Without it the kit goes to the player who runs the command. The console must name a player, or it gets `Name a player at the end of the command.`
 - **`<player>`** of `reset` is a name or a UUID. The player may be offline: a name the server has seen works, and a UUID works whether the server has seen it or not. Tab completion offers the names of the players online, in quotes where a name needs them. A name the server has not seen answers `This server has not seen a player named <player>. Nothing was changed.`
 - **The answer.** `give` answers `You gave <kit> to <player>.` and the player reads `You received <kit>.` `claim` answers `<player> claimed <kit>.` `reset` answers `<player> can claim <kit> again.`, or `<player> has no wait on <kit>.` A give or a claim that does not go through says why, such as `<player> has no room for <kit>. It takes at most <slots> free slots. Nothing was given.`
 - **For yourself.** A player who claims a kit for themselves reads the lines of a claim from the menu, such as `You claimed <kit>.` A player who gives a kit to themselves reads `You received <kit>.`, and the line of the sender only when the give does not go through.
-- **`kits.enabled`.** `claim` follows it and answers `Kits are switched off. Nothing was given.` while it is `false`. `give` and `reset` work either way.
+- **`kits.enabled`.** `claim` follows it and answers `Kits are switched off. Nothing was given.` while it is `false`, as every claim is refused then. `give` and `reset` work either way.
 - **A switched-off kit.** `give` and `claim` refuse a kit whose file has `enabled: false`: `<kit> is switched off or its file is gone. Nothing was given.` `reset` works for it.
 - **The commands of the kit** run after a `give` as after a claim.
 - **A give or a claim that cannot be finished.** When the items cannot all be given and not all can be put back, the answer names a reference, and the exchange is listed in `/glintwork transactions`. See [Money, XP and the review list](/docs/shop/payments).
@@ -200,7 +210,7 @@ kits:
   enabled: true
 ```
 
-With `kits.enabled: false` the kit menu does not open and no kit can be claimed, also not by `/glintwork kits claim`. `/glintwork kits give` and `/glintwork kits reset` still work. `/glintwork reload` applies the key. A `config.yml` without the key has kits on. To switch off one kit, set `enabled: false` in its own file.
+With `kits.enabled: false` the kit menu does not open, a player who tries to open it reads `Kits are switched off.`, and no kit can be claimed, also not by `/glintwork kits claim` or `/gkitz give`. `/glintwork kits give` and `/glintwork kits reset` still work. `/glintwork reload` applies the key. A `config.yml` without the key has kits on. To switch off one kit, set `enabled: false` in its own file.
 
 ## /gkitz
 
@@ -212,4 +222,4 @@ While `import.ce-aliases` is on in `config.yml`, `/gkitz`, the kit command name 
 | `/gkitz give <kit> [player]` | `/glintwork kits claim`: a claim with every check, which needs `glintwork.admin.kits.claim` |
 | `/gkitz reset <kit> <player>` | `/glintwork kits reset`, which needs `glintwork.admin.kits.reset` |
 
-`/gkitz give` never gives a kit without its checks. The kit is typed as CrazyEnchantments named it and read as a Glintwork id: in lower case, with each character other than a letter, a digit or `_` as `_`, and `kit_` in front of a name that does not start with a letter. `PeaceKeeper` is `peacekeeper`. A kit needs a file in `kits` before `/gkitz` finds it. `/glintwork import crazyenchantments apply` writes that file for each kit of `GKitz.yml`, under the same id, unless two kit names give the same id (see [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml)). See [CrazyEnchantments command names](/docs/commands#crazyenchantments-command-names).
+`/gkitz give` never gives a kit without its checks. The kit is typed as CrazyEnchantments named it and read as a Glintwork id: in lower case, with each character other than a letter, a digit or `_` as `_`, and `kit_` in front of a name that does not start with a letter. `PeaceKeeper` is `peacekeeper`. A kit needs a file in `kits` before `/gkitz` finds it. `/glintwork import crazyenchantments apply` writes that file for each kit of `GKitz.yml` under the same id, with two exceptions: a kit name that gives the id of an earlier one gets `_2`, `_3` and so on, with a note in the report, and a kit whose name holds a dot, or that has no item and no command to carry over, gets no file (see [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml)). See [CrazyEnchantments command names](/docs/commands#crazyenchantments-command-names).

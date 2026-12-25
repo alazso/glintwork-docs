@@ -26,12 +26,12 @@ These permissions default to every player.
 | `/glintwork help` | `glintwork.player.help` | Lists the subcommands the sender may use, each with its arguments and one line of what it does. |
 | `/glintwork blacksmith` | `glintwork.player.blacksmith` | Opens the blacksmith, which combines two books or two items. See [The blacksmith](/docs/shop/blacksmith). |
 | `/glintwork tinkerer` | `glintwork.player.tinkerer` | Opens the tinkerer, which buys books and enchanted items. See [The tinkerer](/docs/shop/tinkerer). |
-| `/glintwork info [enchantment]` | `glintwork.player.info` | Without an argument, opens the enchantment info menu, from Glintwork 0.5.0 on the item in your main hand when it has a list: what is on it and what fits it. Otherwise the menu opens on the item groups. With an enabled enchantment, prints its details in chat. See [Enchantment info](/docs/shop/enchantment-info#the-held-item). |
+| `/glintwork info [enchantment]` | `glintwork.player.info` | Without an argument, opens the enchantment info menu. It opens on the item in your main hand, with what is on it and what fits it, when the item holds a Glintwork enchantment or an enabled enchantment fits it. A book, dust, scroll or other item of Glintwork or CrazyEnchantments, a stack of more than one item, an item a newer Glintwork wrote, any other item and an empty hand open it on the item groups, and so does every item while `info.open-on-held-item` is `false` in `config.yml`. With an enabled enchantment, prints its details in chat. See [Enchantment info](/docs/shop/enchantment-info#the-held-item). |
 | `/glintwork list [page]` | `glintwork.player.list` | Prints every enabled enchantment, ten to a page, sorted by name. `page` is 1 or more. |
 | `/glintwork limit` | `glintwork.player.limit` | Shows how many enchantments the item in your main hand may hold, and where each number comes from. See [Slot limits](/docs/shop/crystals). |
-| `/glintwork kits` | `glintwork.player.kits` | From Glintwork 0.5.0. Opens the kit menu, where a player claims kits and sees what each gives. Each kit also needs its own permission. See [Kits](/docs/kits). |
+| `/glintwork kits` | `glintwork.player.kits` | Opens the kit menu, where a player claims kits and sees what each gives. Each kit also needs its own permission. See [Kits](/docs/kits). |
 
-`/glintwork info` and `/glintwork list` only read, so they also work while Glintwork stands by. From 0.5.0 `/glintwork info` then opens on the item groups.
+`/glintwork info` and `/glintwork list` only read, so they also work while Glintwork stands by. `/glintwork info` then opens on the item groups.
 
 An admin can open the blacksmith and the tinkerer for another player. See [Menus for another player](#menus-for-another-player).
 
@@ -61,8 +61,9 @@ Details that the table leaves out:
 - **Items that do not fit.** A given item goes into the player's inventory. What does not fit drops at the player's feet.
 - **`add` and `give` follow the enchanting rules.** The enchantment must exist and be switched on, fit the item, conflict with nothing on it, be within its highest level and find a free place under the item's limit. The limit is the one of the player who holds the item. When `config.yml` asks for it, the sender must also have `glintwork.enchant.<id>`. A refusal names the rule. A sender with `glintwork.bypass.policy`, which operators have, goes past every rule except an unknown enchantment, and each such use is written to the console. That is how `add` puts a level above the highest of an enchantment on an item, up to 255. See [the bypass permissions](#bypass-permissions).
 - **`book` does not bypass.** The enchantment must exist, and a level above its highest is refused. A book of a switched-off enchantment can be given.
-- **Book percents.** A `success` or `destroy` you leave out is drawn from the range of the rarest category that offers the enchantment in `categories.yml`. An enchantment in no category gets 100 success and 0 destroy. Each book of one command draws its own percents. From 0.5.0, while `books.chances` is `false` in `config.yml`, a percent you leave out is 100 success and 0 destroy, and the percents you type are stored but not shown (see [Books without chances](/docs/shop/books#books-without-chances)). Because the arguments are read in order, setting the percents means naming the level, the amount and the player first: `/glintwork book viper 3 1 Steve 100 0`.
+- **Book percents.** A `success` or `destroy` you leave out is drawn from the range of the rarest category that offers the enchantment in `categories.yml`. An enchantment in no category gets 100 success and 0 destroy. Each book of one command draws its own percents. While `books.chances` is `false` in `config.yml`, a percent you leave out is 100 success and 0 destroy, and the percents you type are stored on the book. No percent shows to a player then, and `/glintwork transactions` still shows the stored percents (see [Books without chances](/docs/shop/books#books-without-chances)). Because the arguments are read in order, setting the percents means naming the level, the amount and the player first: `/glintwork book viper 3 1 Steve 100 0`.
 - **Failed dust has no percent.** `/glintwork dust failed` ignores `percent`.
+- **Dust and scramblers without chances.** `/glintwork dust` and `/glintwork scrambler` still give their items while `books.chances` is `false`, though those items have no use then: a click with one on a book is refused and nothing is taken. See [Books without chances](/docs/shop/books#books-without-chances).
 - **`add`, `remove` and `limit` read the main hand.** An empty hand answers that the player holds no item.
 - **An item with data of a newer Glintwork** is not changed by `add`, and `limit` cannot read it. Both say so.
 
@@ -82,18 +83,18 @@ More on each item: [books and lost books](/docs/shop/books), [dust](/docs/shop/d
 
 ### Kits
 
-These three commands arrive in Glintwork 0.5.0.
-
 | Command | Permission | What it does |
 | --- | --- | --- |
 | `/glintwork kits give <kit> [player]` | `glintwork.admin.kits.give` | Hands a kit to the player without the kit permission and without a wait, and starts no wait. |
-| `/glintwork kits claim <kit> [player]` | `glintwork.admin.kits.claim` | Claims a kit for the player with every check: the player needs `glintwork.kit.<id>`, a running wait refuses the claim, and the claim starts the wait. |
+| `/glintwork kits claim <kit> [player]` | `glintwork.admin.kits.claim` | Claims a kit for the player with every check: the player needs `glintwork.kit.<id>`, a running wait refuses the claim, and the claim starts the wait. It does not ask `glintwork.player.kits`. |
 | `/glintwork kits reset <kit> <player>` | `glintwork.admin.kits.reset` | Ends the wait of the player for the kit. The player may be offline, named by name or by UUID. |
 
 - **`<kit>`** is the id of a kit, the name of its file in `kits` without `.yml`, read in lower case.
 - **A kit is given whole or not at all.** An inventory without room refuses it, nothing is dropped, and a claim starts no wait.
-- **`kits.enabled`.** `claim` is refused while `kits.enabled` is `false` in `config.yml`. `give` and `reset` work either way.
-- **A kit whose file has a mistake** answers `There is no kit named <kit>.` when the file was broken at the start, and `The file of the kit <kit> has a mistake, so the kit is not in use. /glintwork validate names the mistake.` when the last `/glintwork reload` withdrew it.
+- **A switched-off kit.** A kit whose file has `enabled: false` is neither given nor claimed. `reset` works for it.
+- **`kits.enabled`.** While `kits.enabled` is `false` in `config.yml`, the kit menu stays closed and every claim is refused, `claim` included. `give` and `reset` work either way.
+- **A kit whose file has a mistake.** Only a kit that the last `/glintwork reload` withdrew for a mistake in its file answers `The file of the kit <kit> has a mistake, so the kit is not in use. /glintwork validate names the mistake.` Every other kit id that no kit in effect has answers `There is no kit named <kit>.`, also one whose file was broken at the start or that an earlier reload withdrew.
+- **While `glintwork.db` cannot be kept.** A `claim` of a kit with a `cooldown` and every `reset` are refused, and `give` works. See [The database](/docs/kits#the-database).
 - **Waits from CrazyEnchantments.** `reset` also ends a wait that `/glintwork import crazyenchantments apply` took from `Data.yml`, and a later import does not bring it back, unless `Data.yml` holds a later end by then. See [Data.yml](/docs/migrating-from-crazyenchantments#datayml).
 
 A sender with any of the three permissions has `/glintwork kits`. See [Kits](/docs/kits) for the answers, the waits and the database.
@@ -125,7 +126,7 @@ Glintwork does not correct a balance for you. See [Money, XP and the review list
 | Command | Permission | What it does |
 | --- | --- | --- |
 | `/glintwork import <source>` | `glintwork.admin.import` | The preview. Shows what an import from another plugin would change. No setting and no item is changed. |
-| `/glintwork import <source> apply` | `glintwork.admin.import` | Makes those changes. Each file it changes is first copied to `plugins/Glintwork/backups/import`. Its last lines say what puts the changes in effect: `/glintwork reload`, a restart of the server, or both. From 0.5.0 an apply that only carried over kit cooldowns needs neither. |
+| `/glintwork import <source> apply` | `glintwork.admin.import` | Makes those changes. Each file it changes is first copied to `plugins/Glintwork/backups/import`. Its last lines say what puts the changes in effect: `/glintwork reload`, a restart of the server, or both. An apply that only carried over kit cooldowns needs neither. |
 | `/glintwork import <source> permissions` | `glintwork.admin.import` | Lists the Glintwork permissions that stand for the permissions of the other plugin. With LuckPerms on the server, it prints the LuckPerms commands that give them wherever a group or a player holds one. It changes nothing itself. |
 | `/glintwork import <source> permissions table` | `glintwork.admin.import` | Always prints the table: each permission of the other plugin with the Glintwork permissions that stand for it. |
 | `/glintwork import finalize` | `glintwork.admin.import` and `glintwork.admin.import.finalize` | Explains what a finalize does and shows a code. Nothing changes yet. |
@@ -137,9 +138,9 @@ Details that the table leaves out:
 - **The report.** Every preview and every apply writes its full report to a new file in `plugins/Glintwork/imports` and names that file in chat. Chat shows at most 12 lines of each kind (`+` for a value the import writes, `-` for one it does not import, `!` for a note) and says how many more the file holds. The report file is the only thing a preview writes.
 - **The report file.** Its name and its `Time` line give the time of the run in the time zone of the server, and the `Time` line ends with the offset of that zone from UTC, as in `Time: 2026-12-23 09:26:47 -08:00`. The folder keeps the 10 previews and the 20 applies written last.
 - **The command names.** An apply also sets `import.ce-aliases` to `true` in `config.yml`, unless it is `true` already, and the preview shows that line. When it cannot edit `config.yml`, the report says that the key is not set. See [CrazyEnchantments command names](#crazyenchantments-command-names).
-- **Kits, from 0.5.0.** An apply also writes a kit file in `plugins/Glintwork/kits` for each kit of `GKitz.yml`, and lists it in `received-kits.txt`. It never replaces a kit file that is there. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
-- **Kit cooldowns, from 0.5.0.** An apply also saves the kit cooldowns of `Data.yml` that still run in `glintwork.db`, for the kits it keeps, with the end each one had. It takes each wait once and shortens none. See [Data.yml](/docs/migrating-from-crazyenchantments#datayml).
-- **The last lines of an apply.** An apply that changed a value a reload puts in effect ends with `Run /glintwork reload to put the changed files in effect.` An apply that turned `import.ce-aliases` on ends with `Restart the server without CrazyEnchantments to put import.ce-aliases in effect.`, since that key is read when the server starts. An apply that did both prints both lines, the reload first. The `Next` section of the report file holds the same lines. From 0.5.0 kit cooldowns count as soon as they are saved, so an apply whose only changes are kit cooldowns ends with neither line, and its `Next` section reads `Nothing to do.`, or `Fix what the lines above name, then run the import again.` when a line still names something to fix.
+- **Kits.** An apply also writes a kit file in `plugins/Glintwork/kits` for each kit of `GKitz.yml`, and lists it in `received-kits.txt`. It never replaces a kit file that is there. A kit whose name holds a dot, or that has no item and no command to carry over, is not imported, and the report says so. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
+- **Kit cooldowns.** An apply also saves the kit cooldowns of `Data.yml` that still run in `glintwork.db`, with the end each one had, for each kit that has a kit file of its id: one the apply writes, or one that was there already and stays as it is. A kit the import left out, or whose file was deleted, gets no wait. It takes each wait once and shortens none, and while `glintwork.db` is not open it brings over none. See [Data.yml](/docs/migrating-from-crazyenchantments#datayml).
+- **The last lines of an apply.** An apply that changed a value a reload puts in effect ends with `Run /glintwork reload to put the changed files in effect.` An apply that turned `import.ce-aliases` on ends with `Restart the server without CrazyEnchantments to put import.ce-aliases in effect.`, since that key is read when the server starts. An apply that did both prints both lines, the reload first. The `Next` section of the report file holds the same lines. Kit cooldowns count as soon as they are saved, so an apply whose only changes are kit cooldowns ends with neither line, and its `Next` section reads `Nothing to do.`, or `Fix what the lines above name, then run the import again.` when a line still names something to fix.
 - **The permissions.** Glintwork reads no permission of CrazyEnchantments. See [Permissions of CrazyEnchantments](#permissions-of-crazyenchantments).
 - **`finalize` takes no source and is optional.** Until a finalize, Glintwork keeps the CrazyEnchantments data of every item it changes in step, so CrazyEnchantments can be put back. A finalize ends that: Glintwork stops writing that data and removes it from items, right away from the players who are online and after that as players join, open containers and use items. Only a restore of a server backup brings it back.
 - **The code** has six characters, is read in either letter case, and is good for 60 seconds, for the sender it was shown to. A wrong or late code changes nothing and needs a new one.
@@ -150,16 +151,14 @@ Details that the table leaves out:
 
 ## CrazyEnchantments command names
 
-With `import.ce-aliases` set to `true` in `config.yml`, eight command names of CrazyEnchantments 2.9.0 run Glintwork commands, nine from Glintwork 0.5.0, so the lines players and staff typed before the switch still work.
+With `import.ce-aliases` set to `true` in `config.yml`, nine command names of CrazyEnchantments 2.9.0 run Glintwork commands, so the lines players and staff typed before the switch still work.
 
 | Name | What it runs |
 | --- | --- |
 | `/ce`, `/enchanter`, `/crazyenchantments` | `/glintwork`, with the arguments in the order CrazyEnchantments took them |
 | `/tinkerer`, `/tinker` | `/glintwork tinkerer` |
 | `/blacksmith`, `/bsmith`, `/bs` | `/glintwork blacksmith` |
-| `/gkitz` (from 0.5.0) | `/glintwork kits`. See [The kit name](#the-kit-name) |
-
-Glintwork 0.4.0 has no kits, so it does not take `/gkitz`.
+| `/gkitz` | `/glintwork kits`. See [The kit name](#the-kit-name) |
 
 ```yaml title="plugins/Glintwork/config.yml"
 import:
@@ -177,10 +176,10 @@ The key is described on [config.yml](/docs/configuration/config-yml).
 At the start the console lists the names Glintwork took:
 
 ```text
-[Glintwork] /ce, /enchanter, /crazyenchantments, /tinkerer, /tinker, /blacksmith, /bsmith, /bs run Glintwork commands (import.ce-aliases).
+[Glintwork] /ce, /enchanter, /crazyenchantments, /tinkerer, /tinker, /blacksmith, /bsmith, /bs, /gkitz run Glintwork commands (import.ce-aliases).
 ```
 
-From 0.5.0 the line ends with `/bs, /gkitz run Glintwork commands (import.ce-aliases).` A name another plugin has is missing from that line and gets a line of its own:
+A name another plugin has is missing from that line and gets a line of its own:
 
 ```text
 [Glintwork] Another plugin has /bs, so import.ce-aliases leaves it alone.
@@ -232,15 +231,13 @@ The rules are those of [Menus for another player](#menus-for-another-player).
 
 ### The kit name
 
-`/gkitz` arrives in Glintwork 0.5.0, with kits.
-
 | Command | What it runs |
 | --- | --- |
 | `/gkitz` | `/glintwork kits`: opens the kit menu |
 | `/gkitz give <kit> [player]` | `/glintwork kits claim`: a claim with every check, which needs `glintwork.admin.kits.claim`. It never gives a kit without the checks |
 | `/gkitz reset <kit> <player>` | `/glintwork kits reset`, which needs `glintwork.admin.kits.reset` |
 
-The kit is typed as CrazyEnchantments named it and read as a kit id: in lower case, with each character other than a letter, a digit or `_` as `_`, and `kit_` in front of a name that does not start with a letter. `/gkitz give PeaceKeeper Steve` claims the kit `peacekeeper`. A kit needs a file in `kits` first. `/glintwork import crazyenchantments apply` writes that file for each kit of `GKitz.yml`, under the same id, unless two kit names give the same id. See [Kits](/docs/kits) and [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
+The kit is typed as CrazyEnchantments named it and read as a kit id: in lower case, with each character other than a letter, a digit or `_` as `_`, and `kit_` in front of a name that does not start with a letter. `/gkitz give PeaceKeeper Steve` claims the kit `peacekeeper`. A kit needs a file in `kits` first. `/glintwork import crazyenchantments apply` writes that file for each kit of `GKitz.yml` under the same id, with two exceptions: a kit name that gives the id of an earlier one gets `_2`, `_3` and so on, with a note in the report, and a kit whose name holds a dot, or that has no item and no command to carry over, gets no file. See [Kits](/docs/kits) and [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
 
 ## From the console
 
@@ -256,9 +253,9 @@ The console may run every subcommand. It has no menu of its own, so it opens a m
 | `limit`, `inspect` | Need the `player` argument. |
 | `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal`, `xpbottle` | Need the `player` argument, and so every optional argument before it. |
 | `explain`, `reload`, `validate`, `diagnostics`, `status`, `transactions`, `import` | Work as for a player. |
-| `kits` (from 0.5.0) | Answers `Only a player can open the kit menu.` |
-| `kits give`, `kits claim` (from 0.5.0) | Need the `player` argument. Without it the console gets `Name a player at the end of the command.` |
-| `kits reset` (from 0.5.0) | Works as for a player. |
+| `kits` | Answers `Only a player can open the kit menu.` |
+| `kits give`, `kits claim` | Need the `player` argument. Without it the console gets `Name a player at the end of the command.` |
+| `kits reset` | Works as for a player. |
 
 Two more rules:
 
@@ -276,15 +273,15 @@ The result shows in the server console. A remote console only hears what a comma
 The import runs. Its result shows in the server console, which also names its report file in the imports folder of the plugin folder.
 ```
 
-- **The commands with this line.** `diagnostics`, `inspect`, `limit`, `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal` and `xpbottle`, and from 0.5.0 `kits give` and `kits claim`. Of the import: the preview, `apply`, and `permissions` on a server with LuckPerms. The preview and `apply` get the answer that starts with `The import runs.` Every other command, `permissions` included, gets the one that starts with `The result shows in the server console.`
+- **The commands with this line.** `diagnostics`, `inspect`, `limit`, `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal`, `xpbottle`, `kits give` and `kits claim`. Of the import: the preview, `apply`, and `permissions` on a server with LuckPerms. The preview and `apply` get the answer that starts with `The import runs.` Every other command, `permissions` included, gets the one that starts with `The result shows in the server console.`
 - **The command still runs.** The item is given, the file is written, the import is made. Only its answer goes to the server console.
-- **What a command says at once reaches the remote console.** That holds for `help`, `list`, `info <enchantment>`, `explain`, `reload`, `validate`, `status`, `transactions`, `import <source> permissions table` and `permissions` on a server without LuckPerms, from 0.5.0 for `kits reset`, and for a refusal such as `There is nothing to import from crazyenchantments.`
+- **What a command says at once reaches the remote console.** That holds for `help`, `list`, `info <enchantment>`, `explain`, `reload`, `validate`, `status`, `transactions`, `import <source> permissions table` and `permissions` on a server without LuckPerms, for `kits reset`, and for a refusal such as `There is nothing to import from crazyenchantments.`
 - **`import finalize` is refused over RCON**, with or without a code: `Only a player or the console can finalize the import.`
 - **A player and the server console** get every answer themselves.
 
 ## While Glintwork stands by
 
-Glintwork stands by while CrazyEnchantments is on the same server. In that state `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal` and `xpbottle` answer with the standby message and change nothing. `inspect` and `explain` print the standby message first and then their report. `help`, `status`, `limit`, `info`, `list`, `validate`, `reload`, `diagnostics`, `transactions` and `import` are not refused. The shop, the blacksmith and the tinkerer do not open, also not for a player an admin names. From 0.5.0, `kits give` and `kits claim` answer with the standby message and give nothing, the kit menu does not open, and `kits reset` is not refused. See [standby](/docs/troubleshooting#status-and-standby).
+Glintwork stands by while CrazyEnchantments is on the same server. In that state `add`, `remove`, `give`, `book`, `lostbook`, `dust`, `scroll`, `scrambler`, `slotcrystal`, `protectioncrystal` and `xpbottle` answer with the standby message and change nothing. `inspect` and `explain` print the standby message first and then their report. `help`, `status`, `limit`, `info`, `list`, `validate`, `reload`, `diagnostics`, `transactions` and `import` are not refused. The shop, the blacksmith and the tinkerer do not open, also not for a player an admin names. `kits give` and `kits claim` answer with the standby message and give nothing, the kit menu does not open, and `kits reset` is not refused. See [standby](/docs/troubleshooting#status-and-standby).
 
 Two parts of the import do not work in standby:
 
@@ -325,11 +322,11 @@ All default to operators.
 | `glintwork.admin.import.finalize` | op | `/glintwork import finalize`. Needs `glintwork.admin.import` too |
 | `glintwork.admin.tinkerer` | op | `/glintwork tinkerer <player>`, the tinkerer for another player |
 | `glintwork.admin.blacksmith` | op | `/glintwork blacksmith <player>`, the blacksmith for another player |
-| `glintwork.admin.kits.give` | op | `/glintwork kits give`. From 0.5.0 |
-| `glintwork.admin.kits.claim` | op | `/glintwork kits claim`, and `/gkitz give`. From 0.5.0 |
-| `glintwork.admin.kits.reset` | op | `/glintwork kits reset`, and `/gkitz reset`. From 0.5.0 |
+| `glintwork.admin.kits.give` | op | `/glintwork kits give` |
+| `glintwork.admin.kits.claim` | op | `/glintwork kits claim`, and `/gkitz give` |
+| `glintwork.admin.kits.reset` | op | `/glintwork kits reset`, and `/gkitz reset` |
 
-The children of `glintwork.admin.*` are the twenty-three permissions listed under it, and twenty-six from 0.5.0 with the three kit permissions.
+The children of `glintwork.admin.*` are the twenty-six permissions listed under it.
 
 ### Player permissions
 
@@ -346,13 +343,13 @@ All default to every player.
 | `glintwork.player.shop.crystals` | everyone | Seeing the crystals button of the shop and buying crystals. Needs `glintwork.player.shop` too. |
 | `glintwork.player.shop.scrambler` | everyone | Seeing the scrambler button of the shop and buying scramblers. Needs `glintwork.player.shop` too. |
 | `glintwork.player.tinkerer` | everyone | Opening the tinkerer with `/glintwork tinkerer` or the shop, and selling to it |
-| `glintwork.player.info` | everyone | Browsing and searching the enchantment info, `/glintwork info <enchantment>`, and the description a right click with a book shows. From 0.5.0 also what goes on the item in your hand, in the enchantment info |
+| `glintwork.player.info` | everyone | Browsing and searching the enchantment info, `/glintwork info <enchantment>`, and the description a right click with a book shows. Also what goes on the item in your hand, in the enchantment info |
 | `glintwork.player.list` | everyone | `/glintwork list` |
-| `glintwork.player.limit` | everyone | `/glintwork limit` for the item you hold. From 0.5.0 also the base, item and maximum line of the held button in the enchantment info |
+| `glintwork.player.limit` | everyone | `/glintwork limit` for the item you hold. Also the base, item and maximum line of the held button in the enchantment info |
 | `glintwork.player.blacksmith` | everyone | Opening the blacksmith with `/glintwork blacksmith` or the shop, and combining items in it |
-| `glintwork.player.kits` | everyone | Opening the kit menu with `/glintwork kits`, and claiming from it. Each kit also needs `glintwork.kit.<id>` (see [Kit permissions](#kit-permissions)). From 0.5.0 |
+| `glintwork.player.kits` | everyone | Opening the kit menu with `/glintwork kits`, and claiming from it. Each kit also needs `glintwork.kit.<id>` (see [Kit permissions](#kit-permissions)) |
 
-The children of `glintwork.player.*` are the twelve permissions listed under it, and thirteen from 0.5.0 with `glintwork.player.kits`. To take one away, set that permission to false for the player or group, for example with LuckPerms:
+The children of `glintwork.player.*` are the thirteen permissions listed under it. To take one away, set that permission to false for the player or group, for example with LuckPerms:
 
 ```text
 /lp group default permission set glintwork.player.tinkerer false
@@ -365,9 +362,9 @@ The children of `glintwork.player.*` are the twelve permissions listed under it,
 | `glintwork.bypass.policy` | op | Lets `/glintwork add` and `/glintwork give` put an enchantment on an item against the enchanting rules. Each use is written to the console. |
 | `glintwork.bypass.aura` | nobody | Keeps the player out of reach of every aura, the effects `aura_potion` and `aura_fire`. |
 | `glintwork.bypass.wings` | nobody | Keeps the flight the effect `flight` gives when another player who is not a friend comes near. |
-| `glintwork.bypass.kit-cooldown` | nobody | Lets the player claim a kit while a wait for it runs. The claim starts a new wait, which replaces the running one. From 0.5.0. |
+| `glintwork.bypass.kit-cooldown` | nobody | Lets the player claim a kit while a wait for it runs. The claim starts a new wait, which replaces the running one. |
 
-`paper-plugin.yml` declares no `glintwork.bypass.*` parent, so grant each of the three, four from 0.5.0, by its own name.
+`paper-plugin.yml` declares no `glintwork.bypass.*` parent, so grant each of the four by its own name.
 
 `glintwork.bypass.policy` sets aside every rule except two: the enchantment must exist, and the level must be from 1 to 255. The console line names the sender, the enchantment, the level, the item and the rule that was set aside:
 
@@ -382,7 +379,7 @@ Alex bypassed the enchantment policy: viper 9 on diamond_sword, which the rule l
 /lp group admin permission set glintwork.bypass.wings false
 ```
 
-`glintwork.bypass.kit-cooldown`, from 0.5.0, defaults to false in the same way: an operator waits for a kit like every player unless the permission is given, and the wildcards above give it as well. To keep the wildcard and the waits, set it to false for that group:
+`glintwork.bypass.kit-cooldown` defaults to false in the same way: an operator waits for a kit like every player unless the permission is given, and the wildcards above give it as well. To keep the wildcard and the waits, set it to false for that group:
 
 ```text
 /lp group admin permission set glintwork.bypass.kit-cooldown false
@@ -431,14 +428,12 @@ To block one enchantment and leave the rest allowed, set only that one to false:
 
 ### Kit permissions
 
-These arrive in Glintwork 0.5.0, with kits.
-
 | Permission | Default | What it allows |
 | --- | --- | --- |
 | `glintwork.kit.*` | op | Answers for every kit whose own `glintwork.kit.<id>` is not set for the player. |
 | `glintwork.kit.<id>` | not declared | Claiming the kit `<id>`: from the kit menu, by `/glintwork kits claim` and by `/gkitz give`. Where it is set to true or false for the player, it decides. |
 
-- A player needs the permission of a kit to claim it, besides `glintwork.player.kits` for the menu. `/glintwork kits claim` asks it of the player who gets the kit, not of the sender.
+- A player needs the permission of a kit to claim it, besides `glintwork.player.kits` for the menu. `/glintwork kits claim` and `/gkitz give` ask it of the player who gets the kit, not of the sender, and do not ask `glintwork.player.kits`.
 - Operators have `glintwork.kit.*`, so they can claim every kit. Other players can claim no kit until you grant one.
 - `/glintwork kits give` asks for no kit permission.
 - A kit the player lacks the permission of shows as locked in the menu.
@@ -459,7 +454,7 @@ These arrive in Glintwork 0.5.0, with kits.
 | `glintwork.deny.<id>` | A player for whom it is set to true gets nothing from that enchantment: no trigger runs, and nothing it gives while worn applies. Triggers and `/glintwork inspect` read it at once. Worn effects follow within two seconds, without a change of equipment. |
 | `glintwork.base-limit.<n>` | Raises the places every item has for this player to `n` when `n` is above `enchanting.base-limit`. The highest such `n` the player has counts. |
 | `glintwork.limit.<n>` | Raises the most enchantments an item holds for this player to `n` when `n` is above `enchanting.limit`. The highest such `n` the player has counts. |
-| `glintwork.kit.<id>` | Lets the player claim the kit `<id>`. Where it is not set, `glintwork.kit.*` decides. See [Kit permissions](#kit-permissions). From 0.5.0. |
+| `glintwork.kit.<id>` | Lets the player claim the kit `<id>`. Where it is not set, `glintwork.kit.*` decides. See [Kit permissions](#kit-permissions). |
 
 `n` is a whole number from 0 to 1000, written in digits. A limit permission with any other number is not read, and a limit permission only raises a number, never lowers it. `/glintwork limit` names the permission or the `config.yml` key each number came from. See [Slot limits](/docs/shop/crystals).
 
@@ -527,17 +522,17 @@ After the commands comes one line for each held permission that gets no command,
 | `crazyenchantments.bypass.wings` | `glintwork.bypass.wings` |
 | `crazyenchantments.bypass.limit` | none |
 | `crazyenchantments.bypass.protectioncrystal` | none |
-| `crazyenchantments.bypass.gkitz` | `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` from 0.5.0, none in 0.4.0 |
+| `crazyenchantments.bypass.gkitz` | `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` |
 | `crazyenchantments.limit.<n>` | `glintwork.limit.<n>` |
 | `crazyenchantments.base-limit.<n>` | `glintwork.base-limit.<n>` |
 | `crazyenchantments.<enchantment>.deny` | `glintwork.deny.<enchantment>` |
 | `crazyenchantments.admin` | `glintwork.bypass.aura` |
-| `crazyenchantments.player.*` | `glintwork.player.tinkerer`, `glintwork.player.blacksmith`, `glintwork.player.shop`, `glintwork.player.limit`, `glintwork.player.info`, and from 0.5.0 `glintwork.player.kits` |
-| `crazyenchantments.admin.*` | `glintwork.admin.blacksmith`, `glintwork.bypass.aura`, `glintwork.bypass.wings`, and from 0.5.0 `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` |
-| `crazyenchantments.gkitz` | `glintwork.player.kits` from 0.5.0, none in 0.4.0 |
-| `crazyenchantments.gkitz.<kit>` | `glintwork.kit.<kit>` from 0.5.0, none in 0.4.0 |
-| `crazyenchantments.gkitz.reset` | `glintwork.admin.kits.reset` from 0.5.0, none in 0.4.0 |
-| `crazyenchantments.gkitz.use` | `glintwork.admin.kits.claim` from 0.5.0, none in 0.4.0 |
+| `crazyenchantments.player.*` | `glintwork.player.tinkerer`, `glintwork.player.blacksmith`, `glintwork.player.shop`, `glintwork.player.limit`, `glintwork.player.info`, `glintwork.player.kits` |
+| `crazyenchantments.admin.*` | `glintwork.admin.blacksmith`, `glintwork.bypass.aura`, `glintwork.bypass.wings`, `glintwork.bypass.kit-cooldown`, `glintwork.kit.*` |
+| `crazyenchantments.gkitz` | `glintwork.player.kits` |
+| `crazyenchantments.gkitz.<kit>` | `glintwork.kit.<kit>` |
+| `crazyenchantments.gkitz.reset` | `glintwork.admin.kits.reset` |
+| `crazyenchantments.gkitz.use` | `glintwork.admin.kits.claim` |
 | `crazyenchantments.gkitz.give` | none |
 | `crazyenchantments.reset` | none |
 | `crazyenchantments.access` | none |
@@ -548,6 +543,6 @@ How to read the table:
 - **`<enchantment>`** is the key of CrazyEnchantments on the left and the id of Glintwork on the right: `crazyenchantments.sticky-shot.deny` becomes `glintwork.deny.sticky_shot`.
 - **A deny permission reaches operators.** CrazyEnchantments never denies an enchantment to an operator. Glintwork denies it to whoever holds the permission.
 - **`crazyenchantments.admin`** also showed the tinkerer and blacksmith buttons of the CrazyEnchantments shop. In Glintwork those buttons follow `glintwork.player.tinkerer` and `glintwork.player.blacksmith`.
-- **`<kit>`** is the name of a kit of CrazyEnchantments on the left and the kit id on the right, made as [`/gkitz`](#the-kit-name) makes it: `crazyenchantments.gkitz.PeaceKeeper` becomes `glintwork.kit.peacekeeper`, and `crazyenchantments.gkitz.*` becomes `glintwork.kit.*`. The import of `GKitz.yml` gives each kit file the same id, unless two kit names give the same id.
-- **none** means that no Glintwork permission stands for it. In 0.4.0, which has no kits, that holds for every `gkitz` row.
+- **`<kit>`** is the name of a kit of CrazyEnchantments on the left and the kit id on the right, made as [`/gkitz`](#the-kit-name) makes it: `crazyenchantments.gkitz.PeaceKeeper` becomes `glintwork.kit.peacekeeper`, and `crazyenchantments.gkitz.*` becomes `glintwork.kit.*`. The import of `GKitz.yml` gives each kit file the same id, except where a kit name gives the id of an earlier one and its file gets `_2`, `_3` and so on.
+- **none** means that no Glintwork permission stands for it.
 - **The table is part of the plugin**, not a file to edit.

@@ -41,31 +41,29 @@ plugins/Glintwork/
   diagnostics/
 ```
 
-`kits/`, `menus/kits.yml`, `received-kits.txt` and `glintwork.db` arrive in Glintwork 0.5.0.
-
 ### Files you edit
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `config.yml` | The settings of the plugin: language, lore, limits, books, dust, scrolls, crystals, the blacksmith, the economy, shop prices, protection, friends, metrics, the command names of CrazyEnchantments and, from 0.5.0, the kit switch `kits.enabled` | [config.yml](/docs/configuration/config-yml) |
+| `config.yml` | The settings of the plugin: language, lore, limits, books, dust, scrolls, crystals, the blacksmith, the economy, shop prices, protection, friends, metrics, the command names of CrazyEnchantments and the kit switch `kits.enabled` | [config.yml](/docs/configuration/config-yml) |
 | `categories.yml` | The tiers enchantments are sold in, with their prices and the ranges a book is drawn from | [categories.yml](/docs/configuration/categories-yml) |
 | `groups.yml` | The item groups enchantments go on and the block groups the mining and farming enchantments act on | [groups.yml](/docs/configuration/groups-yml) |
 | `tinkerer.yml` | What the tinkerer pays for books and enchanted items | [tinkerer.yml](/docs/configuration/tinkerer-yml) |
 | `heads.yml` | The heads Headless and Decapitation drop | [heads.yml](/docs/configuration/heads-yml) |
 | `menus/shop.yml` | The layout of the shop | [Menus](/docs/configuration/menus) |
 | `menus/info.yml` | The layout of the enchantment info menu | [Menus](/docs/configuration/menus) |
-| `menus/kits.yml` | The layout of the kit menu and of the preview of a kit. From 0.5.0 | [Kit files and menus/kits.yml](/docs/configuration/kits#menuskitsyml) |
+| `menus/kits.yml` | The layout of the kit menu and of the preview of a kit | [Kit files and menus/kits.yml](/docs/configuration/kits#menuskitsyml) |
 | `lang/en.yml` | Every message, item name and lore line, and the names and descriptions of the enchantments. Each other `.yml` file in `lang` is one more language | [Language](/docs/configuration/language) |
 | `enchantments/*.yml` | One file for each enchantment. The file name is the id of the enchantment. `example.yml` is a commented example that is switched off | [Writing an enchantment](/docs/writing-enchantments) |
-| `kits/*.yml` | One file for each kit. The file name is the id of the kit. `example.yml` is a commented example that is switched off. From 0.5.0 | [Kit files and menus/kits.yml](/docs/configuration/kits) |
+| `kits/*.yml` | One file for each kit. The file name is the id of the kit. `example.yml` is a commented example that is switched off | [Kit files and menus/kits.yml](/docs/configuration/kits) |
 
 ### Files the plugin keeps
 
 | File or folder | What it is |
 | --- | --- |
 | `received-enchantments.txt` | The names of the default enchantment files this server received. Glintwork writes each default file once, so a file you delete stays deleted. Remove a line to get that file back at the next start. A file that exists is never replaced |
-| `received-kits.txt` | From 0.5.0. The names of the kit files this server received: the default ones, and the ones `/glintwork import crazyenchantments apply` wrote or found already holding the kit. Each is written once, so a file you delete stays deleted. Remove a line to get that file back at the next start, or at the next import for an imported kit |
-| `glintwork.db` | From 0.5.0. The database that keeps the waits of kits, the ones `/glintwork import crazyenchantments apply` takes from the `Data.yml` of CrazyEnchantments included. Glintwork writes it, and there is nothing in it to edit. See [Kits](/docs/kits#the-database) |
+| `received-kits.txt` | The names of the kit files this server received: the default ones, and the ones `/glintwork import crazyenchantments apply` wrote or found already holding the kit. Each is written once, so a file you delete stays deleted. Remove a line to get that file back at the next start, or at the next import for an imported kit |
+| `glintwork.db` | The database that keeps the waits of kits, the ones `/glintwork import crazyenchantments apply` takes from the `Data.yml` of CrazyEnchantments included. Glintwork writes it, and there is nothing in it to edit. See [Kits](/docs/kits#the-database) |
 | `unannounced-enchantments.txt` | The names of the default enchantment files Glintwork wrote at a start that did not finish, such as a start that a mistake in `config.yml` stopped. Glintwork writes it when it writes default enchantment files and deletes it later in the same start, so it stays only when that start did not finish. The next start that finishes reads it, logs the line about new enchantments the shop does not sell when one is due, and deletes it. Leave it as it is |
 | `transactions.log` | One line for each purchase or payout that needs a review and for each one resolved. Lines are only ever added. `/glintwork transactions` reads it (see [Money, XP and the review list](/docs/shop/payments)) |
 | `crazyenchantments.state` | Written at the first start that finds a `plugins/CrazyEnchantments` folder. It holds the word `mirror`, which records that Glintwork keeps the CrazyEnchantments data of the items it writes in step, and that stays on after the CrazyEnchantments folder is gone. `/glintwork import finalize` ends that for good and writes the word `finalized` (see [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments)) |
@@ -84,8 +82,8 @@ Default enchantment files follow a different rule: each one is written once, at 
 `received-enchantments.txt` remembers it. An update that ships a new enchantment adds its file at the next start,
 and never touches a file you already have.
 
-Default kit files follow the same rule, with `received-kits.txt` from 0.5.0. The shipped one is `kits/example.yml`,
-switched off.
+Default kit files follow the same rule, with `received-kits.txt`. The shipped one is `kits/example.yml`, switched
+off.
 
 An update to 0.4.0 brings the eight [Glintwork originals](/docs/enchantments/originals) this way. Their files
 arrive enabled, so they work on items that hold them. The update writes nothing to your `categories.yml` or your
@@ -102,9 +100,9 @@ it is. Language files have no such key.
 | File | What the version does |
 | --- | --- |
 | `config.yml` | When an update ships a newer layout, the keys your file lacks are added with their comments, your own keys and values are kept, the version is raised and the previous file is kept as `config.yml.v<N>.bak`. A file without the key counts as older than every layout. A file that is newer than the plugin is read as it is, and a warning is logged |
-| `categories.yml`, `groups.yml`, `tinkerer.yml`, `heads.yml`, `menus/shop.yml`, `menus/info.yml`, and from 0.5.0 `menus/kits.yml` | A file whose version is above the one the plugin knows is not read, and counts as a file with a mistake. A file without the key reads as the current version |
+| `categories.yml`, `groups.yml`, `tinkerer.yml`, `heads.yml`, `menus/shop.yml`, `menus/info.yml` and `menus/kits.yml` | A file whose version is above the one the plugin knows is not read, and counts as a file with a mistake. A file without the key reads as the current version |
 | `enchantments/*.yml` | See [Writing an enchantment](/docs/writing-enchantments) |
-| `kits/*.yml` | From 0.5.0. A file without the key is brought to the current version and saved when the kits are read. A file of a newer version is not read and gives no kit |
+| `kits/*.yml` | A file without the key is brought to the current version and saved when the kits are read. A file of a newer version is not read and gives no kit |
 
 A key you leave out of `config.yml` has its shipped value, with one exception: without
 `enchanting.base-limit` the base is `enchanting.limit` (see [config.yml](/docs/configuration/config-yml)).
@@ -119,9 +117,9 @@ A key you leave out of `config.yml` has its shipped value, with one exception: w
 `/gw` is an alias of `/glintwork`.
 
 `/glintwork validate` reads `groups.yml`, `categories.yml`, every file in `enchantments`, `config.yml`,
-`menus/shop.yml`, `tinkerer.yml`, `menus/info.yml` and `heads.yml`, and from 0.5.0 every file in `kits`, checked
-against the enchantment files as they are on disk, and `menus/kits.yml`. It answers that there are no errors, or the number of problems followed by the
-lines:
+`menus/shop.yml`, `tinkerer.yml`, `menus/info.yml`, `heads.yml`, every file in `kits` and `menus/kits.yml`. It
+checks the kit files against the enchantment files as they are on disk. It answers that there are no errors, or the
+number of problems followed by the lines:
 
 ```text
 No errors. A reload would put every file in effect.
@@ -145,14 +143,14 @@ Each file is judged on its own.
 | At `/glintwork reload`, for a new enchantment file | The file is not loaded. An enchantment file that was in effect keeps its last working definition |
 | When the server starts, in `config.yml`, `categories.yml`, `groups.yml`, `tinkerer.yml`, `heads.yml`, `menus/shop.yml` or `menus/info.yml` | Glintwork logs the mistake and disables itself until the file is fixed |
 | When the server starts, in an enchantment file | That enchantment is left out and the others load |
-| When the server starts, in `menus/kits.yml` (from 0.5.0) | Glintwork stays enabled. The kit menu stays closed until the file is fixed and `/glintwork reload` is run, and the kit commands keep working |
-| When the server starts, in a kit file (from 0.5.0) | That kit is left out and the others load |
-| At `/glintwork reload`, for a kit file (from 0.5.0) | The kit is withdrawn until the file is fixed. A kit file does not keep its last working version |
+| When the server starts, in `menus/kits.yml` | Glintwork stays enabled. The kit menu stays closed until the file is fixed and `/glintwork reload` is run, and the kit commands keep working |
+| When the server starts, in a kit file | That kit is left out and the others load |
+| At `/glintwork reload`, for a kit file | The kit is withdrawn until the file is fixed, and the reload names the kits it withdrew. A kit file does not keep its last working version. Until the next reload, a kit command for such a kit answers with a line that names `/glintwork validate`, and after it with `There is no kit named <kit>.` |
 | In a language file | The file is skipped with a warning and its messages are shown in another language |
 
-`categories.yml`, `groups.yml`, `tinkerer.yml`, `heads.yml`, the menu files and, from 0.5.0, the kit files are read strictly: a key the file
-does not have, such as a misspelled one, is a mistake, and the message suggests the closest key. `config.yml` ignores
-a key it does not know, except under `shop.items`, where an unknown item is a warning.
+`categories.yml`, `groups.yml`, `tinkerer.yml`, `heads.yml`, the menu files and the kit files are read strictly: a
+key the file does not have, such as a misspelled one, is a mistake, and the message suggests the closest key.
+`config.yml` ignores a key it does not know, except under `shop.items`, where an unknown item is a warning.
 
 After a reload that worked, the command answers:
 
@@ -181,6 +179,7 @@ off or gone, and drops an enchantment whose file was deleted.
 | `import.ce-aliases` in `config.yml` | Read when the server starts, which is when Glintwork takes the command names of CrazyEnchantments |
 | A new category in `categories.yml` | The category is in effect after a reload, but its shop button shows only after a restart |
 | A new default enchantment file from an update | Written at a server start |
+| A fix of a `glintwork.db` that could not be opened | The database is opened when the server starts. Until the server restarts after the fix, kits with a cooldown cannot be claimed and `/glintwork kits reset` is refused (see [Kits](/docs/kits#the-database)) |
 
 <Cards>
   <Card title="config.yml" href="/docs/configuration/config-yml" description="Every key of the main settings file." />

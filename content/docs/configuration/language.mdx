@@ -103,8 +103,8 @@ changed this way:
 | --- | --- |
 | `policy.limit` | Names the limit, the base, the item value and the maximum, with `<limit>`, `<base_limit>`, `<item_slots>` and `<max_limit>` |
 | `info.trigger.block_drop` | `breaking a block` |
-| `gui.shop.info.lore` | From 0.5.0, the lore of the Enchantment info button of the shop: `What goes on the item in your`, `hand, and every enchantment with`, `its levels and chances.`, an empty line and `<yellow>Click to open.` A file from 0.4.0 keeps `Every enchantment, what it does,` and `its levels and its chances.` above the last two lines |
-| `command.describe.info` | From 0.5.0, the line `/glintwork help` shows for `info`: `Opens the enchantment info, on the item in your hand when it has a list, or shows one enchantment in chat.` A file from 0.4.0 keeps `Opens the enchantment info, or shows one enchantment in chat.` |
+| `gui.shop.info.lore` | The lore of the Enchantment info button of the shop: `What goes on the item in your`, `hand, and every enchantment with`, `its levels and chances.`, an empty line and `<yellow>Click to open.` A file kept from 0.4.0 keeps `Every enchantment, what it does,` and `its levels and its chances.` above the last two lines |
+| `command.describe.info` | The line `/glintwork help` shows for `info`: `Opens the enchantment info, on the item in your hand when it has a list, or shows one enchantment in chat.` A file kept from 0.4.0 keeps `Opens the enchantment info, or shows one enchantment in chat.` |
 
 A `lang/en.yml` that does not exist is written again from the plugin jar. A language file that is not valid YAML
 is skipped with a warning, and its messages are shown in the next language of the list.
@@ -120,7 +120,7 @@ the language file of `locale.default`, and leaves the other files in `lang` as t
   (`lore.count`),
 - the title of the shop and its Blacksmith, Tinkerer and Info buttons (`gui.shop`), the title of the scrambler menu,
   the title and the price line of the blacksmith, and the title and the Sell button of the tinkerer,
-- from 0.5.0, the names and descriptions of the kits it imports from `GKitz.yml` (`kit.<id>.name` and
+- the names and descriptions of the kits it imports from `GKitz.yml` (`kit.<id>.name` and
   `kit.<id>.description`), only where the file has none for that kit yet, and the title of the kit menu
   (`gui.kits.title`). See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml).
 
@@ -183,11 +183,11 @@ The placeholders used most:
 | `<reason>`, `<reference>` | Why an exchange did not go through, and the name of its entry in `/glintwork transactions` |
 | `<page>`, `<pages>` | The page of a list and the number of pages |
 | `<multiplier>`, `<hits>`, `<most>` | The rage of a player: what the next hit is multiplied by, the hits that built it and the most that build it |
-| `<seconds>` | The seconds until a flight ends, and from 0.5.0 a part of the time left of a kit wait |
-| `<kit>` | From 0.5.0. The name of a kit, from `kit.<id>.name` |
-| `<days>`, `<hours>`, `<minutes>` | From 0.5.0. The time left of a kit wait, rounded up, with `<seconds>`. The key of the line is chosen by the largest of them that is not zero |
-| `<slots>` | The item value of an item, and from 0.5.0 the free inventory slots that are enough for a kit |
-| `<line>` | From 0.5.0. One line of the description of a kit, in `gui.kits.kit.description` |
+| `<seconds>` | The seconds until a flight ends, and a part of the time left of a kit wait |
+| `<kit>` | The name of a kit, from `kit.<id>.name` |
+| `<days>`, `<hours>`, `<minutes>` | The time left of a kit wait, rounded up, with `<seconds>`. The key of the line is chosen by the largest of them that is not zero |
+| `<slots>` | The item value of an item, and the free inventory slots that are enough for a kit |
+| `<line>` | One line of the description of a kit, in `gui.kits.kit.description` |
 
 ## The sections of lang/en.yml
 
@@ -208,12 +208,12 @@ The placeholders used most:
 | `tinkerer` | The messages of the tinkerer and the lines of a payout |
 | `xp-bottle` | The bottle of experience the tinkerer pays |
 | `blacksmith` | The messages of the blacksmith |
-| `kit` | From 0.5.0. The name and description of each kit, as `kit.<id>.name` and `kit.<id>.description`. A kit without a name shows its id in title case |
-| `kits` | From 0.5.0. What a player is told about a claim, and why a claim is refused, under `kits.refused` |
+| `kit` | The name and description of each kit, as `kit.<id>.name` and `kit.<id>.description`. A kit without a name shows its id in title case |
+| `kits` | What a player is told about a claim, and why a claim is refused, under `kits.refused` |
 | `exchange` | The messages for a purchase or payout that did not go through |
 | `shop` | What a buyer is told in chat |
-| `gui` | The menus: `gui.shop` (the shop, with one entry for each button), `gui.shop-items` (the pages of other items), `gui.scrambler`, `gui.tinkerer`, `gui.info`, `gui.blacksmith`, from 0.5.0 `gui.kits` (the kit menu) and `gui.kit-preview` (the preview of a kit), the shared `gui.footer` and `gui.common` buttons, `gui.prompt` (a question asked in chat) and `gui.error` |
-| `command` | The answers of `/glintwork` and its subcommands, with one entry for each subcommand. From 0.5.0, `command.kits` holds the answers of `/glintwork kits give`, `claim` and `reset` |
+| `gui` | The menus: `gui.shop` (the shop, with one entry for each button), `gui.shop-items` (the pages of other items), `gui.scrambler`, `gui.tinkerer`, `gui.info`, `gui.blacksmith`, `gui.kits` (the kit menu) and `gui.kit-preview` (the preview of a kit), the shared `gui.footer` and `gui.common` buttons, `gui.prompt` (a question asked in chat) and `gui.error` |
+| `command` | The answers of `/glintwork` and its subcommands, with one entry for each subcommand. `command.kits` holds the answers of `/glintwork kits give`, `claim` and `reset` |
 | `combat` | What combat enchantments show: `combat.rage.bar` and `combat.rage.lost` |
 | `movement` | What movement enchantments show above the hotbar: `movement.flight.warning`, `movement.flight.ended` and `movement.flight.left` |
 | `enchant` | The enchantments: `enchant.<id>.name`, which item lore and books show, and `enchant.<id>.description`, which a book and the enchantment info show. An enchantment without a name shows its id |
@@ -258,19 +258,19 @@ gui:
 
 `gui.shop.category` is the button of a category that sells books, and `gui.shop.unavailable` the button of a
 category while none of its enchantments is enabled. While `books.fail-takes-slot` is on, the category button
-shows `gui.shop.category.lore-fail-slot` in place of `gui.shop.category.lore`. From 0.5.0, while `books.chances`
-is `false`, it shows `gui.shop.category.lore-no-chances` in place of both, without the success and destroy ranges.
+shows `gui.shop.category.lore-fail-slot` in place of `gui.shop.category.lore`. While `books.chances` is `false`,
+it shows `gui.shop.category.lore-no-chances` in place of both, without the success and destroy ranges.
 
-From 0.5.0, the kit menu reads the name of a kit button from `gui.kits.kit.name`, with `<kit>` the name of the kit, and its lore
+The kit menu reads the name of a kit button from `gui.kits.kit.name`, with `<kit>` the name of the kit, and its lore
 from the description of the kit through `gui.kits.kit.description`, then the lines of its state:
 `gui.kits.kit.ready`, `gui.kits.kit.cooldown.days` (and `hours`, `minutes`, `seconds`), `gui.kits.kit.locked`,
 `gui.kits.kit.unavailable` and `gui.kits.kit.preview-mode`. See [Kits](/docs/kits#the-kit-menu).
 
 ### Texts of the held item
 
-From Glintwork 0.5.0 the enchantment info shows what goes on the item in the main hand (see
-[The held item](/docs/shop/enchantment-info#the-held-item)). Its texts are new keys under `gui.info`, none in 0.4.0.
-A server that updates gets them at the end of its `lang/en.yml`, as every new key.
+The enchantment info shows what goes on the item in the main hand (see
+[The held item](/docs/shop/enchantment-info#the-held-item)). Its texts are keys under `gui.info`. A server that
+updates from 0.4.0 gets them at the end of its `lang/en.yml`, as every new key.
 
 | Key | What it is |
 | --- | --- |
@@ -296,8 +296,8 @@ player in creative mode while `books.creative` is `false`, and a click on an ent
 
 ### Texts without percents
 
-From Glintwork 0.5.0, while `books.chances` is `false` in `config.yml`, these keys are used in place of the ones
-that name a success or destroy percent:
+While `books.chances` is `false` in `config.yml`, these keys are used in place of the ones that name a success or
+destroy percent:
 
 | Key | Used in place of |
 | --- | --- |
@@ -315,5 +315,6 @@ tinkerer pays in mystery dust.
 `<success>` and `<destroy>` are not filled in while `books.chances` is `false`, also not in `book.name`. Keep both
 out of `book.name` if you ever change `books.chances`: the name of a book is written once, when the book is made, so
 a book made while the key is `false` would show the tag as text for good, and a book made before would keep its
-percent in its name. The lore of a book is written again when its holder joins, opens a container or closes an
-inventory, so it follows the key.
+percent in its name. The lore of a book is written again for the players online at `/glintwork reload`, and when
+its holder joins, opens a container or a menu, closes an inventory, or picks up or selects a book, so it follows the
+key.

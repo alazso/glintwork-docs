@@ -40,8 +40,8 @@ A server on an older Minecraft version must update before it can run Glintwork.
   [Glintwork originals](/docs/enchantments/originals).
 - **Enchantment books.** A book holds an enchantment, a level, a success percent and a destroy percent. A
   player picks it up and clicks it on an item to apply it. Success is rolled first, and only a book that fails
-  can destroy the item. From Glintwork 0.5.0, `books.chances: false` in `config.yml` turns both percents off, so
-  every book that may go on an item goes on. See [enchantment books and lost books](/docs/shop/books).
+  can destroy the item. `books.chances: false` in `config.yml` turns both percents off, so every book that may go
+  on an item goes on. See [enchantment books and lost books](/docs/shop/books).
 - **The shop.** `/glintwork` opens a menu that sells one random book of a category for the price of that
   category, and lost books, dust, scrolls, crystals and a scrambler. A purchase that cannot be finished is
   refunded, and the rare one that cannot be refunded is listed for an admin in `/glintwork transactions`.
@@ -49,7 +49,7 @@ A server on an older Minecraft version must update before it can run Glintwork.
 - **Dust, scrolls and the scrambler.** Success dust raises the success percent of a book and destroy dust
   lowers its destroy percent. A white scroll protects an item, a black scroll takes one enchantment off an
   item as a book, and a transmog scroll puts the enchantment lines of an item in order. The scrambler gives a
-  book new percents. From 0.5.0, dust and the scrambler are refused while `books.chances` is `false`. See
+  book new percents. Dust and the scrambler are refused while `books.chances` is `false`. See
   [dust](/docs/shop/dust) and [scrolls and the scrambler](/docs/shop/scrolls).
 - **Slot limits and crystals.** Each item holds a limited number of enchantments, set in `config.yml` or by
   permission. A slot crystal gives an item one more place, and a protection crystal keeps an item in the
@@ -57,11 +57,11 @@ A server on an older Minecraft version must update before it can run Glintwork.
 - **The blacksmith and the tinkerer.** The blacksmith combines two equal books into one of the next level, or
   gives one item the enchantments of another of its kind. The tinkerer buys books and enchanted items for the
   rewards you set. See [the blacksmith](/docs/shop/blacksmith) and [the tinkerer](/docs/shop/tinkerer).
-- **Kits.** From Glintwork 0.5.0, `/glintwork kits` opens a menu of kits: sets of items with enchantments that a
-  player claims, with a wait between two claims. Each kit is one file in the `kits` folder. See
-  [kits](/docs/kits).
+- **Kits.** `/glintwork kits` opens a menu of kits: sets of items with enchantments that a player claims, with a
+  wait between two claims. Each kit is one file in the `kits` folder. See [kits](/docs/kits).
 - **Enchantment info.** `/glintwork info` opens a menu that shows what each enchantment does, by item group or
-  by search, and `/glintwork list` prints the enabled enchantments in chat. See
+  by search, and what goes on the item in the main hand: what is on it, what fits it and what cannot share it.
+  `/glintwork list` prints the enabled enchantments in chat. See
   [enchantment info](/docs/shop/enchantment-info).
 - **XP or money.** Prices are in XP levels, XP points or money. Money comes from Vault, VaultUnlocked,
   PlayerPoints or ExcellentEconomy. See [payments](/docs/shop/payments).
@@ -77,9 +77,9 @@ A server on an older Minecraft version must update before it can run Glintwork.
 - **Languages.** Every message, enchantment name and description is in `lang/en.yml`, and each player gets
   the language of their own client when the `lang` folder has a file for it. See [language](/docs/configuration/language).
 - **Coming from CrazyEnchantments.** Items and books from CrazyEnchantments work without a conversion.
-  `/glintwork import crazyenchantments` carries over the settings you edited and writes a report of
-  what it did, `/ce` and the other command names of CrazyEnchantments can run Glintwork commands, and one
-  command lists the Glintwork permissions that stand for the ones you granted. See
+  `/glintwork import crazyenchantments` carries over the settings you edited, and your kits with their running
+  waits, and writes a report of what it did. `/ce` and the other command names of CrazyEnchantments can run
+  Glintwork commands, and one command lists the Glintwork permissions that stand for the ones you granted. See
   [migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 
 The command is `/glintwork`, with the alias `/gw`.
@@ -91,7 +91,7 @@ The command is `/glintwork`, with the alias `/gw`.
   <Card title="Migrating from CrazyEnchantments" href="/docs/migrating-from-crazyenchantments" description="What happens to existing items, how the import works, and the old command names and permissions." />
   <Card title="Enchantments" href="/docs/enchantments" description="Every shipped enchantment, with its items, categories and levels." />
   <Card title="The shop" href="/docs/shop" description="Books, dust, scrolls, crystals, the blacksmith and the tinkerer." />
-  <Card title="Kits" href="/docs/kits" description="From 0.5.0: kit files, the kit menu, waits and the kit commands." />
+  <Card title="Kits" href="/docs/kits" description="Kit files, the kit menu, waits and the kit commands." />
   <Card title="Configuration" href="/docs/configuration" description="Each file in plugins/Glintwork, with its keys and defaults." />
   <Card title="Writing enchantments" href="/docs/writing-enchantments" description="The definition format: triggers, conditions, effects and targets." />
   <Card title="Commands and permissions" href="/docs/commands" description="Every subcommand of /glintwork and every permission node." />

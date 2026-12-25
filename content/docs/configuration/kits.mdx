@@ -3,7 +3,7 @@ title: Kit files and menus/kits.yml
 description: "Every key of a kit file in plugins/Glintwork/kits and of menus/kits.yml, with defaults, the rules a kit item follows, and what a file with a mistake does."
 ---
 
-The kit files arrive in Glintwork 0.5.0: the `kits` folder, `received-kits.txt` and `menus/kits.yml` are written from 0.5.0 on, and a server on 0.4.0 reads none of them. For the menu, the waits and the commands, see [Kits](/docs/kits).
+The first start writes the `kits` folder, `received-kits.txt` and `menus/kits.yml`, also on a server that updates from 0.4.0, which had none of them. For the menu, the waits and the commands, see [Kits](/docs/kits).
 
 Each kit is one file in `plugins/Glintwork/kits`. `menus/kits.yml` lays out the kit menu and the preview of one kit. The names and texts players read are in the language files, under `kit`, `kits`, `gui.kits` and `gui.kit-preview` (see [Language](/docs/configuration/language)).
 
@@ -28,7 +28,7 @@ Each kit is one file in `plugins/Glintwork/kits`. `menus/kits.yml` lays out the 
 | `icon` | a chest | The item of the kit in the menu. See [The icon](#the-icon) |
 | `items` | none | The items a claim gives, as a list. See [Items](#items) |
 | `preview-items` | none | Items the preview shows after `items`, which are never given, such as a book that one of the `commands` gives. They take the keys of `items`, and their enchantments are not checked against the rules of Glintwork |
-| `commands` | none | Commands the console runs after the items are given, as a list, in this order. `<player>` is the name of the player and `<uuid>` the id. A leading `/` is taken off, and an entry that is only a `/` is a mistake. A command that fails is named in the server log and is not undone |
+| `commands` | none | Commands the console runs after the items are given, as a list, in this order. `<player>` is the name of the player and `<uuid>` the id. A leading `/` is taken off, and an entry that is only a `/` is a mistake. A command the server does not have, or one that ends in an exception, is named in the server log with the kit and the player, and the items and the wait stay |
 
 A kit whose `items` and `commands` are both empty is a mistake, since it gives nothing.
 
@@ -173,7 +173,7 @@ Without `cooldown` a player can claim it as often as the kit permission `glintwo
 
 ### Kits imported from CrazyEnchantments
 
-`/glintwork import crazyenchantments apply` writes one kit file for each kit of the `GKitz.yml` of CrazyEnchantments. How each key comes over is on [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml). Such a file starts with two comment lines, the first of which names the kit, here the kit `Hero` of the default `GKitz.yml`:
+`/glintwork import crazyenchantments apply` writes one kit file for each kit of the `GKitz.yml` of CrazyEnchantments. A kit whose name holds a dot, or that has no item and no command to carry over, gets no file, and the report says so. A kit name that gives the id of an earlier one gets `_2`, `_3` and so on, with a note. How each key comes over is on [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml). Such a file starts with two comment lines, the first of which names the kit, here the kit `Hero` of the default `GKitz.yml`:
 
 ```yaml title="plugins/Glintwork/kits/hero.yml"
 # The kit Hero of the GKitz.yml of CrazyEnchantments, as the import wrote it.
