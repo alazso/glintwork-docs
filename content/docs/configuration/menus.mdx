@@ -183,8 +183,10 @@ buttons:
 
 ## menus/info.yml
 
-The info menu lists the item groups of `groups.yml` first. A click on a group lists its enabled enchantments, and
-the search button lists those whose name holds what the player types. See
+From Glintwork 0.5.0 the info menu opens on the item in the main hand when that item has a list: what is on it,
+what fits it, what cannot share it with what is on it, and what does not fit it. Back then lists the item groups of
+`groups.yml`, where the menu opens otherwise and always in 0.4.0. A click on a group lists its enabled enchantments,
+and the search button lists those whose name holds what the player types. See
 [Enchantment info](/docs/shop/enchantment-info).
 
 | Key | Default | What it does |
@@ -195,10 +197,11 @@ the search button lists those whose name holds what the player types. See
 | `enchantment` | `ENCHANTED_BOOK` | The item of an enchantment in the list. Required |
 | `group` | `BOOK` | The item of an item group that `groups` does not name and that holds no item of its own. Required |
 | `groups` | 20 entries | The item of each item group, by the id of the group. A group with no entry here shows the first item it holds |
+| `entries` | Five entries | From 0.5.0. The items of the entries of the list of the held item. Each key may be left out |
 | `list.slots` | 28 slots | The slots the list fills, in order. Required, with each slot listed once |
 | `list.empty-slot` | `22` | The slot that says the list is empty. It must be one of `list.slots`. Without the key, an empty list shows nothing |
 | `list.empty-item` | `PAPER` | The item of that slot |
-| `buttons` | Five entries | The buttons of the menu. A button with no entry is not shown |
+| `buttons` | Ten entries | The buttons of the menu. A button with no entry is not shown. A file written by 0.4.0 has five |
 | `buttons.<button>.slot` | See below | The slot of the button, outside `list.slots`. Required in an entry |
 | `buttons.<button>.material` | See below | The item of the button. Required in an entry |
 
@@ -220,17 +223,75 @@ the search button lists those whose name holds what the player types. See
 An entry that names an item group `groups.yml` does not have is not used, with a warning. The name of a group in
 the menu is `group.<id>.name` in the language files.
 
+### Held item entries
+
+The keys under `entries` arrive in Glintwork 0.5.0. Each names the item of one kind of entry in the list of the held
+item. A key you leave out has the item in the table, except `entries.on-item`, which then has the item of
+`enchantment`.
+
+| Entry | Material | The item of |
+| --- | --- | --- |
+| `entries.on-item` | `ENCHANTED_BOOK` | An enchantment on the item that acts. It shows the enchanted glint |
+| `entries.inactive` | `WRITABLE_BOOK` | An enchantment on the item that is switched off or that no file has |
+| `entries.fits` | `BOOK` | An enchantment that fits the item, whether or not it can go on now |
+| `entries.conflicts` | `RED_DYE` | An enchantment that cannot share the item with one on it |
+| `entries.no-fit` | `GRAY_DYE` | An enchantment that does not fit the item |
+
 ### Buttons
 
 | Button | Slot | Material | What it does |
 | --- | --- | --- | --- |
 | `back` | 45 | `ARROW` | Returns to the list the menu was opened from |
+| `held` | 4 | `ITEM_FRAME` | From 0.5.0. Shows a copy of the item in the main hand and the places it uses. A click lists what goes on it, and on that list reads the item again. Its material shows while the hand is empty |
+| `on-item` | 2 | `ENCHANTED_BOOK` | From 0.5.0. Counts the enchantments on the held item. A click shows them alone |
+| `fits` | 3 | `BOOK` | From 0.5.0. Counts the enchantments that fit the held item. A click shows them alone |
+| `conflicts` | 5 | `RED_DYE` | From 0.5.0. Counts the enchantments that cannot share the held item with one on it. A click shows them alone |
+| `no-fit` | 6 | `GRAY_DYE` | From 0.5.0. Counts the enchantments that do not fit the held item. A click shows them alone |
 | `previous-page` | 48 | `ARROW` | Turns to the page before |
 | `search` | 49 | `SPYGLASS` | Asks for a part of a name and lists the enchantments that match |
 | `next-page` | 50 | `ARROW` | Turns to the next page |
 | `close` | 53 | `BARRIER` | Closes the menu |
 
+The four part buttons show only on the list of the held item, and a second click on one shows every part again. The
+held button shows on every page of the menu, but not while Glintwork stands by. See
+[The held item](/docs/shop/enchantment-info#the-held-item).
+
+### The held buttons after an update
+
+An update does not write to a `menus/info.yml` that exists. A server that kept its file from 0.4.0 loads it as it
+is: `config-version` stays `1`, and the file has no `entries` and none of the five new buttons. The menu still
+opens on the held item while `info.open-on-held-item` is `true`, with the items of
+[Held item entries](#held-item-entries) for its entries, but without the held button and the part buttons. To show
+them, add these under `buttons` and run `/glintwork reload`:
+
+```yaml title="plugins/Glintwork/menus/info.yml"
+buttons:
+  held:
+    slot: 4
+    material: ITEM_FRAME
+  on-item:
+    slot: 2
+    material: ENCHANTED_BOOK
+  fits:
+    slot: 3
+    material: BOOK
+  conflicts:
+    slot: 5
+    material: RED_DYE
+  no-fit:
+    slot: 6
+    material: GRAY_DYE
+```
+
+Keep the buttons the file has. A file with other rows or other list slots needs free slots outside `list.slots`
+for them. A button you leave out is not shown, so the held button can stand without the part buttons. At a reload, a
+file with a mistake is not applied and the menu keeps its last layout.
+
 ### Shipped file
+
+The shipped file, without its comments. A file written before 0.5.0 has no `entries` and none of the `held`,
+`on-item`, `fits`, `conflicts` and `no-fit` buttons: see
+[The held buttons after an update](#the-held-buttons-after-an-update).
 
 ```yaml title="plugins/Glintwork/menus/info.yml"
 config-version: 1
@@ -262,6 +323,13 @@ groups:
   fishing_rod: FISHING_ROD
   damaged_items: ANVIL
 
+entries:
+  on-item: ENCHANTED_BOOK
+  inactive: WRITABLE_BOOK
+  fits: BOOK
+  conflicts: RED_DYE
+  no-fit: GRAY_DYE
+
 list:
   slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41,
           42, 43]
@@ -272,6 +340,21 @@ buttons:
   back:
     slot: 45
     material: ARROW
+  held:
+    slot: 4
+    material: ITEM_FRAME
+  on-item:
+    slot: 2
+    material: ENCHANTED_BOOK
+  fits:
+    slot: 3
+    material: BOOK
+  conflicts:
+    slot: 5
+    material: RED_DYE
+  no-fit:
+    slot: 6
+    material: GRAY_DYE
   previous-page:
     slot: 48
     material: ARROW

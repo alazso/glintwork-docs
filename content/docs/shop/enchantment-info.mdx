@@ -1,15 +1,16 @@
 ---
 title: Enchantment info
-description: How players look up what an enchantment does with the info menu, its search, /glintwork info, /glintwork list and a right click with a book.
+description: How players look up what an enchantment does and what goes on the item in their hand with the info menu, its search, /glintwork info, /glintwork list and a right click with a book.
 ---
 
 Players look up what the enchantments do in four ways: the info menu, `/glintwork info <enchantment>` in chat,
 `/glintwork list`, and a right click with an enchantment book in the hand. All four read the enchantment files in
-effect, so `/glintwork reload` shows the new numbers the next time a page is drawn or a command runs.
+effect, so `/glintwork reload` shows the new numbers the next time a page is drawn or a command runs. From
+Glintwork 0.5.0 the info menu also shows what goes on the item in the main hand (see [The held item](#the-held-item)).
 
 | Command | Permission | What it does |
 | --- | --- | --- |
-| `/glintwork info` | `glintwork.player.info` | Opens the info menu |
+| `/glintwork info` | `glintwork.player.info` | Opens the info menu, from 0.5.0 on the item in the main hand when it has a list |
 | `/glintwork info <enchantment>` | `glintwork.player.info` | Prints the details of one enchantment in chat |
 | `/glintwork list [page]` | `glintwork.player.list` | Prints the enabled enchantments, ten to a page |
 
@@ -17,11 +18,13 @@ Every player has both permissions by default, through `glintwork.player.*`.
 
 ## The info menu
 
-`/glintwork info` opens the menu, and so does the Enchantment info button of the [shop](/docs/shop). Opened from
-the shop, its Back button returns to the shop.
+`/glintwork info` opens the menu, and so does the Enchantment info button of the [shop](/docs/shop). From
+Glintwork 0.5.0 the menu opens on the item in the main hand when that item has a list, and its Back button then
+lists the item groups (see [The held item](#the-held-item)). Otherwise it opens on the item groups, as it always
+does in 0.4.0. Opened from the shop, the Back button of the item groups returns to the shop.
 
-The first page lists the item groups of `groups.yml`, each with the number of its enabled enchantments. A click on
-a group shows its enchantments, a page at a time, sorted by name. The shipped layout shows 28 entries to a page.
+The list of item groups shows each item group of `groups.yml` with the number of its enabled enchantments. A click
+on a group shows its enchantments, a page at a time, sorted by name. The shipped layout shows 28 entries to a page.
 
 The item of an enchantment shows:
 
@@ -42,7 +45,8 @@ decimals. Long lines are cut at their spaces to fit the item.
 
 ### Which enchantments are listed where
 
-- An enchantment with `enabled: false` is not shown anywhere.
+- An enchantment with `enabled: false` is not shown under any item group or in a search. From 0.5.0 the list of
+  the held item shows it while the item holds it, marked as switched off (see [The four parts](#the-four-parts)).
 - An enchantment appears once under each item group its file names and once under each group those include in
   `groups.yml`, since it goes on their items too: one for `armor` is also under Helmets, Chestplates, Leggings and
   Boots.
@@ -62,6 +66,121 @@ page starts with the last text.
 - When nothing matches, the menu shows the "Nothing to show" item.
 
 Searching needs `glintwork.player.info`.
+
+## The held item
+
+The held item arrives in Glintwork 0.5.0. The info menu then shows what goes on the item in the main hand: what is
+on it, what fits it, what cannot share it with what is on it, and what does not fit it. The list follows the rules
+books and the blacksmith follow, and it changes nothing on the item. Glintwork 0.4.0 has none of it.
+
+### Opening on the held item
+
+`/glintwork info` and the Enchantment info button of the shop open the menu on the held item when it has a list:
+when it holds a Glintwork enchantment, or when an enabled enchantment fits it. Back then lists the item groups. The
+title over the list names the places the item uses of its limit, such as `Your item: 3/8 places`.
+
+No list shows for these, and the menu opens on the item groups:
+
+| In the main hand | The held button says |
+| --- | --- |
+| Nothing | "Hold an item in your main hand to see what goes on it." |
+| A book, lost book, dust, scroll, scrambler, crystal or bottle of experience of Glintwork or of CrazyEnchantments | "This is not an item to enchant. Hold the item you want to enchant." |
+| An item a newer Glintwork wrote | "A newer Glintwork wrote this item, so it cannot be read." |
+| A stack of more than one item | "This is a stack. Hold one item to see what goes on it." |
+| An item that holds no Glintwork enchantment and that no enabled enchantment fits | "No enchantment goes on this item." |
+
+The menu also opens on the item groups while `info.open-on-held-item` is `false` and while Glintwork stands by.
+`/glintwork info <enchantment>` is not changed by any of this.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `info.open-on-held-item` | `true` | From 0.5.0. Whether `/glintwork info` and the info button of the shop open on the held item when it has a list. With `false` they open on the item groups, and the held button still opens the list. A `config.yml` without the key reads as `true`. `/glintwork reload` applies it |
+
+```yaml title="plugins/Glintwork/config.yml"
+info:
+  open-on-held-item: true
+```
+
+### The four parts
+
+The list holds one entry for each enchantment on the item, and one for each enabled enchantment that is not on it.
+The entries come in four parts, in this order: On this item, Fits, Conflicts and Does not fit. Within a part they
+are sorted by their mark, in the order of the table, then by name. The mark of an enchantment on the item is what a
+book one level higher would meet, and that of one not on the item is what a book of level 1 would meet.
+
+| Part | Mark | First line of the entry | When |
+| --- | --- | --- | --- |
+| On this item | `raise` | `Level <level> of <max>. A higher book or the blacksmith raises it.` | It is below its highest level, and a higher book would go on |
+| On this item | `stuck-conflict` | `Level <level> of <max>. It cannot rise while <other> is on the item.` | It is below its highest level, and another enchantment on the item conflicts with it |
+| On this item | `stuck-item` | `Level <level>. It does not fit this item, so it cannot rise.` | The item is in none of its item groups |
+| On this item | `stuck-permission` | `Level <level> of <max>. You may not raise it.` | It is below its highest level, `enchanting.require-permission` is on and the player lacks `glintwork.enchant.<id>` |
+| On this item | `no-raise` | `Level <level> of <max>. Levels are not raised on this server.` | `books.upgrade` is `false`, at any level |
+| On this item | `highest` | `Level <level>. It goes no higher.` | It is at its highest level or above |
+| On this item | `disabled` | `Level <level>, switched off. It does nothing and takes a place.` | Its file has `enabled: false` |
+| On this item | `unknown` | `Level <level>. No file has it, so it does nothing, and it takes a place.` | No enchantment file has it |
+| Fits | `ready` | `Can go on this item.` | A book would go on now |
+| Fits | `full` | `Fits, but the item has no free place.` | It fits, and the item has no free place |
+| Fits | `denied` | `Fits, but you may not put it on.` | It fits, `enchanting.require-permission` is on and the player lacks `glintwork.enchant.<id>` |
+| Conflicts | `conflict` | `Cannot share this item with <other>.` | It fits, and an enchantment on the item conflicts with it |
+| Does not fit | `no-fit` | `Does not go on this item.` | The item is in none of its item groups |
+
+`<other>` is the name of the enchantment on the item that is in the way. A switched off enchantment and one no file
+has are listed only while the item holds them, and each still takes a place of the limit.
+
+Each entry shows:
+
+- its name. One on the item has its level in Roman numerals after it. One that acts on the item, and one that fits,
+  is in the color of the rarest category that offers it. One that is switched off or that no file has is gray, one
+  under Conflicts red and one under Does not fit gray,
+- the first line of its mark,
+- the details an enchantment shows under an item group, except for one that no file has,
+- "Click for this in chat."
+
+The item of an entry is set under `entries` in `menus/info.yml`. The shipped items are an enchanted book, with the
+glint, for one on the item that acts, a book and quill for one on the item that is switched off or that no file
+has, a book under Fits, red dye under Conflicts and gray dye under Does not fit.
+
+A click on an entry puts its name and id, its first line and its details in chat, with no line cut. A player gets
+this at most once a second, and it needs `glintwork.player.info`. The entries under an item group and those of a
+search show their details on the item only, and a click on them does nothing.
+
+### The part buttons
+
+Above the list, four buttons count the entries of each part. They show only on the list of the held item.
+
+| Button | Slot | Name | Lore |
+| --- | --- | --- | --- |
+| `on-item` | 2 | `On this item: <count>` | The enchantments it holds, and how many of them can rise |
+| `fits` | 3 | `Fits: <count>` | They fit and nothing on the item is in the way, and how many can go on now |
+| `conflicts` | 5 | `Conflicts: <count>` | They fit, but one on the item is in the way |
+| `no-fit` | 6 | `Does not fit: <count>` | They go on other items |
+
+- A click on a part button shows that part alone, from its first page, and a second click shows every part again.
+  The page buttons keep the part shown alone.
+- A part with no entry ignores a click, unless it is the part shown alone.
+- While the item has no free place and Fits holds an entry, the Fits button also says "The item has no free place."
+
+### The held button
+
+The held button, on slot 4 in the shipped layout, shows on every page of the menu: the item groups, a group, a
+search and the list of the held item. It also shows while `info.open-on-held-item` is `false`. While Glintwork
+stands by it does not show.
+
+For an item with a list, it shows a copy of the item with its own name and lore, and these lines under it:
+
+- the places: `Places: 3 of 8 used, 5 free`,
+- for a player with `glintwork.player.limit`, the base, the item value and the maximum that make the limit, as
+  `/glintwork limit` names them: `Base 8, item 0, at most 10`,
+- while vanilla enchantments take places (`enchanting.count-vanilla`), how many of the used places they take,
+- how many enchantments can go on now and how many on the item can rise,
+- for a player in creative mode while `books.creative` is `false`, "Books cannot be applied in creative mode.",
+- "Click to see what goes on it.", or on the list of the held item "Click to read your item again."
+
+A click opens the list of the held item, read anew. Clicked on another page, that page becomes the Back of the
+list. Clicked on the list itself, Back stays as it was.
+
+For an item without a list, the button shows the copy of the item with the line of the table above, and a click
+does nothing. With an empty hand it shows an item frame named "Your item".
 
 ## /glintwork info in chat
 
@@ -123,20 +242,24 @@ info:
 ## While Glintwork stands by
 
 The menu, `/glintwork info` and `/glintwork list` only read, so they keep working while Glintwork stands by
-because CrazyEnchantments is on the server. The right click with a book says nothing in that state.
+because CrazyEnchantments is on the server. The right click with a book says nothing in that state. From 0.5.0 the
+menu then opens on the item groups and shows no held button.
 
 ## Layout and texts
 
 `menus/info.yml` places the menu: the rows, the filler, the item of an enchantment, the item of each item group
 under `groups`, the slots of the list, the item and the slot shown when nothing matches, and the Back, page,
-Search and Close buttons. It holds no text. See
-[menus/shop.yml and menus/info.yml](/docs/configuration/menus).
+Search and Close buttons. From 0.5.0 it also names the items of the entries of the held item under `entries`, and
+places the held button and the four part buttons. It holds no text. See
+[menus/shop.yml and menus/info.yml](/docs/configuration/menus). A `menus/info.yml` that a server kept from 0.4.0
+has no held button and no part buttons until they are added: see
+[The held buttons after an update](/docs/configuration/menus#the-held-buttons-after-an-update).
 
 The texts are in `lang/en.yml`:
 
 | Section | What it holds |
 | --- | --- |
-| `gui.info` | The titles of the menu, the group button, the Search button, the question and the "Nothing to show" item |
+| `gui.info` | The titles of the menu, the group button, the Search button, the question and the "Nothing to show" item, and from 0.5.0 the texts of the held item: its titles, the held button, the names and first lines of its entries, and the part buttons |
 | `gui.footer` | The Back, Previous page, Next page and Close buttons |
 | `gui.prompt` | The lines of the search question: the hint, the cancel word, and the lines for a cancelled or timed out question |
 | `info` | The details of an enchantment, the names of the triggers under `info.trigger`, the line of a right click (`info.book`) and the list (`info.list`) |

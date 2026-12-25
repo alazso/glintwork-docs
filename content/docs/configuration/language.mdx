@@ -96,13 +96,15 @@ an update, so their new keys show in English until you translate them.
 
 An update never rewrites a line your file already has, also when the shipped text of that key changed. Your server
 keeps the old text until you change the line or remove it. To take the new shipped text of a key, delete its line
-and restart the server: the key is added again at the end of the file with the new text. Two lines whose shipped
-text changed this way:
+and restart the server: the key is added again at the end of the file with the new text. Lines whose shipped text
+changed this way:
 
 | Key | Shipped text now |
 | --- | --- |
 | `policy.limit` | Names the limit, the base, the item value and the maximum, with `<limit>`, `<base_limit>`, `<item_slots>` and `<max_limit>` |
 | `info.trigger.block_drop` | `breaking a block` |
+| `gui.shop.info.lore` | From 0.5.0, the lore of the Enchantment info button of the shop: `What goes on the item in your`, `hand, and every enchantment with`, `its levels and chances.`, an empty line and `<yellow>Click to open.` A file from 0.4.0 keeps `Every enchantment, what it does,` and `its levels and its chances.` above the last two lines |
+| `command.describe.info` | From 0.5.0, the line `/glintwork help` shows for `info`: `Opens the enchantment info, on the item in your hand when it has a list, or shows one enchantment in chat.` A file from 0.4.0 keeps `Opens the enchantment info, or shows one enchantment in chat.` |
 
 A `lang/en.yml` that does not exist is written again from the plugin jar. A language file that is not valid YAML
 is skipped with a warning, and its messages are shown in the next language of the list.
@@ -263,6 +265,34 @@ From 0.5.0, the kit menu reads the name of a kit button from `gui.kits.kit.name`
 from the description of the kit through `gui.kits.kit.description`, then the lines of its state:
 `gui.kits.kit.ready`, `gui.kits.kit.cooldown.days` (and `hours`, `minutes`, `seconds`), `gui.kits.kit.locked`,
 `gui.kits.kit.unavailable` and `gui.kits.kit.preview-mode`. See [Kits](/docs/kits#the-kit-menu).
+
+### Texts of the held item
+
+From Glintwork 0.5.0 the enchantment info shows what goes on the item in the main hand (see
+[The held item](/docs/shop/enchantment-info#the-held-item)). Its texts are new keys under `gui.info`, none in 0.4.0.
+A server that updates gets them at the end of its `lang/en.yml`, as every new key.
+
+| Key | What it is |
+| --- | --- |
+| `gui.info.held-title` | The title over the list of the held item, with `<used>` the places of its limit in use and `<limit>` the places it may hold |
+| `gui.info.held-title-none` | The title while the hand holds no item with a list |
+| `gui.info.held.name` | The name of the held button while the hand is empty |
+| `gui.info.held.places` | The places line of the held button, with `<used>`, `<limit>` and `<free>` |
+| `gui.info.held.numbers` | The line a player with `glintwork.player.limit` sees, with `<base>` the places every item has, `<slots>` what slot crystals added and failed books took on this item, and `<max>` the most it may hold |
+| `gui.info.held.vanilla` | The line while vanilla enchantments take places, with `<vanilla>` their number |
+| `gui.info.held.ready`, `gui.info.held.rise` | How many enchantments can go on now and how many on the item can rise, as `<count>` |
+| `gui.info.held.open`, `gui.info.held.again` | What a click on the held button does, elsewhere and on the list of the held item |
+| `gui.info.held.none`, `token`, `newer`, `stack` and `nothing` | Why no list shows: an empty hand, a book or another token of Glintwork or of CrazyEnchantments, an item a newer Glintwork wrote, a stack, and an item nothing goes on |
+| `gui.info.held.hint` | The last line of an entry of the list |
+| `gui.info.held.entry.on-item`, `inactive`, `fits`, `conflicts` and `no-fit` | The name of an entry, by its part, with `<name>` its name and `<level>` its level on the item. `inactive` is one on the item that is switched off or that no file has. `on-item` and `fits` show in the color of the rarest category, the level too, where they set no color of their own |
+| `gui.info.held.line.<mark>` | The first line of an entry, one key for each mark, such as `gui.info.held.line.raise`, with `<level>` its level on the item, `<max>` its highest level and `<other>` the name of the enchantment on the item in its way |
+| `gui.info.held.part.only`, `shown` and `full` | The lines under the lore of a part button: `only` on a part that does not show alone, `shown` on the part that does, and `full` under Fits while the item has no free place |
+| `gui.info.on-item`, `gui.info.fits`, `gui.info.conflicts` and `gui.info.no-fit` | The `name` and `lore` of the four part buttons, with `<count>` the entries of the part, `<raise>` those on the item that can rise and `<ready>` those that can go on now |
+
+The marks are `raise`, `stuck-conflict`, `stuck-item`, `stuck-permission`, `no-raise`, `highest`, `disabled`,
+`unknown`, `ready`, `full`, `denied`, `conflict` and `no-fit`. The held button also shows `book.creative` to a
+player in creative mode while `books.creative` is `false`, and a click on an entry starts its lines in chat with
+`info.header`.
 
 ### Texts without percents
 

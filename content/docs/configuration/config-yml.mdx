@@ -293,6 +293,16 @@ The enchantment info that `/glintwork info`, `/glintwork list` and the info menu
 | Key | Default | What it does |
 | --- | --- | --- |
 | `info.book-right-click` | `true` | Whether a right click with an enchantment book in the hand tells the player in chat what its enchantment does. The click changes nothing: the book is not used, and a block that answers a click still gets it |
+| `info.open-on-held-item` | `true` | From Glintwork 0.5.0. Whether `/glintwork info` and the info button of the shop open on the item in the main hand when it holds a Glintwork enchantment or an enabled enchantment fits it. Back then lists the item groups. With `false` they open on the item groups, and the held button of `menus/info.yml` still opens the item. A `config.yml` without the key reads as `true` |
+
+```yaml title="plugins/Glintwork/config.yml"
+info:
+  book-right-click: true
+  open-on-held-item: true
+```
+
+The key arrives in Glintwork 0.5.0, and `/glintwork reload` applies it. While Glintwork stands by, the info opens on
+the item groups whatever it says. See [The held item](/docs/shop/enchantment-info#the-held-item).
 
 ## kits
 

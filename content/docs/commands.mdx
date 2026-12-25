@@ -26,12 +26,12 @@ These permissions default to every player.
 | `/glintwork help` | `glintwork.player.help` | Lists the subcommands the sender may use, each with its arguments and one line of what it does. |
 | `/glintwork blacksmith` | `glintwork.player.blacksmith` | Opens the blacksmith, which combines two books or two items. See [The blacksmith](/docs/shop/blacksmith). |
 | `/glintwork tinkerer` | `glintwork.player.tinkerer` | Opens the tinkerer, which buys books and enchanted items. See [The tinkerer](/docs/shop/tinkerer). |
-| `/glintwork info [enchantment]` | `glintwork.player.info` | Without an argument, opens the enchantment info menu. With an enabled enchantment, prints its details in chat. See [Enchantment info](/docs/shop/enchantment-info). |
+| `/glintwork info [enchantment]` | `glintwork.player.info` | Without an argument, opens the enchantment info menu, from Glintwork 0.5.0 on the item in your main hand when it has a list: what is on it and what fits it. Otherwise the menu opens on the item groups. With an enabled enchantment, prints its details in chat. See [Enchantment info](/docs/shop/enchantment-info#the-held-item). |
 | `/glintwork list [page]` | `glintwork.player.list` | Prints every enabled enchantment, ten to a page, sorted by name. `page` is 1 or more. |
 | `/glintwork limit` | `glintwork.player.limit` | Shows how many enchantments the item in your main hand may hold, and where each number comes from. See [Slot limits](/docs/shop/crystals). |
 | `/glintwork kits` | `glintwork.player.kits` | From Glintwork 0.5.0. Opens the kit menu, where a player claims kits and sees what each gives. Each kit also needs its own permission. See [Kits](/docs/kits). |
 
-`/glintwork info` and `/glintwork list` only read, so they also work while Glintwork stands by.
+`/glintwork info` and `/glintwork list` only read, so they also work while Glintwork stands by. From 0.5.0 `/glintwork info` then opens on the item groups.
 
 An admin can open the blacksmith and the tinkerer for another player. See [Menus for another player](#menus-for-another-player).
 
@@ -346,9 +346,9 @@ All default to every player.
 | `glintwork.player.shop.crystals` | everyone | Seeing the crystals button of the shop and buying crystals. Needs `glintwork.player.shop` too. |
 | `glintwork.player.shop.scrambler` | everyone | Seeing the scrambler button of the shop and buying scramblers. Needs `glintwork.player.shop` too. |
 | `glintwork.player.tinkerer` | everyone | Opening the tinkerer with `/glintwork tinkerer` or the shop, and selling to it |
-| `glintwork.player.info` | everyone | Browsing and searching the enchantment info, `/glintwork info <enchantment>`, and the description a right click with a book shows |
+| `glintwork.player.info` | everyone | Browsing and searching the enchantment info, `/glintwork info <enchantment>`, and the description a right click with a book shows. From 0.5.0 also what goes on the item in your hand, in the enchantment info |
 | `glintwork.player.list` | everyone | `/glintwork list` |
-| `glintwork.player.limit` | everyone | `/glintwork limit` for the item you hold |
+| `glintwork.player.limit` | everyone | `/glintwork limit` for the item you hold. From 0.5.0 also the base, item and maximum line of the held button in the enchantment info |
 | `glintwork.player.blacksmith` | everyone | Opening the blacksmith with `/glintwork blacksmith` or the shop, and combining items in it |
 | `glintwork.player.kits` | everyone | Opening the kit menu with `/glintwork kits`, and claiming from it. Each kit also needs `glintwork.kit.<id>` (see [Kit permissions](#kit-permissions)). From 0.5.0 |
 
