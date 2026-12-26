@@ -529,6 +529,12 @@ config.yml has errors or is not UTF-8, so no setting is imported. Fix it, then i
 
 The import does not edit a file of Glintwork that does not load. Run `/glintwork validate`, fix what it lists, then import again. See [Validate the files](#validate-the-files).
 
+From 0.6.0 a definition file that an option of the `config.yml` of CrazyEnchantments goes to has a line of its own, under the same heading:
+
+```text
+config.yml of CrazyEnchantments: Settings.EnchantmentOptions.Rage-Boss-Bar is not imported. enchantments/rage.yml has errors. Fix it, then import again.
+```
+
 **A file changed while the import ran.** Someone saved it in that moment, so the import did not write over the edit:
 
 ```text
@@ -559,6 +565,16 @@ Check these in order:
 8. **Is it the slot of a category you added?** When another button holds that slot, the category takes the first free slot, and its line names both slots. To put it on its own slot, move the other button in `menus/shop.yml`, then import again.
 9. **Is it something the import never carries over?** `Messages.yml`, `HeadMap.yml` and the colours of the texts that go to the language file are not imported.
 10. **Is it a kit?** The import writes each kit of `GKitz.yml` as a kit file, and it never replaces a kit file that is there: a kit whose file differs, or whose file you deleted after an import, gets a note under `Notes:` and stays as it is. A kit whose name holds a dot, or that has no item and no command to carry over, is not imported, and the report says so. Two kit names that make the same id get `_2`, `_3` and so on, with a note. An import run with 0.4.0 only counted `GKitz.yml` and `Data.yml`, so import again to bring the kits and their waits over. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml). For the waits of `Data.yml`, see [A kit wait from CrazyEnchantments is missing](#a-kit-wait-from-crazyenchantments-is-missing).
+11. **Is it an option of Rage, Wings, Blast, VeinMiner or TreeFeller?** Glintwork 0.5.0 does not import the options under `Settings.EnchantmentOptions` of these enchantments: each edited one has a line under `Set by hand:` that names the key of its definition file. From 0.6.0 they go to `enchantments/rage.yml`, `wings.yml`, `blast.yml`, `veinminer.yml` and `treefeller.yml`, in the section `== config.yml ==` of the report. A definition file that is missing is not created, and one with errors or without the effect is named. A value Glintwork cannot express, such as `Break-Rage-On-Damage: false`, a world name with `*`, or a `MaxRageLevel` that gives a level more than 10 hits, gets a line that says why. See [config.yml: enchantment options](/docs/migrating-from-crazyenchantments#configyml-enchantment-options).
+
+### Wings flight is not as in CrazyEnchantments
+
+From 0.6.0 the import writes the Wings settings of CrazyEnchantments to `enchantments/wings.yml`, and two notes of its report say where flight then differs:
+
+- **A whole world.** In CrazyEnchantments the wearer flew outside its regions only in the worlds of `Limitless-Flight-Worlds` and `Whitelisted`. When the import writes `regions` and you left both lists as CrazyEnchantments ships them, the `worlds` of the file, `[world]` as shipped, still lets the wearer fly anywhere in those worlds. Set `worlds: []` in `enchantments/wings.yml` to keep the flight to the regions, and run `/glintwork reload`.
+- **Enemies in the listed worlds.** In CrazyEnchantments no enemy ended a flight in the worlds of those two lists. In Glintwork an enemy within `enemy-radius` blocks ends it there too. `enemy-radius: 0` turns the rule off everywhere.
+
+Each note shows only in the preview and the `apply` that write `wings.yml`, so look for it in their report files. See [Settings from CrazyEnchantments](/docs/enchantments/wings#settings-from-crazyenchantments).
 
 ### A kit wait from CrazyEnchantments is missing
 

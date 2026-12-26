@@ -522,7 +522,7 @@ These rules hold for every value:
 - **A removed key counts with the value CrazyEnchantments uses for it.** This holds for the imported keys of `config.yml`. A `config.yml` without `Settings.Toggle-Metrics` counts as `false`, and one without `Settings.EnchantmentOptions.Limit.Default-Limit` counts as a limit of 0. A category without `Cost` counts as 100, without `Currency` as `XP_Total`, without `Rarity` as 0 and without `LostBook.InGUI` as `false`. A category without an end of a range counts as -1 for it, which is no range Glintwork takes and is reported. Such a value is imported like an edited one when it differs from the shipped default. A key removed from `Enchantments.yml` is not imported. An amount removed from `Tinker.yml` is not imported either, and the report notes it. See [Tinker.yml](#tinkeryml).
 - **A category CrazyEnchantments does not ship has no defaults.** Every value such a category holds counts as edited, and a key it lacks does not. A category is matched to its default without regard to letter case.
 - **Only differing values are written.** A value the file of Glintwork already holds is not written again.
-- **One line changes for each value.** A value is written on the line of its key. A key the file lacks is added on a new line: at the end of its section in `categories.yml`, `config.yml`, `menus/shop.yml` and `tinkerer.yml`, above `triggers`, `passive` or `mechanic` in a definition file, at the end of the language file, and below the name of the group in `groups.yml`. A list of `groups.yml` that would pass 120 characters goes on below its last line. Comments, the order of the keys and every other line stay as they are. A change is kept only when the file still loads with it. When a file writes a key in a form the import cannot change on one line, the report says so and names the key to set by hand.
+- **One line changes for each value.** A value is written on the line of its key. A key the file lacks is added on a new line: at the end of its section in `categories.yml`, `config.yml`, `menus/shop.yml` and `tinkerer.yml`, above `triggers`, `passive` or `mechanic` in a definition file, at the end of the language file, and below the name of the group in `groups.yml`. From 0.6.0 a key of an effect in a definition file is added below the `type` of the effect (see [config.yml: enchantment options](#configyml-enchantment-options)). A list of `groups.yml` that would pass 120 characters goes on below its last line. Comments, the order of the keys and every other line stay as they are. A change is kept only when the file still loads with it. When a file writes a key in a form the import cannot change on one line, the report says so and names the key to set by hand. A value on one line can be a plain or quoted value, or a list or a map in brackets that closes on that line and holds no `#` outside its quoted values. In 0.5.0 such a list or map can hold no quote either.
 - **A file of Glintwork that is missing or has errors is not changed.** The report has one line for it, such as `categories.yml has errors or is not UTF-8, so no category is imported. Fix it, then import again.`, and the other files are still imported. Without `categories.yml` no key under `Categories` is looked at, and without the `config.yml` of Glintwork no setting is imported.
 
 The import writes to seven places in `plugins/Glintwork`: `categories.yml`, `config.yml`, `menus/shop.yml`, the files in `enchantments`, the language file of `locale.default` in `lang`, `groups.yml` and `tinkerer.yml`. It also writes to three more: the `kits` folder, where it only ever creates files, `received-kits.txt`, and `glintwork.db`, which takes the kit cooldowns of `Data.yml`. `groups.yml` and the language file are each written once in a run, whatever number of source files change them.
@@ -851,6 +851,108 @@ Texts you edited in the `config.yml` of CrazyEnchantments go to the language fil
 
 See [lang/en.yml and translations](/docs/configuration/language).
 
+### config.yml: enchantment options
+
+From Glintwork 0.6.0 the options of Rage, Wings, Blast, VeinMiner and TreeFeller under `Settings.EnchantmentOptions` go to the definition files of these enchantments in `plugins/Glintwork/enchantments`, as options of their effects. Glintwork 0.5.0 does not import them, and names the key to set by hand for each one you edited: see [From config.yml](#from-configyml).
+
+| Key under `Settings.EnchantmentOptions` | Written to | Details |
+| --- | --- | --- |
+| `Wings.Worlds.Whitelisted` and `Wings.Worlds.Limitless-Flight-Worlds` | `worlds` of the `flight` effect in `enchantments/wings.yml` | The names of the lists you edited, together. A list left blank or removed adds no world, so two blank lists give `worlds: []`. A list left at its shipped `Hub_Example` adds nothing. |
+| `Wings.Regions` | `regions` of the `flight` effect in `enchantments/wings.yml` | The names of the list. |
+| `Wings.Enemy-Toggle` | `enemy-radius` of the `flight` effect in `enchantments/wings.yml` | `false` becomes `0`, which turns the enemy rule off. |
+| `Wings.Distance` | `enemy-radius` of the `flight` effect in `enchantments/wings.yml` | A whole number from 0 to 64. While `Wings.Enemy-Toggle` is `false` it is not imported, since CrazyEnchantments did not use it then. |
+| `Rage-Increase` | `step` of the `rage` effect in `enchantments/rage.yml` | Written as `{base: <Rage-Increase>, per-level: <Rage-Increase>}`. See [The step and the hits of Rage](#the-step-and-the-hits-of-rage). |
+| `MaxRageLevel` | `hits` of the `rage` effect in `enchantments/rage.yml` | The hits CrazyEnchantments counted at each level, written as one number or as `{base: <n>, per-level: <d>}`. See [The step and the hits of Rage](#the-step-and-the-hits-of-rage). |
+| `Rage-Boss-Bar` | `display` of the `rage` effect in `enchantments/rage.yml` | `true` becomes `boss_bar`, `false` becomes `action_bar`. |
+| `Break-Rage-On-Damage` | `reset` of the `rage` effect in `enchantments/rage.yml` | `true` is `attacked`, which `rage.yml` ships. `false` is not imported. |
+| `Blast-Full-Durability` | `durability` of the `area_break` effect in `enchantments/blast.yml` | `false` becomes `once`, `true` becomes `per_block`. |
+| `VeinMiner-Full-Durability` | `durability` of the `vein_break` effect in `enchantments/veinminer.yml` | As for `Blast-Full-Durability`. |
+| `TreeFeller-Full-Durability` | `durability` of the `tree_break` effects in `enchantments/treefeller.yml` | As for `Blast-Full-Durability`, in both effects of the file. |
+
+`Wings.Worlds.Blacklisted`, `Wings.Clouds`, `Wings.Members-Can-Fly` and `Wings.Owners-Can-Fly` are not imported, since Glintwork has no such setting.
+
+A `config.yml` of CrazyEnchantments 2.9.0 with `Wings.Worlds.Whitelisted: [hub, spawn world]`, `Wings.Regions: [Free_Fly]`, `Wings.Distance: 12`, `Rage-Increase: 0.15`, `MaxRageLevel: 1`, `Rage-Boss-Bar: true` and `TreeFeller-Full-Durability: false`, imported over the shipped definition files, gives these lines among the others of the report in chat:
+
+```text
++ enchantments/rage.yml: step {base: 0.1, per-level: 0.05} to {base: 0.15, per-level: 0.15}
++ enchantments/rage.yml: hits 5 to 1
++ enchantments/rage.yml: display action_bar to boss_bar
++ enchantments/treefeller.yml: durability per_block to once
++ enchantments/wings.yml: enemy-radius 25 to 12
++ enchantments/wings.yml: regions [] to [Free_Fly]
++ enchantments/wings.yml: worlds [world] to [hub, 'spawn world']
+! In CrazyEnchantments no enemy ended the flight in the worlds of Limitless-Flight-Worlds and Whitelisted. In Glintwork enemy-radius 12 of enchantments/wings.yml holds there too; enemy-radius: 0 turns the rule off everywhere.
+```
+
+- **Only edited values.** As for every key, a value equal to the default of CrazyEnchantments 2.9.0 or of 2.8.1 is left alone, and a definition file whose options are all at their defaults is not read. A number counts by its value, so `0.10`, `4.0` and `25.0` are the defaults of `Rage-Increase`, `MaxRageLevel` and `Wings.Distance`. A list of names is compared without regard to order and letter case. A removed key counts as its default, with two exceptions: a removed or blank world list counts as a list without names, and a removed `Wings.Regions` counts as unedited.
+- **Every effect of its type.** A value is set in each effect of its type in the file, such as the two `tree_break` effects of `treefeller.yml`. An effect that lacks the key gets it on a new line below its `type`, indented as its other keys. The `+` line then reads `enchantments/blast.yml: durability added as once`, or ends with `, and added as once where an effect lacked it` when only some effects lacked it.
+- **Over what the file holds.** An edited value is written over the value of the file, also over one you set there yourself, and the `+` line names the value it replaces. Every other key and every comment of the file stays. A value the file already holds is not written again: names count as a set without regard to letter case, and numbers by their value. So a second import changes nothing.
+- **Names as written.** A world or region name is written without the spaces around it, once without regard to letter case, and a blank name is left out. A name YAML would not read as that text, such as one with a space or the word `true`, is written in single quotes, as `'spawn world'` above.
+- **When it runs.** This step is part of the import of `config.yml` and runs before the import of `Enchantments.yml`, in a preview as in an `apply`. It writes each definition file it changes once, after a copy to `backups/import`. The import of `Enchantments.yml` can then write the same file again for its own keys, such as `max-level`: see [Backups](#backups).
+- **A missing file is not created.** The line, under `Not imported:`, reads `config.yml of CrazyEnchantments: Settings.EnchantmentOptions.Wings.Regions is not imported. enchantments/wings.yml does not exist.`, with each key the import would write to that file.
+- **A file with errors** is left as it is, with a line under `Fix, then import again:`: `config.yml of CrazyEnchantments: Settings.EnchantmentOptions.Rage-Boss-Bar is not imported. enchantments/rage.yml has errors. Fix it, then import again.`
+- **A file without the effect** is left as it is, with a line under `Not imported:`: `config.yml of CrazyEnchantments: Settings.EnchantmentOptions.Blast-Full-Durability is not imported. enchantments/blast.yml has no area_break effect.`
+- **A form the import does not change.** The effect must be an entry of a list with a dash, as `- type: rage`, with its keys on lines of their own, and the key must hold its value on its own line. An effect written in braces, such as `- {type: rage, hits: 5}`, a value over several lines, a key in quotes, a key twice in one effect and an indent with a tab are left as they are, and no effect of the file gets that key. The line stands under `Set by hand:`:
+
+  ```text
+  - enchantments/wings.yml: worlds could not be set to [hub]. The file writes it in a form the import does not change. Set it by hand.
+  ```
+
+- **A file with `enabled: false`** is written, with a line under `Notes:`: `enchantments/treefeller.yml has enabled: false, so what the import wrote to it takes effect once it is switched on.`
+
+#### The step and the hits of Rage
+
+CrazyEnchantments added `Rage-Increase` times the level of the enchantment to the multiplier for each hit, and raised the multiplier with each hit until it passed `MaxRageLevel`. In Glintwork each hit adds `step` to the multiplier, for up to `hits` hits. The import counts both for each level, up to the highest level of Rage: the `max-level` of `enchantments/rage.yml`, or the edited `MaxPower` of Rage that the same import writes there from `Enchantments.yml`.
+
+- **`Rage-Increase`** becomes `step: {base: <x>, per-level: <x>}`, which is x times the level. A step adds at most 1 in Glintwork, so a value whose step passes 1 at the highest level is not imported: `0.5` at the shipped `max-level: 3` is 1.5 at level III. Neither is a value below 0 or one that is no number.
+- **`MaxRageLevel`** becomes the hits CrazyEnchantments counted at each level, at the step `rage.yml` holds with an imported `Rage-Increase` in it: `(MaxRageLevel - 1) / step`, rounded down, plus 1. They are written only when each level gets from 1 to 10 hits: as `hits: <n>` when every level gets the same, or as `hits: {base: <n>, per-level: <d>}` when the hits change by the same whole number from each level to the next.
+- **Examples.** `MaxRageLevel: 1` gives `hits: 1`. `Rage-Increase: 0.25` with `MaxRageLevel: 2` and a `MaxPower` of 2 gives 5 hits at level I and 3 at level II, written as `hits: {base: 5, per-level: -2}`. At the shipped step, `{base: 0.1, per-level: 0.05}`, `MaxRageLevel: 2` gives 11, 7 and 6 hits at levels I to III. That is more than 10, so it is not imported.
+- **A `MaxRageLevel` below 1** never raised the damage of a hit in CrazyEnchantments. It is not imported, and the line says to set `enabled: false` in `rage.yml` to match.
+
+#### Values that are not imported
+
+Each of these lines starts with `config.yml of CrazyEnchantments: Settings.EnchantmentOptions.`, which the table leaves out, and goes on with the rest of the key:
+
+| Line | Heading | When |
+| --- | --- | --- |
+| `<key> <value> is not true or false, so it is not imported. Set <option> in <file> by hand.` | `Set by hand:` | A switch that is not `true` or `false`, with the option and the file it goes to |
+| `Wings.Distance <value> is not a whole number from 0 to 64, so it is not imported. Set enemy-radius in enchantments/wings.yml by hand.` | `Set by hand:` | A distance that is no whole number from 0 to 64 |
+| `Wings.Distance <value> is not imported. With Wings.Enemy-Toggle false CrazyEnchantments did not use it.` | `Not imported:` | `Wings.Enemy-Toggle` is `false`, and `enemy-radius` becomes 0 |
+| `Wings.Regions is not imported. Glintwork reads a region with a colon as <world>:<id>, which affects <names>. Set regions in enchantments/wings.yml by hand.` | `Set by hand:` | A region name holds `:` |
+| `Wings.Worlds.Whitelisted is not imported. Glintwork reads * and ? in a world name as patterns and takes no name that starts with !, which affects <names>. Set worlds in enchantments/wings.yml by hand.` | `Set by hand:` | A world name holds `*` or `?` or starts with `!`. With both lists edited, the line names both and reads `are not imported` |
+| `Break-Rage-On-Damage false is not imported. Rage in Glintwork always ends when another entity damages the holder, with reset: attacked in enchantments/rage.yml, or at any damage, with reset: any.` | `Not imported:` | `Break-Rage-On-Damage: false`. Glintwork has no `reset` that keeps rage when another entity damages the holder |
+| `Rage-Increase <value> is not imported. CrazyEnchantments added <value> times the level to the multiplier for each hit, which is <top> at level <n>, and Glintwork adds at most 1. Set step in enchantments/rage.yml by hand.` | `Set by hand:` | The step would pass 1 at the highest level |
+| `Rage-Increase <value> is not imported. Glintwork takes no step below 0. Set step in enchantments/rage.yml by hand.` | `Set by hand:` | A value below 0. A value that is no number reads `is not a number, so it is not imported.` |
+| `MaxRageLevel 2 is not imported. CrazyEnchantments raised the multiplier of rage until it passed 2, which at the step of enchantments/rage.yml takes 11, 7 and 6 hits at levels 1, 2 and 3. Glintwork counts from 1 to 10 hits. Set hits in enchantments/rage.yml by hand.` | `Set by hand:` | A level gets more than 10 hits. This is `MaxRageLevel: 2` at the shipped step |
+| `MaxRageLevel 2 is not imported. CrazyEnchantments raised the multiplier of rage until it passed 2, which at the step of enchantments/rage.yml takes 5, 3 and 2 hits at levels 1, 2 and 3. The import writes hits only as one count, or as one that changes by the same whole number at each level. Set hits in enchantments/rage.yml by hand.` | `Set by hand:` | The hits do not change by the same number from level to level. This is `MaxRageLevel: 2` with `Rage-Increase: 0.25` at the shipped `max-level: 3` |
+| `MaxRageLevel <value> is not imported. With it CrazyEnchantments never raised the damage of a hit. To match, set enabled: false in enchantments/rage.yml.` | `Set by hand:` | A value below 1. A value that is no whole number reads `is not a whole number, so it is not imported. Set hits in enchantments/rage.yml by hand.` |
+| `MaxRageLevel <value> is not imported. The rage effects of enchantments/rage.yml hold different steps. Set hits in enchantments/rage.yml by hand.` | `Set by hand:` | The file has several `rage` effects with different steps. A step rage does not read gives `The step of enchantments/rage.yml is not one that rage reads.`, and a step of 0 at a level gives `The step of enchantments/rage.yml is 0 at level <n>, so rage raises no damage there.` |
+
+Two more lines say that the import could not read or write a definition file:
+
+| Line | Heading |
+| --- | --- |
+| `enchantments/<id>.yml changed while the import ran, so nothing was written to it. Import again.` | `Fix, then import again:` |
+| `config.yml of CrazyEnchantments: <keys> is not imported. enchantments/<id>.yml could not be read or written: <reason>` | `Not imported:` |
+
+#### Notes about Wings
+
+Two notes compare the flight of the two plugins. They show in the preview and in the `apply` that write `wings.yml`, under `Notes:`:
+
+- When the import writes `worlds` and the `enemy-radius` of the file is above 0, an enemy ends a flight in those worlds too:
+
+  ```text
+  ! In CrazyEnchantments no enemy ended the flight in the worlds of Limitless-Flight-Worlds and Whitelisted. In Glintwork enemy-radius 25 of enchantments/wings.yml holds there too; enemy-radius: 0 turns the rule off everywhere.
+  ```
+
+- When the import writes `regions`, both world lists are left as CrazyEnchantments ships them, and `worlds` of the file names a world, the wearer may fly anywhere in that world:
+
+  ```text
+  ! CrazyEnchantments let the wearer fly outside its regions only in the worlds of Limitless-Flight-Worlds and Whitelisted, which are left as it ships them. In Glintwork worlds [world] of enchantments/wings.yml lets the wearer fly anywhere in the worlds it names; worlds: [] keeps the flight to the regions.
+  ```
+
+See [Wings](/docs/enchantments/wings), [Rage](/docs/enchantments/combat#rage) and [Mining and drop enchantments](/docs/enchantments/mining-and-drops).
+
 ### BlockList.yml
 
 An edited `Block-List` goes to the block group `block-groups.blast_blocks` of `plugins/Glintwork/groups.yml`, which then holds exactly the blocks of the list:
@@ -1165,7 +1267,7 @@ What counts as edited depends on the kind of value:
 
 - A single value is compared as text without regard to letter case, so `book` equals `BOOK`. The line shows the value, as in `Settings.Enchantment-Book-Glowing false is not imported.`
 - A text or a list of texts is compared without its colour codes and with each run of spaces as one, so a text with only its colours changed gives no line. The line does not show the text.
-- A list of names, such as `Wings.Regions`, is compared without regard to order and letter case.
+- A list of names, such as `Wings.Worlds.Blacklisted`, is compared without regard to order and letter case.
 - A key the shipped file does not hold, such as a `Player` key, counts as edited when your file gives it a value.
 - A value equal to the default of CrazyEnchantments 2.9.0 or of 2.8.1 is unedited. `Settings.Prefix` at the default text of either release gives no line.
 
@@ -1228,17 +1330,22 @@ Most texts are imported. See [config.yml: texts](#configyml-texts). These are no
 | --- | --- |
 | `Limit.Enable-SlotCrystal` | Glintwork has no such switch. |
 | `Limit.Check-Perms` | Glintwork always reads `glintwork.limit.<n>` and `glintwork.base-limit.<n>`. |
+| `UnSafe-Enchantments` | Glintwork has no switch for this. Books, the shop and the blacksmith stop at the highest level of an enchantment, and an item that already holds a higher level keeps it. Kits imported from `GKitz.yml` follow this value: with `false` their levels stop at `MaxPower`. See [Levels and bypass-policy](#levels-and-bypass-policy). |
+| `Wings.Worlds.Blacklisted`, `Wings.Clouds`, `Wings.Members-Can-Fly`, `Wings.Owners-Can-Fly` | Glintwork has no such setting. |
+| `Drop-Blocks-For-Blast`, `Drop-Blocks-For-VeinMiner`, `Lightning-Sound-Range`, `Ally-Mobs.*` | Glintwork has no such setting. |
+
+From 0.6.0 the other options of Rage, Wings, Blast, VeinMiner and TreeFeller are imported, and a value of them that Glintwork cannot express gets a line of its own: see [config.yml: enchantment options](#configyml-enchantment-options). Glintwork 0.5.0 imports none of them, and gives these lines for them instead:
+
+| Key | What the report of 0.5.0 says |
+| --- | --- |
 | `MaxRageLevel` | Set `hits` in `enchantments/rage.yml`. |
 | `Break-Rage-On-Damage` | Set `reset` in `enchantments/rage.yml`. |
 | `Rage-Boss-Bar` | Set `display` in `enchantments/rage.yml`. |
 | `Rage-Increase` | Set `step` in `enchantments/rage.yml`. |
-| `UnSafe-Enchantments` | Glintwork has no switch for this. Books, the shop and the blacksmith stop at the highest level of an enchantment, and an item that already holds a higher level keeps it. Kits imported from `GKitz.yml` follow this value: with `false` their levels stop at `MaxPower`. See [Levels and bypass-policy](#levels-and-bypass-policy). |
 | `Blast-Full-Durability`, `VeinMiner-Full-Durability`, `TreeFeller-Full-Durability` | Set `durability` in `enchantments/blast.yml`, `enchantments/veinminer.yml` or `enchantments/treefeller.yml`. |
 | `Wings.Enemy-Toggle`, `Wings.Distance` | Set `enemy-radius` in `enchantments/wings.yml`. |
 | `Wings.Regions` | Set `regions` in `enchantments/wings.yml`. |
 | `Wings.Worlds.Limitless-Flight-Worlds`, `Wings.Worlds.Whitelisted` | Set `worlds` in `enchantments/wings.yml`. |
-| `Wings.Worlds.Blacklisted`, `Wings.Clouds`, `Wings.Members-Can-Fly`, `Wings.Owners-Can-Fly` | Glintwork has no such setting. |
-| `Drop-Blocks-For-Blast`, `Drop-Blocks-For-VeinMiner`, `Lightning-Sound-Range`, `Ally-Mobs.*` | Glintwork has no such setting. |
 
 **Categories** (under `Categories.<Name>`)
 
@@ -1528,6 +1635,7 @@ viper.yml.a41c77e09b35.20261222-141503-402.bak
 - The time in the name of a copy is UTC. The report files in `imports` have the time of the server in their names instead. On a server eight hours behind UTC, an `apply` at 09:27:07 names its copy of `config.yml` `config.yml.ca4c17d6b77e.20261223-172707-775.bak`.
 - Only files that change are copied: `categories.yml`, `config.yml`, `groups.yml`, `menus/shop.yml`, `tinkerer.yml`, the language file and each changed file of `enchantments`. `received-kits.txt` is copied too. A kit file the import writes is a new file, so it has no copy. The kit cooldowns of `Data.yml` go into `glintwork.db`, which is not copied: `/glintwork kits reset <kit> <player>` ends such a wait.
 - A preview copies nothing.
+- From 0.6.0 one `apply` can write a definition file twice: once for the options of `config.yml` and once for the keys of `Enchantments.yml`, such as `rage.yml` with an edited `Rage-Boss-Bar` and an edited `MaxPower` of Rage. Each write copies the file first, so the earlier of the two copies holds it as it was before the `apply`, and the later one holds it with the options of `config.yml` written. See [config.yml: enchantment options](#configyml-enchantment-options).
 - All copies are in the one folder. The id keeps apart two files with the same name.
 - A second copy of a file in the same millisecond gets `-1` after the time, the next `-2`.
 - A copy holds the file byte for byte.
@@ -1572,7 +1680,7 @@ Glintwork only reads the folder. Neither the plugin nor the import changes, move
 The import can run any number of times.
 
 - **Each run writes a report file.** The folder `imports` keeps the 10 previews and the 20 applies written last, so you can compare a run with the one before it.
-- **A second import changes nothing.** Each value is compared with what the file of Glintwork holds, and only a differing value is written. Right after an `apply`, a preview shows no `+` line and ends with `Nothing to change: the files of Glintwork already hold what this import writes.`, unless a line still names something to fix. The `-` lines appear again, since they describe the source files, and so do the `!` lines about the source files and about the defaults of the two plugins. A note that belongs to a written value appears only in the preview and in the `apply` that writes it: the notes about ranges, levels, rarity, the price of a lost book, money, the limit permissions, `books.upgrade`, the command names, a long description, the other language files and keeping `Enchantments.yml`. Read them then, or in the report file of that run.
+- **A second import changes nothing.** Each value is compared with what the file of Glintwork holds, and only a differing value is written. Right after an `apply`, a preview shows no `+` line and ends with `Nothing to change: the files of Glintwork already hold what this import writes.`, unless a line still names something to fix. The `-` lines appear again, since they describe the source files, and so do the `!` lines about the source files and about the defaults of the two plugins. A note that belongs to a written value appears only in the preview and in the `apply` that writes it: the notes about ranges, levels, rarity, the price of a lost book, money, the limit permissions, `books.upgrade`, the command names, a long description, the other language files and keeping `Enchantments.yml`, and from 0.6.0 the notes about the worlds of `wings.yml` and about a definition file with `enabled: false`. Read them then, or in the report file of that run.
 - **Kits.** A kit file the import wrote is not written again. A section of `GKitz.yml` with no other line then reads `Nothing to import: it holds no kit that differs from the kits folder.` A kit file you edited stays as it is, and one you deleted stays deleted, each with a note. See [A kit file is never replaced](#a-kit-file-is-never-replaced).
 - **Kit cooldowns.** Each wait of `Data.yml` is taken once. A later `apply` takes only a wait that is new in `Data.yml` or ends later than the one it took before, so a wait you ended with `/glintwork kits reset` stays ended, and no wait is shortened. A section of `Data.yml` with no other line then reads `Nothing to import: its running kit cooldowns were imported before.` See [Each wait is taken once](#each-wait-is-taken-once).
 - **After an update from Glintwork 0.4.0.** The import of 0.4.0 carried over no kit and no kit cooldown: its report only counted the kits of `GKitz.yml` and the kit cooldowns of `Data.yml`. With the folder `plugins/CrazyEnchantments` still in place, run the preview and then the `apply` once more. The `apply` writes a kit file for each kit of `GKitz.yml` and takes the waits of `Data.yml` that still run. Like every `apply`, this one also writes back a value of an earlier import that you changed in a file of Glintwork since, and sets `import.ce-aliases` to `true` again, so read the `+` lines of the preview first. While `import.ce-aliases` is `true`, `/gkitz` runs Glintwork commands from the first start of 0.5.0, unless another plugin has the name.
@@ -1620,7 +1728,8 @@ These are the differences in everyday use. Each enchantment page lists what its 
 - An enchantment on several worn or held items makes one attempt per trigger, at its highest level.
 - The bow enchantments also work on crossbows and tridents, with the exceptions named on [Projectile enchantments](/docs/enchantments/projectiles).
 - Numbers that CrazyEnchantments had fixed in its code, such as durations, radii and damage, are in the definition files of Glintwork and can be changed. See [Writing an enchantment](/docs/writing-enchantments).
-- The Wings settings of the CrazyEnchantments `config.yml` are not imported. Flight is set in `enchantments/wings.yml`. See [Wings](/docs/enchantments/wings).
+- Flight is set in `enchantments/wings.yml`. Glintwork 0.5.0 does not import the Wings settings of the CrazyEnchantments `config.yml`. From 0.6.0 the import writes the worlds, the regions and the enemy distance you edited there. While `enemy-radius` is above 0, an enemy then ends a flight in the worlds it writes, where in CrazyEnchantments no enemy ended a flight in the worlds of `Limitless-Flight-Worlds` and `Whitelisted`. See [Wings](/docs/enchantments/wings#settings-from-crazyenchantments).
+- From 0.6.0 the import also writes the Rage options you edited to `enchantments/rage.yml`, and a full-durability key set to `false` to the file of Blast, VeinMiner or TreeFeller. See [config.yml: enchantment options](#configyml-enchantment-options).
 - Headless and Decapitation drop mob heads by the odds of `heads.yml`. See [heads.yml](/docs/configuration/heads-yml).
 - Summoned allies are capped per player and per chunk. See [Ally summons](/docs/enchantments/ally-summons).
 

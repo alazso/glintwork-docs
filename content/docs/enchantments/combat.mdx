@@ -283,6 +283,22 @@ fills with each hit and hides when rage ends, or `display: none` to show nothing
 A mob that holds a Rage sword while `engine.mobs` is on uses it too, counting its hits on players and on mobs
 attacking it, and is shown nothing.
 
+**From CrazyEnchantments.** From Glintwork 0.6.0, `/glintwork import crazyenchantments apply` writes the Rage
+options you edited under `Settings.EnchantmentOptions` of the CrazyEnchantments `config.yml` to the `rage` effect of
+`enchantments/rage.yml`. Glintwork 0.5.0 reports them as values to set by hand.
+
+- `Rage-Increase` becomes `step: {base: <value>, per-level: <value>}`, the value times the level, as
+  CrazyEnchantments added it. A value below 0, or one whose step passes 1 at the highest level, is not imported.
+- `MaxRageLevel` becomes `hits`: the hits CrazyEnchantments took to pass it at each level, at the step of the file.
+  It is imported only when each level gets from 1 to 10 hits, the same at each level or changing by the same whole
+  number from level to level. `MaxRageLevel: 1` gives `hits: 1`.
+- `Rage-Boss-Bar: true` becomes `display: boss_bar`.
+- `Break-Rage-On-Damage: false` is not imported, since rage in Glintwork always ends when another entity damages
+  the holder.
+
+The highest level counted is the `max-level` of `rage.yml`, or the `MaxPower` of Rage the same import writes there.
+See [The step and the hits of Rage](/docs/migrating-from-crazyenchantments#the-step-and-the-hits-of-rage).
+
 ## Settings that govern combat
 
 These `config.yml` keys apply to the enchantments on this page. See [config.yml](/docs/configuration/config-yml)

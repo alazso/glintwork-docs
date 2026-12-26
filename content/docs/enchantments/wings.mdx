@@ -1,6 +1,6 @@
 ---
 title: Wings
-description: How the Wings boots enchantment lets players fly in the worlds and regions listed in enchantments/wings.yml, how enemies and the border end a flight, and its options, permission, diagnostics and known limits.
+description: How the Wings boots enchantment lets players fly in the worlds and regions listed in enchantments/wings.yml, how enemies and the border end a flight, and its options, permission, diagnostics, settings from CrazyEnchantments and known limits.
 ---
 
 Wings is an enchantment for boots, with one level, that lets a player in survival or adventure mode fly in the
@@ -32,8 +32,9 @@ triggers:
 So a new install lets Wings fly in the world named `world` only, not in the Nether or the End. Edit the lists and
 run `/glintwork reload` to apply them.
 
-- `worlds` lists world names. `*` stands for any run of characters, so `['*']` is every world. Names are compared
-  without regard to case. Without a region plugin, a world list alone is enough.
+- `worlds` lists world names. `*` stands for any run of characters, so `['*']` is every world. `?` stands for exactly
+  one character, and a name may not start with `!`. Names are compared without regard to case. Without a region
+  plugin, a world list alone is enough.
 - `regions` lists WorldGuard region ids. An entry `<world>:<id>` names the region of that world only. Ids and world
   names in `regions` are compared without regard to case.
 - A wearer may fly where the world is listed or a region at that place is listed. Either is enough.
@@ -155,7 +156,7 @@ remove. It reports that it changed nothing on a check that gave and ended no fli
 
 | Option | Effect | Default | What it does |
 | --- | --- | --- | --- |
-| `worlds` | `flight` | `[]` | The worlds where the wearer may fly, by name. `*` stands for any run of characters, so `['*']` is every world. Wings ships `[world]` |
+| `worlds` | `flight` | `[]` | The worlds where the wearer may fly, by name. `*` stands for any run of characters, so `['*']` is every world. `?` stands for exactly one character, and a name may not start with `!`. Wings ships `[world]` |
 | `regions` | `flight` | `[]` | The WorldGuard regions where the wearer may fly, by id, or as `<world>:<id>` for the region of that world only, compared without regard to case |
 | `enemy-radius` | `flight` | `25` | How far from the wearer, from 0 to 64 blocks, an enemy ends the flight. `0` turns the enemy rule off |
 | `warning` | `flight` | `3s` | The time from the warning to the end of the flight, 30 seconds at most. `0s` ends it at once |
@@ -192,6 +193,37 @@ A plugin took the flight away, so flight gives none until the item that gives it
 `item off` also counts a flight that ended because the enchantment was denied, removed at a reload or stopped by
 standby.
 
+## Settings from CrazyEnchantments
+
+From Glintwork 0.6.0, `/glintwork import crazyenchantments apply` writes the Wings settings you edited under
+`Settings.EnchantmentOptions.Wings` of the CrazyEnchantments `config.yml` to the `flight` effect of
+`enchantments/wings.yml`. Glintwork 0.5.0 reports them as values to set by hand.
+
+| Key under `Wings` | Becomes |
+| --- | --- |
+| `Worlds.Whitelisted` and `Worlds.Limitless-Flight-Worlds` | `worlds`: the names of the lists you edited, together. A list left blank adds no world, so two blank lists give `worlds: []` |
+| `Regions` | `regions` |
+| `Enemy-Toggle: false` | `enemy-radius: 0` |
+| `Distance` | `enemy-radius`, a whole number from 0 to 64, unless `Enemy-Toggle` is `false` |
+| `Worlds.Blacklisted`, `Clouds`, `Members-Can-Fly`, `Owners-Can-Fly` | Nothing. Wings has no such setting |
+
+- **Over the file.** An edited value replaces what the file holds, also a list you set yourself. The other options
+  of the effect, such as `warning`, and the comments stay.
+- **Names Glintwork reads another way.** A world name with `*` or `?`, or one that starts with `!`, keeps the worlds
+  from being imported, and a region name with `:` keeps the regions from being imported. The report names them, and
+  you set the list by hand.
+- **Enemies in the listed worlds.** In CrazyEnchantments no enemy ended a flight in the worlds of
+  `Limitless-Flight-Worlds` and `Whitelisted`. In Glintwork the enemy rule holds there too, so when the import
+  writes `worlds` while `enemy-radius` is above 0, the report notes it. `enemy-radius: 0` turns the rule off
+  everywhere.
+- **Regions with the shipped world lists.** In CrazyEnchantments the wearer flew outside its regions only in the
+  worlds of those two lists. When the import writes `regions` and both lists are as CrazyEnchantments ships them, the
+  `worlds` of the file, `[world]` as shipped, still lets the wearer fly anywhere in those worlds, and the report notes
+  it. Set `worlds: []` to keep the flight to the regions.
+
+See [config.yml: enchantment options](/docs/migrating-from-crazyenchantments#configyml-enchantment-options) for the
+report lines.
+
 ## Known limits
 
 - Enemies are looked for once a second, so a wearer may fly for up to a second after an enemy comes into sight.
@@ -203,8 +235,10 @@ standby.
 - While Wings lets a player fly, that player takes no fall damage, as with any flight the server allows, also from
   a jump or a fall without flying inside the area.
 - Regions where the wearer is an owner or member do not count by themselves: list each region by id.
-- The Wings settings in the `config.yml` of CrazyEnchantments are not carried over. The import command reports them as values to set by hand in `enchantments/wings.yml`: `enemy-radius`, `regions` and `worlds`.
-  See [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
+- Glintwork 0.5.0 does not carry over the Wings settings in the `config.yml` of CrazyEnchantments: the import
+  command reports them as values to set by hand in `enchantments/wings.yml`, as `enemy-radius`, `regions` and
+  `worlds`. From 0.6.0 it carries them over, except `Worlds.Blacklisted`, `Clouds`, `Members-Can-Fly` and
+  `Owners-Can-Fly`. See [Settings from CrazyEnchantments](#settings-from-crazyenchantments).
 - A wearer held at the border is moved back, which the client may show as a small jump back.
 - Whether the wearer is in the air when a flight ends, and when the landing comes, is read from the ground state
   the client reports, which the server reads fall damage by too.

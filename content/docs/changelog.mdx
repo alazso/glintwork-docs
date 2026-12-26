@@ -27,6 +27,20 @@ See [Glintwork originals](/docs/enchantments/originals#glass-breaker) and [group
 
 See [Triggers](/docs/writing-enchantments/triggers) and [insta_break](/docs/writing-enchantments/effects#insta_break).
 
+### Enchantment options from CrazyEnchantments
+
+- The CrazyEnchantments import carries the edited options of Wings, Rage, Blast, VeinMiner and TreeFeller under `Settings.EnchantmentOptions` of its `config.yml` over to their definition files. In 0.5.0 the report names them to set by hand.
+- `Wings.Worlds.Whitelisted` and `Wings.Worlds.Limitless-Flight-Worlds` become `worlds` of `enchantments/wings.yml`: the names of the lists you edited, where a list left blank or removed adds no world. `Wings.Regions` becomes `regions`. `Wings.Enemy-Toggle: false` becomes `enemy-radius: 0`, and `Wings.Distance`, a whole number from 0 to 64, becomes `enemy-radius` while `Wings.Enemy-Toggle` is not `false`. When a world name holds `*` or `?` or starts with `!`, `worlds` is not imported, and when a region name holds `:`, `regions` is not imported. The report names them.
+- `Rage-Increase` becomes `step` of `enchantments/rage.yml` as `{base: <value>, per-level: <value>}`, unless it is below 0 or its step passes 1 at the highest level. `MaxRageLevel` becomes `hits`, counted for each level up to the `max-level` the file has once the import of `Enchantments.yml` is done, when each level gets from 1 to 10 hits and the hits are one number or change by the same whole number from level to level. `Rage-Boss-Bar: true` becomes `display: boss_bar`. `Break-Rage-On-Damage: false` is not imported.
+- `Blast-Full-Durability`, `VeinMiner-Full-Durability` or `TreeFeller-Full-Durability` set to `false` becomes `durability: once` in `enchantments/blast.yml`, `enchantments/veinminer.yml` or `enchantments/treefeller.yml`.
+- A value goes to every effect of its kind in the file, over what the file holds, and every other key and comment stays. A value equal to the default of CrazyEnchantments 2.9.0 or 2.8.1 is left alone, and a second import changes nothing. Each file an `apply` changes is first copied to `backups/import`.
+- A missing definition file is not created. A file with errors, a file without the effect and a value the import cannot write are named in the report. A file with `enabled: false` is written, with a note.
+- The report notes that the enemy rule holds in the worlds the import writes while `enemy-radius` is above 0, and that `worlds` still lets the wearer fly anywhere in the worlds it names when the import writes regions and both world lists are as CrazyEnchantments ships them.
+- `Wings.Worlds.Blacklisted`, `Wings.Clouds`, `Wings.Members-Can-Fly` and `Wings.Owners-Can-Fly` are still not imported.
+- The import also changes a value written on one line as a list or a map in brackets that holds quotes, such as `worlds: [hub, 'spawn world']`.
+
+See [config.yml: enchantment options](/docs/migrating-from-crazyenchantments#configyml-enchantment-options), [Wings](/docs/enchantments/wings#settings-from-crazyenchantments) and [Rage](/docs/enchantments/combat#rage).
+
 ## 0.5.0
 
 Dated 2026-12-25 in `CHANGELOG.md`. Every entry of this version is an addition.

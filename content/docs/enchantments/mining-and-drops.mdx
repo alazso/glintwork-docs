@@ -63,6 +63,8 @@ A run starts only from a block the player dug, and only when no plugin cancelled
 
 A plugin that changes the tool on each break, such as one that counts blocks in the lore, ends each run after one extra block. With `durability: once` in the definition, only the mined block wears the tool.
 
+**From CrazyEnchantments.** From Glintwork 0.6.0, `/glintwork import crazyenchantments apply` writes `durability: once` to each `area_break`, `vein_break` or `tree_break` effect of `blast.yml`, `veinminer.yml` or `treefeller.yml` when `Blast-Full-Durability`, `VeinMiner-Full-Durability` or `TreeFeller-Full-Durability` is `false` under `Settings.EnchantmentOptions` of the CrazyEnchantments `config.yml`. In `treefeller.yml` that is both effects. The value replaces what the file holds, and every other key stays. Glintwork 0.5.0 reports these keys as values to set by hand. See [config.yml: enchantment options](/docs/migrating-from-crazyenchantments#configyml-enchantment-options).
+
 **Blocks that stay.** These blocks are left in place, and the run goes on with the others:
 
 - a block that holds a block entity, such as a chest or a furnace,
