@@ -28,7 +28,7 @@ that type, and an item taken out goes to its `exclude`. An edited `BlockList.yml
 | --- | --- | --- |
 | `config-version` | `1` | The layout version of the file. Leave it as it is |
 | `groups` | 20 item groups | One entry for each item group. The file needs at least one |
-| `block-groups` | 9 block groups | One entry for each block group |
+| `block-groups` | 9 block groups, 10 from 0.6.0 | One entry for each block group |
 
 The id of a group is lower case letters, digits and underscores, starting with a letter.
 
@@ -112,6 +112,7 @@ shows its id. The item that stands for a group in the info menu is set in `menus
 | `farm_crops` | `wheat`, `carrots`, `potatoes`, `beetroots` and `nether_wart` | The crops Harvester breaks when grown, GreenThumb grows and Planter plants |
 | `tillable` | `grass_block` and `dirt` | The blocks Tiller turns into farmland |
 | `soil` | `farmland` and `soul_sand` | The blocks Planter plants on |
+| `glass` | `glass`, `tinted_glass`, the 16 stained glass blocks such as `white_stained_glass`, `glass_pane` and the 16 stained glass panes such as `white_stained_glass_pane`: 35 blocks. From 0.6.0 | The blocks Glass Breaker breaks at the first hit |
 
 ```yaml title="plugins/Glintwork/groups.yml"
 block-groups:
@@ -134,6 +135,9 @@ What you can change in the shipped block groups:
   they are never harvested, grown or planted, even when added.
 - `tillable`: `dirt_path` can be added. `coarse_dirt` and `rooted_dirt` turn into dirt under a hoe, so Tiller never
   tills them.
+- `glass`: more blocks can be added, and Glass Breaker then breaks them at the first hit too. A block that cannot be
+  broken, such as bedrock, and a block whose drops need another tool than the one that hits it, such as obsidian
+  hit with a stone pickaxe, still dig as usual.
 
 See [Mining and drop enchantments](/docs/enchantments/mining-and-drops) and
 [Farming enchantments](/docs/enchantments/farming) for how each enchantment uses its groups.
@@ -146,6 +150,10 @@ block group existed keeps working. The console says which ones:
 ```text
 groups.yml does not define the block groups farm_crops, soil, tillable; the plugin's defaults are used.
 ```
+
+A server that updates to 0.6.0 keeps its `groups.yml`, so Glass Breaker uses the plugin's `glass` group, and the
+console names `glass` among the block groups the file does not define. A file that has every other shipped block
+group shows `groups.yml does not define the block groups glass; the plugin's defaults are used.`
 
 To change such a group, add it to `block-groups` in your file. Item groups have no such fallback: an item group
 you remove is gone, so check the enchantment files that name it with `/glintwork validate`.

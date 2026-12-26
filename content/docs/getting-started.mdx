@@ -86,7 +86,8 @@ Glintwork runs, with 114 enchantments.
 
 The count is every enchantment file that loaded, switched off ones included: the 113 shipped enchantments and
 `example.yml`. Eight of the 113 are enchantments of Glintwork's own, the
-[Glintwork originals](/docs/enchantments/originals).
+[Glintwork originals](/docs/enchantments/originals). From 0.6.0 the count is 115, with a ninth original, Glass
+Breaker, on top.
 
 </Step>
 </Steps>
@@ -108,7 +109,7 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 | `menus/info.yml` | The layout of the enchantment info menu |
 | `menus/kits.yml` | The layout of the [kit](/docs/kits) menu and of the preview of a kit |
 | `lang/en.yml` | Messages, menu texts, enchantment names and descriptions, and the names and descriptions of kits |
-| `enchantments/<id>.yml` | One enchantment each: 113 enchantments and the commented `example.yml`, which is switched off |
+| `enchantments/<id>.yml` | One enchantment each: 113 enchantments, 114 from 0.6.0, and the commented `example.yml`, which is switched off |
 | `received-enchantments.txt` | The names of the default enchantment files this server received |
 | `kits/example.yml` | A commented example kit, which is switched off |
 | `received-kits.txt` | The names of the default kit files this server received, and of the kit files an import of CrazyEnchantments wrote or found already holding the kit |
@@ -124,6 +125,12 @@ A server that updates from 0.4.0 gets `menus/kits.yml`, `kits/example.yml`, `rec
 at the first start after the update. It keeps its `menus/info.yml`, which shows the new buttons of
 [the held item](/docs/shop/enchantment-info#the-held-item) once they are added under `buttons` and
 `/glintwork reload` runs, and the new texts are added to its `lang/en.yml`.
+
+A server that updates to 0.6.0 gets `enchantments/glass_breaker.yml` at the first start after the update, as
+[Enchantments that arrive with an update](#enchantments-that-arrive-with-an-update) describes. It keeps its
+`groups.yml`, and Glass Breaker uses the plugin's block group `glass` until that file defines one (see
+[groups.yml](/docs/configuration/groups-yml#a-block-group-the-file-leaves-out)). The new texts are added to its
+`lang/en.yml`.
 
 More entries appear later, when they are needed:
 
@@ -152,6 +159,9 @@ gets them this way:
   movement and aura, ally and Wings enchantments, and `Wrote 8 default enchantment files.` on a server that had
   the 0.3.0 snapshot. The enchantments are enabled and work on items that hold them. A file that exists is not
   replaced, and a file you delete later does not come back.
+- From 0.6.0 Glass Breaker arrives the same way. A server that had 0.4.0 or 0.5.0 gets `glass_breaker.yml` alone,
+  and the console says `Wrote 1 default enchantment file.` On a server from before 0.4.0 it is written with the
+  others, so each count above is one higher.
 - Nothing is written to your `categories.yml`. The category `glintwork` has the price and the ranges of the plugin
   until that file has a category named `glintwork`.
 - Nothing is written to your `menus/shop.yml`, so the shop does not sell the new books yet. The console says so
@@ -160,6 +170,10 @@ gets them this way:
 ```text
 New enchantments arrived in the category glintwork: blackout, blood_pact, frenzy, last_stand, lucky_catch, spiked_hook, tremor, updraft. They are enabled and work on items that hold them, and the shop does not sell them. To sell them, add glintwork with a slot and a material under categories in menus/shop.yml, such as slot: 31 and material: WRITTEN_BOOK, and run /glintwork reload. Until categories.yml has a category glintwork, its price and ranges are those of the plugin.
 ```
+
+The line names the enchantments that arrived with the update, so on a server that had 0.4.0 or 0.5.0 it names
+`glass_breaker` alone. A shop that sells `glintwork` already sells the new books at once, and the line does not
+show.
 
 To sell the books, add the entry the line names and run `/glintwork reload`:
 
@@ -192,6 +206,8 @@ Wrote the default menus/kits.yml.
 Wrote 1 default kit file.
 Loaded 1 kit.
 ```
+
+From 0.6.0 a new install writes and loads 115 enchantment files.
 
 On a later start only the two `Loaded` lines are left, such as `Loaded 114 enchantments.` and `Loaded 1 kit.`
 Each also counts the files with mistakes:

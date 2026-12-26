@@ -3,7 +3,7 @@ title: Triggers
 description: Every trigger a Glintwork enchantment file can use, its options, what it carries for conditions and effects, and the order in which effects run.
 ---
 
-A trigger is the event an entry of `triggers` answers. Glintwork has 17 triggers. Each entry names one with `trigger:` and may add `chance`, `cooldown`, `on-generated`, `conditions` and `effects`, as [Writing an enchantment](/docs/writing-enchantments) describes.
+A trigger is the event an entry of `triggers` answers. Glintwork has 17 triggers, and 18 from 0.6.0, which adds `block_damage`. Each entry names one with `trigger:` and may add `chance`, `cooldown`, `on-generated`, `conditions` and `effects`, as [Writing an enchantment](/docs/writing-enchantments) describes.
 
 ```yaml title="plugins/Glintwork/enchantments/viper.yml"
 triggers:
@@ -29,6 +29,7 @@ The holder or wearer is the entity that carries the enchanted item in a slot whe
 | `block_mined` | The holder digs a block and no plugin cancelled the break. | The block and the face the player dug |
 | `interact` | The holder uses the item on a block or in the air. | The block, when the click was on one |
 | `block_use` | The holder right-clicks a block with the item, including a block that answers the click such as a chest or a door, and no plugin denied the use. | The block and the clicked face |
+| `block_damage` | The holder starts to dig a block with the item in the main hand, and no plugin cancelled the hit. A player in creative mode, and a hit in adventure or spectator mode on a block the item may not break, start nothing. From 0.6.0. | The block |
 | `kill` | A player holder kills a living entity other than an armor stand or a mannequin. | `victim` |
 | `death` | The wearer dies. An armor stand or a mannequin starts nothing. | `attacker`, when a player killed the wearer |
 | `equip_change` | The item enters or leaves a slot it is active in. | Nothing more |
@@ -45,7 +46,7 @@ Whether mobs use enchantments on what they wear and hold is the `engine.mobs` ke
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `trigger` | required | One of the 17 triggers above. |
+| `trigger` | required | One of the triggers above. |
 | `chance` | `100` | The chance to activate, in percent, from 0 to 100. Scaled. |
 | `cooldown` | none | The time before the same player can activate the entry again. It ends when the player leaves the server. |
 | `on-generated` | `false` | Whether damage, block breaks and other events Glintwork caused activate it. |
@@ -66,6 +67,8 @@ Some plugins fire a break event of their own class, a subclass of the server's b
 `block_use` fires on every right click on a block with the item in the hand, also when the click opens or uses the clicked block itself, such as a chest, a door or a crafting table. An entry with no `block_group` condition acts there too. Its effects run before the server uses the clicked block or the item.
 
 `interact` also acts on a click in the air.
+
+`block_damage` arrives in Glintwork 0.6.0. It fires at the first hit of a player on a block, when the player starts to dig it, and only for the item in the main hand. The item is the one the server digs with, also when the player picked another hotbar slot during the swing. A hit that a plugin cancelled before Glintwork saw it starts nothing, and neither does a hit event of a plugin's own class, a subclass of the server's, which some plugins fire to test a dig. In creative mode the server breaks a block without that hit, so `block_damage` never fires there. In adventure mode it fires only on a block the `can_break` of the item lets it break. The blocks an enchantment breaks, such as the extra blocks of Blast, are not hit, so they never start `block_damage`. `insta_break` is allowed under `block_damage` only.
 
 ### Projectile triggers
 
@@ -153,9 +156,9 @@ One exception needs no key. A `damage_taken` entry whose every effect changes th
 
 ## When effects run
 
-On `melee_hit`, `damage_taken`, `projectile_launch`, `projectile_hit`, `block_break`, `block_drop`, `block_use`, `interact`, `sneak`, `move_block`, `fish`, `kill` and `death`, other plugins can still cancel the event after Glintwork has seen it. The effects of these triggers run in two parts:
+On `melee_hit`, `damage_taken`, `projectile_launch`, `projectile_hit`, `block_break`, `block_drop`, `block_use`, `block_damage`, `interact`, `sneak`, `move_block`, `fish`, `kill` and `death`, other plugins can still cancel the event after Glintwork has seen it. The effects of these triggers run in two parts:
 
-1. The effects that change the event itself run when the trigger fires: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce` and `damage_cancel` on a hit, `block_xp` on a break, `smelt_drops` and `pickup_drops` on a drop, `drop_head` and `kill_xp` on a kill. A plugin that cancels the event later undoes them with it.
+1. The effects that change the event itself run when the trigger fires: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce` and `damage_cancel` on a hit, `block_xp` on a break, `smelt_drops` and `pickup_drops` on a drop, `insta_break` on a hit on a block, `drop_head` and `kill_xp` on a kill. A plugin that cancels the event later undoes them with it.
 2. Every other effect waits until every plugin that may cancel the event has run, and runs only when the event was not cancelled.
 
 Within each part the effects run in file order. That is why `example.yml` can list `damage_reduce` anywhere among its effects: it always runs before `ignite`, `sound` and `message`.
@@ -172,6 +175,7 @@ The drops `pickup_drops` asked for go into the inventory once the drop stands.
 ### What counts as cancelled
 
 - A use on a block counts as cancelled when a plugin denied the use of the block or of the item.
+- A hit on a block counts as cancelled when a plugin cancelled the hit. The break that `insta_break` asks for comes after the hit, so a plugin that refuses that break at the server's break event leaves the hit standing.
 - A click counts as cancelled when a plugin denied the use of the item. A click in the air, which the server sends with the use of a block denied because there is no block, still starts `interact`.
 - A move counts as cancelled when a plugin cancelled it, sent it to another block or world, or teleported the player after Glintwork saw the move, as an anti-cheat plugin does when it sets a player back.
 - A sneak or a reel counts as cancelled when a plugin cancelled it.
@@ -221,6 +225,7 @@ Effects that report it:
 - `aura_potion` and `aura_fire`, when they reach no one.
 - `summon`, when no ally came.
 - `flight`, at a check where it neither gives a flight nor ends one.
+- `insta_break`, when it leaves the hit to dig as usual or the block breaks at the first hit already.
 
 ### The damage a hit lands with
 

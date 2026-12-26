@@ -71,8 +71,9 @@ Since 0.4.0 the shipped file has a fifth category button, `categories.glintwork`
 [Glintwork originals](/docs/enchantments/originals). A new install has it from the first start.
 
 An update does not write to a `menus/shop.yml` that exists. A server from before 0.4.0 receives the eight
-enchantment files, and its shop does not sell their books until the file has the entry. The console says so once,
-at the first start that finishes after the files were written (see
+enchantment files, and a server that updates to 0.6.0 receives `glass_breaker.yml`. A shop with the entry sells
+Glass Breaker at once, and the console says nothing. A shop without the entry does not sell their books until the
+file has it, and the console says so once, at the first start that finishes after the files were written (see
 [Getting started](/docs/getting-started#enchantments-that-arrive-with-an-update)). To sell them, add this under
 `categories` and run `/glintwork reload`:
 

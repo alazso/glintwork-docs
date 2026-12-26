@@ -30,6 +30,10 @@ const lang = readYaml(join(resources, 'lang', 'en.yml'));
 const groupOrder = Object.keys(readYaml(join(resources, 'groups.yml')).groups);
 const categoryOrder = Object.keys(readYaml(join(resources, 'categories.yml')).categories);
 
+// The enchantments of the definition files that the public release does not have yet, by id, with the version that
+// brings them, which marks their rows. Empty when the public release has every one.
+const arrivals = { glass_breaker: '0.6.0' };
+
 const problems = [];
 
 const enchantments = readdirSync(definitionDir)
@@ -60,14 +64,19 @@ const enchantments = readdirSync(definitionDir)
     };
   });
 
+for (const id of Object.keys(arrivals)) {
+  if (!enchantments.some((enchantment) => enchantment.id === id)) {
+    problems.push(`arrivals names ${id}, which has no definition file`);
+  }
+}
+
 if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
 
-// The enchantments that are Glintwork's own are those of this category. arrives is the version that brings them,
-// which marks their rows, or null when the public release has them.
-const originals = { category: 'glintwork', page: '/docs/enchantments/originals', arrives: null };
+// The enchantments that are Glintwork's own are those of this category.
+const originals = { category: 'glintwork', page: '/docs/enchantments/originals' };
 
 const byId = new Map(enchantments.map((enchantment) => [enchantment.id, enchantment]));
 const groupName = (id) => lang.group?.[id]?.name ?? id;
@@ -90,7 +99,7 @@ function cell(text) {
 function describe(enchantment) {
   const conflicts = enchantment.conflicts.map((id) => byId.get(id)?.name ?? id);
   const suffix = conflicts.length > 0 ? ` Conflicts with ${conflicts.join(', ')}.` : '';
-  const since = originals.arrives !== null && isOriginal(enchantment) ? ` From ${originals.arrives}.` : '';
+  const since = Object.hasOwn(arrivals, enchantment.id) ? ` From ${arrivals[enchantment.id]}.` : '';
   return cell(enchantment.description + suffix + since);
 }
 
@@ -138,13 +147,39 @@ if (own.length > 0) {
     `Of these, ${own.length} are Glintwork's own, which CrazyEnchantments does not have. They are in the category`,
     `\`${originals.category}\` and are described on [Glintwork originals](${originals.page}).`,
   );
-  if (originals.arrives !== null) {
-    ownLines.push(
-      `They arrive in Glintwork ${originals.arrives}: a server on an earlier version has the other ${enabled.length - own.length}, and each of their`,
-      `rows below ends with "From ${originals.arrives}".`,
-    );
-  }
   ownLines.push('');
+}
+
+/** The order of two versions such as 0.6.0: below 0 when a comes first. */
+function compareVersions(a, b) {
+  const left = a.split('.').map(Number);
+  const right = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const difference = (left[i] ?? 0) - (right[i] ?? 0);
+    if (difference !== 0) return difference;
+  }
+  return 0;
+}
+
+/** Names joined as in a sentence: A, B and C. */
+function sentenceList(names) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+// One paragraph for each version that brings enabled enchantments the public release does not have yet.
+const arrivalLines = [];
+for (const version of [...new Set(Object.values(arrivals))].sort(compareVersions)) {
+  const arriving = enabled.filter((enchantment) => arrivals[enchantment.id] === version).sort(byName);
+  if (arriving.length === 0) continue;
+  const earlier = enabled.filter(
+    (enchantment) => !Object.hasOwn(arrivals, enchantment.id) || compareVersions(arrivals[enchantment.id], version) < 0,
+  ).length;
+  const one = arriving.length === 1;
+  arrivalLines.push(
+    `${sentenceList(arriving.map((enchantment) => enchantment.name))} ${one ? 'arrives' : 'arrive'} in Glintwork ${version}: a server on an earlier version has the other ${earlier},`,
+    `and ${one ? 'its row' : 'each of their rows'} below ends with "From ${version}".`,
+    '',
+  );
 }
 
 const lines = [
@@ -160,6 +195,7 @@ const lines = [
   '`enchant.<id>` in `lang/en.yml`. The id is what commands such as `/glintwork add` and `/glintwork info` take.',
   '',
   ...ownLines,
+  ...arrivalLines,
   'A category is the tier a book of the enchantment is sold in, set in',
   '[categories.yml](/docs/configuration/categories-yml). An item group is a list of items in',
   '[groups.yml](/docs/configuration/groups-yml). To change an enchantment, edit its file and run',
@@ -206,10 +242,7 @@ if (disabled.length > 0) {
 }
 
 // The entry of the page on the enchantments that are Glintwork's own. None when none of them is enabled.
-const ownEntry =
-  own.length > 0
-    ? [`- [Glintwork originals](${originals.page})${originals.arrives !== null ? `, from ${originals.arrives}` : ''}`]
-    : [];
+const ownEntry = own.length > 0 ? [`- [Glintwork originals](${originals.page})`] : [];
 
 lines.push('## How groups of enchantments behave', '');
 lines.push(

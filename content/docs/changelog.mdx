@@ -3,7 +3,29 @@ title: Changelog
 description: "A summary of what changed in Glintwork, with a link to the full CHANGELOG.md on GitHub."
 ---
 
-The full changelog is [CHANGELOG.md](https://github.com/alazso/Glintwork/blob/main/CHANGELOG.md) in the plugin repository. It follows the Keep a Changelog format and lists every change with its details. This page is a summary of its three released versions: 0.5.0, 0.4.0 and 0.2.0. The Unreleased section of `CHANGELOG.md` holds nothing yet.
+The full changelog is [CHANGELOG.md](https://github.com/alazso/Glintwork/blob/main/CHANGELOG.md) in the plugin repository. It follows the Keep a Changelog format and lists every change with its details. This page is a summary of its four sections: Unreleased, and the released versions 0.5.0, 0.4.0 and 0.2.0.
+
+## Unreleased
+
+The Unreleased section of `CHANGELOG.md` holds the changes on the `main` branch since 0.5.0. They arrive in 0.6.0.
+
+### Glass Breaker
+
+- Glass Breaker, an enchantment of the category `glintwork` for pickaxes and axes, with one level. A hit on glass, stained glass, a pane of them or tinted glass breaks it at once.
+- The break goes through the server's own break event, so protection plugins decide as for any break, and a refused break leaves the glass in place, drops nothing and costs no durability.
+- The glass drops as without the enchantment: with Silk Touch it drops, without it only tinted glass drops, and the tool wears as for any break. Creative mode is left as it is, and in adventure mode a hit breaks only what the tool may break there.
+- The blocks are the new block group `glass` of `groups.yml`, 35 blocks, which can take more. A block that cannot be broken, such as bedrock, or that needs another tool for its drops, such as obsidian hit with a stone pickaxe, never breaks at once.
+- A server that updates receives `enchantments/glass_breaker.yml` once, so a deleted file stays deleted, and the plugin's `glass` group while its `groups.yml` does not define one. The shop sells it where `menus/shop.yml` sells `glintwork`.
+- New texts in `lang/en.yml` are added to an existing file.
+
+See [Glintwork originals](/docs/enchantments/originals#glass-breaker) and [groups.yml](/docs/configuration/groups-yml).
+
+### For definition files
+
+- The trigger `block_damage`, the first hit of a player on a block with the item in the main hand that no plugin cancelled.
+- The effect `insta_break`, which makes that hit break a block of a block group at once.
+
+See [Triggers](/docs/writing-enchantments/triggers) and [insta_break](/docs/writing-enchantments/effects#insta_break).
 
 ## 0.5.0
 

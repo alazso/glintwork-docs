@@ -31,6 +31,7 @@ respected without a hook of its own.
 | Sets another entity on fire | The rules below, then the server's own fire event from the player, which protection plugins can cancel |
 | Gives a harmful potion effect, removes a helpful one, pushes, pulls or launches another entity | The rules below. The server has no event for these |
 | Breaks a block | Only for a player. WorldGuard is asked whether the player may build there, then the server's break event fires |
+| Makes the hit of a player break the block hit at once (`insta_break`, from 0.6.0) | Glintwork breaks nothing itself and asks no plugin. The server breaks the block as any break of the player, through its own break event, which protection plugins can cancel |
 | Places or changes a block | WorldGuard is asked whether the player may build there, then the server's event for the change fires: a place event, or a grow event for a crop that grows |
 | Calls an ally | WorldGuard is asked whether the player may build at the spot, then the server's spawn event fires. A refused spot is skipped for the next |
 | Lets a player fly (Wings) | The worlds and WorldGuard regions the enchantment lists (see [Wings](/docs/enchantments/wings)) |

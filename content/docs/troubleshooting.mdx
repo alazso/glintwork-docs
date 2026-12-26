@@ -275,7 +275,7 @@ The errors are in the console, in the form `/glintwork validate` shows them. The
 Loaded 114 enchantments; 1 file has errors and keeps what was in effect before.
 ```
 
-The number is that of the enchantments in effect. A server with every shipped file has 114.
+The number is that of the enchantments in effect. A server with every shipped file has 114, and 115 from 0.6.0.
 
 ### An invalid file keeps the last working version
 
@@ -394,7 +394,7 @@ Glintwork runs, with 114 enchantments.
 Glintwork stands by because CrazyEnchantments is on this server: no enchantment runs and no item is changed. Remove CrazyEnchantments and restart the server to run Glintwork.
 ```
 
-The count is the number of enchantments in effect, the switched-off ones included. A server with every shipped file has 114.
+The count is the number of enchantments in effect, the switched-off ones included. A server with every shipped file has 114, and 115 from 0.6.0.
 
 Glintwork stands by when it finds the plugin CrazyEnchantments on the server, at its own start or when that plugin is enabled later. Both plugins would otherwise act on the same items. On standby:
 
@@ -712,7 +712,7 @@ When a save fails later, the console says `Kit cooldowns could not be saved: <re
 
 ### The shop does not sell the new enchantments after an update
 
-Since 0.4.0 Glintwork ships eight enchantments of its own in the category `glintwork` (see [Glintwork originals](/docs/enchantments/originals)). An update writes their files and leaves your `menus/shop.yml` as it is, so the shop has no button for that category. The enchantments are enabled and work on items that hold them. The console says so once, at the first start that finishes after the files were written:
+Since 0.4.0 Glintwork ships eight enchantments of its own in the category `glintwork`, and from 0.6.0 a ninth, Glass Breaker (see [Glintwork originals](/docs/enchantments/originals)). An update writes their files and leaves your `menus/shop.yml` as it is, so the shop has no button for that category. The enchantments are enabled and work on items that hold them. The console says so once, at the first start that finishes after the files were written:
 
 ```text
 New enchantments arrived in the category glintwork: blackout, blood_pact, frenzy, last_stand, lucky_catch, spiked_hook, tremor, updraft. They are enabled and work on items that hold them, and the shop does not sell them. To sell them, add glintwork with a slot and a material under categories in menus/shop.yml, such as slot: 31 and material: WRITTEN_BOOK, and run /glintwork reload. Until categories.yml has a category glintwork, its price and ranges are those of the plugin.
@@ -728,6 +728,8 @@ categories:
 ```
 
 Then run `/glintwork reload`. The button shows at once, with no restart. Use another slot when a button of yours holds slot 31: each button needs its own slot.
+
+The line names the enchantments that arrived with the update: on a server that had 0.4.0 or 0.5.0, the update to 0.6.0 names `glass_breaker` alone. A shop that has the `glintwork` button already sells Glass Breaker at once, and the line does not show.
 
 `/glintwork validate` does not point at the missing entry, since a `menus/shop.yml` may leave this category out. See [The glintwork button after an update](/docs/configuration/menus#the-glintwork-button-after-an-update).
 

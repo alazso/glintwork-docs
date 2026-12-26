@@ -3,7 +3,7 @@ title: Effects and targets
 description: Every passive type, effect type and target a Glintwork enchantment file can use, with all options, defaults, ranges and the triggers each effect is allowed under.
 ---
 
-An effect is something a trigger entry does. Glintwork has 47 effect types, 2 passive types and 3 targets. This page lists every one with its options.
+An effect is something a trigger entry does. Glintwork has 47 effect types, and 48 from 0.6.0, which adds `insta_break`. It also has 2 passive types and 3 targets. This page lists every one with its options.
 
 ```yaml title="plugins/Glintwork/enchantments/example.yml"
 effects:
@@ -372,7 +372,7 @@ It spares the same entities around the centre as `area_damage`. The entity a hit
 
 ## Mining effects
 
-`area_break`, `vein_break`, `tree_break` and `crop_break` break more blocks when the player digs one. They share these rules:
+`area_break`, `vein_break`, `tree_break` and `crop_break` break more blocks when the player digs one. `insta_break`, from 0.6.0, makes a hit break the block hit at once and has rules of its own, [below](#insta_break). The other four share these rules:
 
 - They are allowed under `block_mined` only.
 - They act only for a player with the tool in the main hand, and never on a break an enchantment caused.
@@ -465,6 +465,40 @@ effects:
   - type: crop_break
     blocks: farm_crops
     radius: 1
+```
+
+### insta_break
+
+Makes the first hit of the holder on a block of the block group break it at once. It arrives in Glintwork 0.6.0 and is allowed under `block_damage` only. It works only for a player with the tool in the main hand, and never on an event an enchantment caused.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `blocks` | required | The block group whose blocks break at the first hit. The block hit must be in it. |
+
+The server then breaks the block as it breaks any block that breaks at the first hit: through its own break event, so protection plugins decide as for any break. A break a plugin refuses leaves the block in place, drops nothing and does not wear the tool. A break that goes through drops what the block drops for that tool, Silk Touch included, and wears the tool as a vanilla break. `insta_break` itself breaks, drops and wears nothing and reads only the block hit, so it takes nothing from `engine.budget.blocks`.
+
+The block group is read at each hit, so a reload applies at the next one. Pair the effect with a `block_group` condition on the same group, so the entry does nothing else on other blocks.
+
+The hit digs as usual, with one of these notes in `/glintwork explain`, when:
+
+| Case | Note |
+| --- | --- |
+| The block is not in the group | `<block> is not in the block group <group>, so the hit digs as usual.` |
+| The server breaks the block at the first hit already | `<block> breaks at the first hit already.` |
+| The block cannot be broken, such as bedrock | `<block> cannot be broken, so the hit digs as usual.` |
+| The tool does not get the drops of the block, such as obsidian hit with a stone pickaxe | `The tool cannot harvest <block>, so the hit digs as usual.` |
+| The block cannot be read on the thread of the hit, as on Folia when another thread runs that part of the world | `The hit block cannot be read on this thread, so the hit digs as usual.` |
+| The block group no longer exists after a reload | `The block group <group> no longer exists, so the hit digs as usual.` |
+
+A hit that breaks the block notes `<block> breaks at the first hit, if the server's break event lets it.`
+
+```yaml title="plugins/Glintwork/enchantments/glass_breaker.yml"
+triggers:
+  - trigger: block_damage
+    conditions:
+      - {type: block_group, groups: [glass]}
+    effects:
+      - {type: insta_break, blocks: glass}
 ```
 
 ## Farming effects
@@ -886,6 +920,7 @@ An effect placed under a trigger it is not allowed under is an error: the file i
 | Effect | Allowed under |
 | --- | --- |
 | `area_break`, `vein_break`, `tree_break`, `crop_break` | `block_mined` |
+| `insta_break` | `block_damage` |
 | `soil_till`, `seed_plant`, `crop_grow` | `block_use` |
 | `smelt_drops`, `pickup_drops` | `block_drop` |
 | `block_xp` | `block_break` |
@@ -903,8 +938,8 @@ Loading under any trigger does not mean an effect does something under every tri
 
 These effects never run on an event an enchantment caused. A trigger entry that holds one of them and sets `on-generated: true` is an error:
 
-`area_damage`, `area_push`, `area_break`, `vein_break`, `tree_break`, `crop_break`, `soil_till`, `seed_plant`, `crop_grow`, `multi_arrow`, `cobweb`, `disarm`, `hotbar_shuffle`, `armor_wear`, `xp_steal`, `rage`, `aura_potion`, `aura_fire`, `summon`, `flight`.
+`area_damage`, `area_push`, `area_break`, `vein_break`, `tree_break`, `crop_break`, `insta_break`, `soil_till`, `seed_plant`, `crop_grow`, `multi_arrow`, `cobweb`, `disarm`, `hotbar_shuffle`, `armor_wear`, `xp_steal`, `rage`, `aura_potion`, `aura_fire`, `summon`, `flight`.
 
 ### Effects that change the event
 
-These effects run when the trigger fires, before the others, and a plugin that cancels the event later undoes them: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce`, `damage_cancel`, `block_xp`, `smelt_drops`, `pickup_drops`, `drop_head`, `kill_xp`. On a hit, `area_damage` and `rage` also change the hit at that point. Every other effect waits until the event stands. See [When effects run](/docs/writing-enchantments/triggers#when-effects-run).
+These effects run when the trigger fires, before the others, and a plugin that cancels the event later undoes them: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce`, `damage_cancel`, `block_xp`, `smelt_drops`, `pickup_drops`, `insta_break`, `drop_head`, `kill_xp`. On a hit, `area_damage` and `rage` also change the hit at that point. Every other effect waits until the event stands. See [When effects run](/docs/writing-enchantments/triggers#when-effects-run).

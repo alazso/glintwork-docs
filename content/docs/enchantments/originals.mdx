@@ -1,11 +1,12 @@
 ---
 title: Glintwork originals
-description: What the eight enchantments that are Glintwork's own do at each level, from Last Stand and Blood Pact to Lucky Catch and Spiked Hook, whom they spare, how their books are sold and their known limits.
+description: What the enchantments that are Glintwork's own do at each level, from Last Stand and Blood Pact to Spiked Hook and Glass Breaker, whom they spare, how their books are sold and their known limits.
 ---
 
-Glintwork ships eight enchantments of its own, which CrazyEnchantments does not have. They are in a
-category of their own, `glintwork`. A server that updates from a version before 0.4.0 gets their files at the
-first start, and its shop sells their books once it has a button for the category: see
+Glintwork ships eight enchantments of its own, which CrazyEnchantments does not have. A ninth, Glass Breaker,
+arrives in Glintwork 0.6.0. They are in a category of their own, `glintwork`. A server that updates gets each file
+it has not received yet at the first start: the eight with an update from a version before 0.4.0, and Glass
+Breaker with the update to 0.6.0. Its shop sells their books once it has a button for the category: see
 [How they are sold](#how-they-are-sold).
 
 | Enchantment | File | Goes on | Highest level | Chance | What it does |
@@ -18,6 +19,7 @@ first start, and its shop sells their books once it has a button for the categor
 | Updraft | `updraft.yml` | crossbow, trident | III | 10% at level I, 5 more with each level | An arrow or trident gives who it hits Levitation II |
 | Lucky Catch | `lucky_catch.yml` | fishing rod, in either hand | III | always, at most once every 2 minutes | Reeling in gives the holder Luck for 30 seconds |
 | Spiked Hook | `spiked_hook.yml` | fishing rod, in either hand | III | always | Reeling in a mob or a player the hook caught poisons it |
+| Glass Breaker | `glass_breaker.yml` | pickaxe, axe | I | always | From 0.6.0. The first hit on glass, tinted glass, stained glass or a pane of them breaks it at once |
 
 The file name without `.yml` is the id that commands take, as in `/glintwork add tremor 3`. Every number on this
 page is the shipped value of the file in `plugins/Glintwork/enchantments`. Edit the file and run
@@ -26,22 +28,30 @@ see [Protection plugins, friends and metrics](/docs/configuration/protection-and
 
 ## How they are sold
 
-All eight are offered in the category `glintwork` and in no other. As shipped, a book of that category costs 60 XP
+Each of them is offered in the category `glintwork` and in no other. As shipped, a book of that category costs 60 XP
 levels, as a `legendary` book does, with a success of 25 to 50 percent and a destroy of 15 to 35 percent. Its level
-is 1 to 3 and never above the highest level of its enchantment, so a Frenzy book is level I or II. The category
+is 1 to 3 and never above the highest level of its enchantment, so a Frenzy book is level I or II and a Glass
+Breaker book is always level I. The category
 has rarity 4 and the color green, and the shop sells no lost book of it. Its button in the shop is a written book
 on slot 31 of `menus/shop.yml`, and its name, `Glintwork`, is `category.glintwork.name` in the language file. See
 [categories.yml](/docs/configuration/categories-yml) for the keys of a category and
 [Menus](/docs/configuration/menus) for the button.
 
-A new install has the category, the button and the eight files from the first start. A server that updates
-receives the eight files once, enabled, so the enchantments work on items that hold them. Its `categories.yml` and
-its `menus/shop.yml` are not written:
+A new install has the category, the button and the files from the first start. A server that updates receives
+each file once, enabled, so the enchantments work on items that hold them: the eight with an update from a version
+before 0.4.0, and `glass_breaker.yml` with the update to 0.6.0. Each file it receives is listed in
+`received-enchantments.txt`. Its `categories.yml` and its `menus/shop.yml` are not written:
 
 - The category has the numbers of the plugin until `categories.yml` has a category named `glintwork`.
 - The shop does not sell the books until `menus/shop.yml` has `glintwork` with a slot and a material under
-  `categories` and `/glintwork reload` runs.
-- The log says so once, at the first start that finishes after the files were written.
+  `categories` and `/glintwork reload` runs. A shop that sells `glintwork` already sells Glass Breaker from the
+  first start on 0.6.0.
+- The log says so once, at the first start that finishes after the files were written. It says nothing when the
+  shop sells `glintwork` already.
+
+The update to 0.6.0 does not write to `groups.yml` either. Glass Breaker uses the plugin's block group `glass`
+until the file defines one (see [groups.yml](/docs/configuration/groups-yml#a-block-group-the-file-leaves-out)).
+The name and the description of Glass Breaker are added to an existing `lang/en.yml`.
 
 [Getting started](/docs/getting-started) has the log line and the entry to add.
 
@@ -166,10 +176,31 @@ level II and 5 at level III. Poison never kills.
 - A reel that caught no mob and no player does nothing.
 - A rod in either hand counts, whichever of the two is cast.
 
+### Glass Breaker
+
+Glass Breaker arrives in Glintwork 0.6.0. On a pickaxe or an axe, the first hit on a block of the block group
+`glass` breaks it at once, as a block that breaks at the first hit by itself. Glass Breaker has one level. As
+shipped, `glass` holds 35 blocks: glass, tinted glass, the 16 stained glass blocks, the glass pane and the 16
+stained glass panes.
+
+- **The break is the server's own.** The hit makes the server break the glass through its own break event, so
+  protection plugins decide as for any break. Where a claim or a region refuses the break, the glass stays, drops
+  nothing and the tool takes no wear.
+- **Drops and wear as without the enchantment.** With Silk Touch on the tool, glass, stained glass and their panes
+  drop themselves. Without it, only tinted glass drops. The tool wears as for any break of the block.
+- **Creative and adventure mode.** In creative mode Glass Breaker changes nothing. In adventure mode a hit breaks
+  only a block the `can_break` of the tool allows there.
+- **The main hand.** Glass Breaker counts only for a player, with the tool in the main hand.
+- **Only the block hit.** Glass Breaker breaks no block around the one hit. Glass is in no other shipped block
+  group, so Blast, VeinMiner and TreeFeller on the same tool break nothing more around it.
+- **More blocks.** A block added to `glass` in `groups.yml` breaks at the first hit too, after `/glintwork reload`.
+  A block that cannot be broken, such as bedrock, and a block whose drops need another tool than the one that hits
+  it, such as obsidian hit with a stone pickaxe, still dig as usual.
+
 ## Their files
 
-Each of the eight is a normal file in `plugins/Glintwork/enchantments`, with a comment at its top that states
-what it does. Edit it, switch it off or delete it like any other:
+Each of them is a normal file in `plugins/Glintwork/enchantments`, with a comment at its top that states what it
+does. Edit it, switch it off or delete it like any other:
 
 - Change a number and run `/glintwork reload`. [Writing an enchantment](/docs/writing-enchantments) describes the
   format.
@@ -229,12 +260,35 @@ triggers:
 Lucky Catch and Spiked Hook hold the line `slots: [main_hand, off_hand]`, which makes a rod count in either hand.
 Without that line an enchantment on a fishing rod counts in the main hand only.
 
+Glass Breaker, from 0.6.0, is one entry of the trigger [block_damage](/docs/writing-enchantments/triggers#block-triggers),
+the first hit on a block, with a `block_group` condition and the [insta_break](/docs/writing-enchantments/effects#insta_break)
+effect. To use another block group, change both `blocks` and the `groups` of the condition. This is the whole file:
+
+```yaml title="plugins/Glintwork/enchantments/glass_breaker.yml"
+# The first hit of the pickaxe or axe on glass, stained glass, a pane of them or tinted glass breaks it at once.
+# The break goes through the server's own break event, so where a protection plugin refuses it, the glass stays,
+# drops nothing and costs no durability. The glass drops as it would without the enchantment: with Silk Touch on
+# the tool it drops, without it only tinted glass drops, and the tool wears as for any break. In creative mode
+# nothing changes, and in adventure mode a hit breaks only what the tool may break there. To use another block
+# group, change both blocks and the groups of the block_group condition.
+config-version: 1
+max-level: 1
+groups: [pickaxe, axe]
+categories: [glintwork]
+triggers:
+  - trigger: block_damage
+    conditions:
+      - {type: block_group, groups: [glass]}
+    effects:
+      - {type: insta_break, blocks: glass}
+```
+
 ## Settings in config.yml
 
 | Key | Default | What it does |
 | --- | --- | --- |
 | `engine.budget.targets` | `16` | The most entities one activation reaches beyond the one it hit. Every entity Tremor reaches around its victim takes one |
-| `engine.mobs` | `true` | Whether mobs use the enchantments on what they wear and hold. Lucky Catch and Spiked Hook need a player either way |
+| `engine.mobs` | `true` | Whether mobs use the enchantments on what they wear and hold. Lucky Catch, Spiked Hook and Glass Breaker need a player either way |
 | `relations.scoreboard-teams` | `friendly-fire-off` | Who counts as a friend: `friendly-fire-off`, `all` or `off`. Tremor spares friends around its victim, and Spiked Hook spares a friend the hook caught |
 
 A change to `config.yml` applies after `/glintwork reload`. See [config.yml](/docs/configuration/config-yml) for
@@ -256,9 +310,13 @@ with the reason an attempt did nothing (see [Troubleshooting](/docs/troubleshoot
 | Blackout, a hit on a mob | `condition` | `target_type` |
 | Tremor, a fall under 3 blocks | `condition` | `fallen` |
 | Lucky Catch, a reel a plugin cancelled | `cancelled` | `the reel was cancelled` |
+| Glass Breaker, a hit on a block outside the group `glass` | `condition` | `block_group` |
+| Glass Breaker, a hit on glass the server breaks at the first hit already | `unchanged` | `<block> breaks at the first hit already.` |
 
-Frenzy shows two attempts for each hit, one for each of its trigger entries. The notes of an attempt include lines
-such as these:
+Frenzy shows two attempts for each hit, one for each of its trigger entries. Glass Breaker shows no attempt for a
+hit in creative mode, or in adventure mode on a block the tool may not break. A hit of Glass Breaker on glass shows
+as `fired` also where a protection plugin then refuses the break, because the server's break event decides after
+the hit. The notes of an attempt include lines such as these:
 
 ```text
 No entity within 3 blocks of the victim was reached besides the one struck.
@@ -267,6 +325,8 @@ The entity struck is not one area_damage reaches with foes: hostile, so it took 
 Protection stopped area_damage on 1 of 3 entities near the victim; the first: <reason>.
 Protection stopped potion on the victim: they are friends.
 The budget of targets or blocks ran out, so the effect stopped early.
+glass_pane breaks at the first hit, if the server's break event lets it.
+The tool cannot harvest obsidian, so the hit digs as usual.
 ```
 
 ## Known limits
@@ -285,3 +345,6 @@ The budget of targets or blocks ran out, so the effect stopped early.
 - Frenzy counts any hit that stands, also one on an armor stand or an animal, so a player can keep Haste up
   without a fight.
 - Blackout does nothing to mobs.
+- Glass Breaker breaks every block of `glass` it hits at once, also a pane hit by mistake, wherever the player may
+  break it. Without Silk Touch, the glass, stained glass and panes it breaks drop nothing, as without the
+  enchantment. Tinted glass drops itself.
