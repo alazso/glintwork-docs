@@ -1,13 +1,13 @@
 ---
 title: Glintwork originals
-description: What the enchantments that are Glintwork's own do at each level, from Last Stand and Blood Pact to Spiked Hook and Glass Breaker, whom they spare, how their books are sold and their known limits.
+description: What the enchantments that are Glintwork's own do at each level, from Last Stand and Blood Pact to Double Catch and Allure, whom they spare, how their books are sold and their known limits.
 ---
 
-Glintwork ships eight enchantments of its own, which CrazyEnchantments does not have. A ninth, Glass Breaker,
-arrives in Glintwork 0.6.0. They are in a category of their own, `glintwork`. A server that updates gets each file
-it has not received yet at the first start: the eight with an update from a version before 0.4.0, and Glass
-Breaker with the update to 0.6.0. Its shop sells their books once it has a button for the category: see
-[How they are sold](#how-they-are-sold).
+Glintwork ships eight enchantments of its own, which CrazyEnchantments does not have. Five more arrive in
+Glintwork 0.6.0: Glass Breaker, Double Catch, Ender Bane, Nether Bane and Allure. They are in a category of their
+own, `glintwork`. A server that updates gets each file it has not received yet at the first start: the eight with
+an update from a version before 0.4.0, and the five with the update to 0.6.0. Its shop sells their books once it
+has a button for the category: see [How they are sold](#how-they-are-sold).
 
 | Enchantment | File | Goes on | Highest level | Chance | What it does |
 | --- | --- | --- | --- | --- | --- |
@@ -20,6 +20,10 @@ Breaker with the update to 0.6.0. Its shop sells their books once it has a butto
 | Lucky Catch | `lucky_catch.yml` | fishing rod, in either hand | III | always, at most once every 2 minutes | Reeling in gives the holder Luck for 30 seconds |
 | Spiked Hook | `spiked_hook.yml` | fishing rod, in either hand | III | always | Reeling in a mob or a player the hook caught poisons it |
 | Glass Breaker | `glass_breaker.yml` | pickaxe, axe | I | always | From 0.6.0. The first hit on glass, tinted glass, stained glass or a pane of them breaks it at once |
+| Double Catch | `double_catch.yml` | fishing rod, in either hand | III | 10% at level I, 10 more with each level | From 0.6.0. A fish caught from the water comes up as two |
+| Ender Bane | `ender_bane.yml` | sword, axe | III | always | From 0.6.0. A hit on a mob of the End deals 20% more damage, 20 more with each level |
+| Nether Bane | `nether_bane.yml` | sword, axe | III | always | From 0.6.0. A hit on a mob of the Nether deals 20% more damage, 20 more with each level |
+| Allure | `allure.yml` | sword, axe | III | 25% at level I, 10 more with each level | From 0.6.0. A hit on a mob pulls it toward the attacker instead of pushing it away |
 
 The file name without `.yml` is the id that commands take, as in `/glintwork add tremor 3`. Every number on this
 page is the shipped value of the file in `plugins/Glintwork/enchantments`. Edit the file and run
@@ -39,19 +43,23 @@ on slot 31 of `menus/shop.yml`, and its name, `Glintwork`, is `category.glintwor
 
 A new install has the category, the button and the files from the first start. A server that updates receives
 each file once, enabled, so the enchantments work on items that hold them: the eight with an update from a version
-before 0.4.0, and `glass_breaker.yml` with the update to 0.6.0. Each file it receives is listed in
-`received-enchantments.txt`. Its `categories.yml` and its `menus/shop.yml` are not written:
+before 0.4.0, and `glass_breaker.yml`, `double_catch.yml`, `ender_bane.yml`, `nether_bane.yml` and `allure.yml`
+with the update to 0.6.0. Each file it receives is listed in `received-enchantments.txt`. Its `categories.yml` and
+its `menus/shop.yml` are not written:
 
 - The category has the numbers of the plugin until `categories.yml` has a category named `glintwork`.
 - The shop does not sell the books until `menus/shop.yml` has `glintwork` with a slot and a material under
-  `categories` and `/glintwork reload` runs. A shop that sells `glintwork` already sells Glass Breaker from the
-  first start on 0.6.0.
+  `categories` and `/glintwork reload` runs. A shop that sells `glintwork` already sells the five from the first
+  start on 0.6.0.
 - The log says so once, at the first start that finishes after the files were written. It says nothing when the
   shop sells `glintwork` already.
 
 The update to 0.6.0 does not write to `groups.yml` either. Glass Breaker uses the plugin's block group `glass`
-until the file defines one (see [groups.yml](/docs/configuration/groups-yml#a-block-group-the-file-leaves-out)).
-The name and the description of Glass Breaker are added to an existing `lang/en.yml`.
+until the file defines one (see [groups.yml](/docs/configuration/groups-yml#a-block-group-the-file-leaves-out)),
+and Ender Bane, Nether Bane and Allure use the plugin's entity groups `end_mobs`, `nether_mobs` and
+`allure_spared` until the file defines them (see
+[groups.yml](/docs/configuration/groups-yml#an-entity-group-the-file-leaves-out)). The names and the descriptions
+of the five are added to an existing `lang/en.yml`.
 
 [Getting started](/docs/getting-started) has the log line and the entry to add.
 
@@ -197,6 +205,65 @@ stained glass panes.
   A block that cannot be broken, such as bedrock, and a block whose drops need another tool than the one that hits
   it, such as obsidian hit with a stone pickaxe, still dig as usual.
 
+### Double Catch
+
+Double Catch arrives in Glintwork 0.6.0. On a fishing rod, a cod, salmon, pufferfish or tropical fish caught from
+the water may come up as two. The chance is 10% at level I, 20% at level II and 30% at level III.
+
+- **Only a plain fish from the water.** Treasure and junk never come up twice, and neither does a fish with a name,
+  enchantments or another plugin's data. An item on the ground that the hook pulls in never comes up twice either.
+- **The second fish is part of the caught item.** The catch comes up as one item of two fish, so the experience of
+  the catch and the wear of the rod stay as they are.
+- **A cancelled reel brings up neither.** A reel that a plugin cancels brings up no item, so both fish are lost
+  with it.
+- **Two at most.** A catch comes up as two once, also when two rods with Double Catch are held, one in each hand.
+- A rod in either hand counts, whichever of the two is cast.
+- **Other items.** The items that may come up as two are the `items` of the `double_catch` effect in the file. An
+  item added there still comes up as one when it has a name, enchantments or other data, or when it does not
+  stack, such as a saddle.
+
+### Ender Bane and Nether Bane
+
+Ender Bane and Nether Bane arrive in Glintwork 0.6.0. On a sword or an axe, a hit on a mob of their group deals 20%
+more damage at level I, 40% more at level II and 60% more at level III.
+
+- **Ender Bane** counts the entity group `end_mobs` of `groups.yml`: endermen, endermites, shulkers and the Ender
+  Dragon.
+- **Nether Bane** counts the entity group `nether_mobs`: blazes, ghasts, magma cubes, piglins, piglin brutes,
+  zombified piglins, hoglins, zoglins and wither skeletons. Striders and happy ghasts, which players ride, and the
+  Wither, which players build, are not in it and can be added.
+- **By type, wherever the mob is.** An enderman in the Overworld counts for Ender Bane as one in the End does.
+- **The share is of the whole hit**, Sharpness, Smite, a critical hit and a charged swing included. Ender Bane can
+  sit beside Sharpness on one sword, which Smite cannot. Other enchantments that multiply the hit multiply with it,
+  so a hit that DoubleDamage doubles deals 3.2 times its damage with Ender Bane III.
+- **The Ender Dragon.** A hit on the body of the dragon, which the dragon takes reduced, gains the same share of
+  what is left.
+- **Only the mob a swing hits.** The mobs its sweep reaches take their usual damage, and the damage of an arrow, a
+  thrown trident or Thorns is not raised.
+- **The main hand.** A sword or an axe in the off hand adds nothing.
+- A hit on a player, and on any mob outside the group, is not changed.
+
+### Allure
+
+Allure arrives in Glintwork 0.6.0. On a sword or an axe, a hit on a mob may pull it toward the attacker instead of
+pushing it away. The chance is 25% at level I, 35% at level II and 45% at level III. The pull is as strong at every
+level.
+
+- **The pull replaces the push of the hit.** It is set on the tick after the hit, over any push the hit gave,
+  Knockback included, and keeps the upward speed the mob has, so the mob moves toward where the attacker stood. A
+  mob hit from close by can land beside or behind the attacker.
+- **Once the hit stands.** A hit that a plugin or a region cancels pulls nothing. The mob a hit struck is always
+  reached, so no protection plugin is asked about the pull.
+- **Only the mob a swing hits** is pulled, not those its sweep reaches. The main hand counts, as for the banes.
+- **Who is never pulled.** The entity group `allure_spared` of `groups.yml`: players, armor stands, mannequins,
+  villagers, the Ender Dragon, the Wither, wardens, iron golems and shulkers. A hit on one of them keeps its usual
+  knockback. Take `player` out of the group to let Allure pull players, and the mounts they ride, in a fight.
+- **Mounts.** A mount that an entity of `allure_spared` rides is spared too, such as a horse, a camel or a happy ghast
+  with a player on it. A mount that only a mob rides, such as the horse of a skeleton, is pulled.
+- **Vehicles.** A mob riding a boat or a minecart stays in it.
+- **Gaps.** A pulled mob passes a gap it fits through, so a baby zombie can be pulled out through the slot of a kill
+  chamber.
+
 ## Their files
 
 Each of them is a normal file in `plugins/Glintwork/enchantments`, with a comment at its top that states what it
@@ -257,8 +324,8 @@ triggers:
       - {type: mark, name: frenzy, duration: 3s}
 ```
 
-Lucky Catch and Spiked Hook hold the line `slots: [main_hand, off_hand]`, which makes a rod count in either hand.
-Without that line an enchantment on a fishing rod counts in the main hand only.
+Lucky Catch and Spiked Hook, and from 0.6.0 Double Catch, hold the line `slots: [main_hand, off_hand]`, which
+makes a rod count in either hand. Without that line an enchantment on a fishing rod counts in the main hand only.
 
 Glass Breaker, from 0.6.0, is one entry of the trigger [block_damage](/docs/writing-enchantments/triggers#block-triggers),
 the first hit on a block, with a `block_group` condition and the [insta_break](/docs/writing-enchantments/effects#insta_break)
@@ -283,12 +350,59 @@ triggers:
       - {type: insta_break, blocks: glass}
 ```
 
+Double Catch, from 0.6.0, is one entry of the trigger `fish` with the
+[double_catch](/docs/writing-enchantments/effects#double_catch) effect. Its `items` lists what may come up as two:
+
+```yaml title="plugins/Glintwork/enchantments/double_catch.yml"
+triggers:
+  - trigger: fish
+    chance: {base: 10, per-level: 10}
+    effects:
+      - {type: double_catch, items: [cod, salmon, pufferfish, tropical_fish]}
+```
+
+Ender Bane and Nether Bane, from 0.6.0, are one `melee_hit` entry each, with an
+[entity_group](/docs/writing-enchantments/conditions#entity_group) condition and the `damage_multiply` effect. To
+count other mobs, change the entity group in `groups.yml` or the `groups` of the condition. This is the whole file of
+Ender Bane:
+
+```yaml title="plugins/Glintwork/enchantments/ender_bane.yml"
+# A hit on a mob of the End deals 20% more damage, 20% more with each level. The mobs are the entity group end_mobs
+# of groups.yml: endermen, endermites, shulkers and the Ender Dragon, each by its type wherever it is. The share is of
+# the whole hit, so it grows with Sharpness, a critical hit and a charged swing, and the enchantment can sit beside
+# Sharpness, which Smite cannot. A hit on the body of the dragon, which the dragon takes reduced, gains the same share
+# of what is left. Only the mob a swing hits counts, not those its sweep reaches, and a hit on a player is not changed.
+config-version: 1
+max-level: 3
+groups: [sword, axe]
+categories: [glintwork]
+triggers:
+  - trigger: melee_hit
+    conditions:
+      - {type: entity_group, groups: [end_mobs]}
+    effects:
+      - {type: damage_multiply, factor: {base: 1.2, per-level: 0.2}}
+```
+
+Allure, from 0.6.0, is one `melee_hit` entry with a chance, an `entity_group` condition that holds outside
+`allure_spared` and for no mount one of them rides, and the [pull](/docs/writing-enchantments/effects#pull) effect:
+
+```yaml title="plugins/Glintwork/enchantments/allure.yml"
+triggers:
+  - trigger: melee_hit
+    chance: {base: 25, per-level: 10}
+    conditions:
+      - {type: entity_group, groups: [allure_spared], outside: true, riders: true}
+    effects:
+      - {type: pull, power: 0.3}
+```
+
 ## Settings in config.yml
 
 | Key | Default | What it does |
 | --- | --- | --- |
 | `engine.budget.targets` | `16` | The most entities one activation reaches beyond the one it hit. Every entity Tremor reaches around its victim takes one |
-| `engine.mobs` | `true` | Whether mobs use the enchantments on what they wear and hold. Lucky Catch, Spiked Hook and Glass Breaker need a player either way |
+| `engine.mobs` | `true` | Whether mobs use the enchantments on what they wear and hold. Lucky Catch, Spiked Hook, Glass Breaker and Double Catch need a player either way |
 | `relations.scoreboard-teams` | `friendly-fire-off` | Who counts as a friend: `friendly-fire-off`, `all` or `off`. Tremor spares friends around its victim, and Spiked Hook spares a friend the hook caught |
 
 A change to `config.yml` applies after `/glintwork reload`. See [config.yml](/docs/configuration/config-yml) for
@@ -312,11 +426,18 @@ with the reason an attempt did nothing (see [Troubleshooting](/docs/troubleshoot
 | Lucky Catch, a reel a plugin cancelled | `cancelled` | `the reel was cancelled` |
 | Glass Breaker, a hit on a block outside the group `glass` | `condition` | `block_group` |
 | Glass Breaker, a hit on glass the server breaks at the first hit already | `unchanged` | `<block> breaks at the first hit already.` |
+| Ender Bane or Nether Bane, a hit on a player or on a mob outside its group | `condition` | `entity_group` |
+| Allure, a hit on an entity of `allure_spared` or on a mount one of them rides | `condition` | `entity_group` |
+| Allure or a bane, a hit a plugin cancelled | `cancelled` | `the hit was cancelled` |
+| Double Catch, a reel with no catch from the water, such as a hooked mob | `unchanged` | `Only a catch from the water comes up as two, and this reel brought up none.` |
+| Double Catch, a catch that is not one of its items, such as treasure | `unchanged` | `The caught <item> is not one of the items of double_catch.` |
+| Double Catch, a fish with a name, enchantments or other data | `unchanged` | `The caught <item> carries a name, enchantments or other data, so it does not come up as two.` |
 
-Frenzy shows two attempts for each hit, one for each of its trigger entries. Glass Breaker shows no attempt for a
-hit in creative mode, or in adventure mode on a block the tool may not break. A hit of Glass Breaker on glass shows
-as `fired` also where a protection plugin then refuses the break, because the server's break event decides after
-the hit. The notes of an attempt include lines such as these:
+Frenzy shows two attempts for each hit, one for each of its trigger entries. Double Catch rolls its chance before
+it looks at the catch, so a reel with no fish from the water shows as `chance` when the roll fails. Glass Breaker
+shows no attempt for a hit in creative mode, or in adventure mode on a block the tool may not break. A hit of
+Glass Breaker on glass shows as `fired` also where a protection plugin then refuses the break, because the server's
+break event decides after the hit. The notes of an attempt include lines such as these:
 
 ```text
 No entity within 3 blocks of the victim was reached besides the one struck.
@@ -327,6 +448,7 @@ Protection stopped potion on the victim: they are friends.
 The budget of targets or blocks ran out, so the effect stopped early.
 glass_pane breaks at the first hit, if the server's break event lets it.
 The tool cannot harvest obsidian, so the hit digs as usual.
+The caught cod comes up as 2, unless a plugin cancels the reel.
 ```
 
 ## Known limits
@@ -340,11 +462,17 @@ The tool cannot harvest obsidian, so the hit digs as usual.
 - Tremor needs a fall of 3 blocks. A mace hit after a shorter fall is a plain hit to Tremor.
 - Tremor on a mace in a mob farm reaches at most `engine.budget.targets` mobs around the victim with one hit.
 - Updraft lifts less than 3 blocks, so on level ground the fall back does no damage.
-- A rod with Lucky Catch or Spiked Hook counts in either hand, whichever rod is cast. A rod in the off hand counts
-  also while the rod in the main hand is the one cast.
+- A rod with Lucky Catch or Spiked Hook, and from 0.6.0 one with Double Catch, counts in either hand, whichever rod
+  is cast. A rod in the off hand counts also while the rod in the main hand is the one cast.
 - Frenzy counts any hit that stands, also one on an armor stand or an animal, so a player can keep Haste up
   without a fight.
 - Blackout does nothing to mobs.
 - Glass Breaker breaks every block of `glass` it hits at once, also a pane hit by mistake, wherever the player may
   break it. Without Silk Touch, the glass, stained glass and panes it breaks drop nothing, as without the
   enchantment. Tinted glass drops itself.
+- Double Catch works on a rod in an AFK fish farm as on any rod. It adds fish only, never treasure, junk or
+  experience.
+- Allure can pull a baby zombie or another mob small enough out through the slot of a kill chamber.
+- Allure and Obliterate on one sword: when both act on one hit, the push of Obliterate stands.
+- Ender Bane, Nether Bane and Allure count a mob by its entity type, so a custom mob of another plugin counts by
+  the type it is built on, such as a boss built on a blaze for Nether Bane.

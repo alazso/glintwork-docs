@@ -7,8 +7,8 @@ An enchantment is one file in `plugins/Glintwork/enchantments`. The file says wh
 
 <Cards>
   <Card title="Triggers" href="/docs/writing-enchantments/triggers" description="The 17 events an enchantment answers, 18 from 0.6.0, their options and the order effects run in." />
-  <Card title="Conditions" href="/docs/writing-enchantments/conditions" description="The 15 tests that must hold before the effects run." />
-  <Card title="Effects and targets" href="/docs/writing-enchantments/effects" description="The 2 passive types, the 47 effects, 48 from 0.6.0, with their options and defaults, and the 3 targets." />
+  <Card title="Conditions" href="/docs/writing-enchantments/conditions" description="The 15 tests that must hold before the effects run, 16 from 0.6.0." />
+  <Card title="Effects and targets" href="/docs/writing-enchantments/effects" description="The 2 passive types, the 47 effects, 49 from 0.6.0, with their options and defaults, and the 3 targets." />
 </Cards>
 
 ## The file name is the id
@@ -85,7 +85,7 @@ Short one-line entries such as `{type: sound, sound: item.firecharge.use}` and t
 | `triggers` | none | What happens on an event. A list of trigger entries. |
 | `id` | the file name | Optional. When you set it, it must equal the file name without `.yml`. |
 
-An item in a slot the enchantment does not count in does nothing there. To make a held item count in either hand, list both hands. Lucky Catch and Spiked Hook hold `slots: [main_hand, off_hand]`, so a fishing rod with one of them counts in either hand.
+An item in a slot the enchantment does not count in does nothing there. To make a held item count in either hand, list both hands. Lucky Catch and Spiked Hook hold `slots: [main_hand, off_hand]`, and so does Double Catch from 0.6.0, so a fishing rod with one of them counts in either hand.
 
 Rules the parser enforces:
 

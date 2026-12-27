@@ -3,7 +3,7 @@ title: Effects and targets
 description: Every passive type, effect type and target a Glintwork enchantment file can use, with all options, defaults, ranges and the triggers each effect is allowed under.
 ---
 
-An effect is something a trigger entry does. Glintwork has 47 effect types, and 48 from 0.6.0, which adds `insta_break`. It also has 2 passive types and 3 targets. This page lists every one with its options.
+An effect is something a trigger entry does. Glintwork has 47 effect types, and 49 from 0.6.0, which adds `insta_break` and `double_catch`. It also has 2 passive types and 3 targets. This page lists every one with its options.
 
 ```yaml title="plugins/Glintwork/enchantments/example.yml"
 effects:
@@ -356,6 +356,13 @@ Draws the target toward the entity named by `from`. It takes the same options as
 | `power` | required | The speed, from 0 to 10 blocks a tick. Scaled. |
 | `lift` | `0` | The upward speed that comes with it, from 0 to 10 blocks a tick. Scaled. |
 
+Allure, from 0.6.0, pulls the mob a hit struck toward the attacker:
+
+```yaml title="plugins/Glintwork/enchantments/allure.yml"
+effects:
+  - {type: pull, power: 0.3}
+```
+
 ### area_push
 
 Pushes the entities around a target away from it. The entity at the centre is pushed away from the holder, every other one away from the centre. A push sets the horizontal speed of the entity, so it replaces the horizontal knockback of a hit, and knockback resistance does not lessen it.
@@ -622,6 +629,33 @@ Multiplies the XP the entity killed drops. Two uses on one death do not add up: 
 ```yaml title="plugins/Glintwork/enchantments/inquisitive.yml"
 effects:
   - {type: kill_xp, factor: {base: 2, per-level: 1}, players: false, most: 1000}
+```
+
+### double_catch
+
+Makes the item a reel caught from the water come up as two. It arrives in Glintwork 0.6.0 and is allowed under `fish` only.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `items` | required | The items that may come up as two, such as `cod`. A name that is not an item is an error. |
+
+The caught item comes up as two when its type is listed under `items`, it carries no name, enchantments or other data, and it is not a full stack. A catch of several items comes up doubled, up to a full stack. The second item is part of the caught item: the effect spawns no item and changes neither the inventory, the experience of the catch nor the rod. The item grows after every enchantment of the reel ran, before the server adds it to the world, so a reel that a plugin cancels later brings up neither the item nor the second fish. A catch comes up as two once, however many enchantments ask for it.
+
+The catch stays as it is, with one of these notes in `/glintwork explain`, when:
+
+| Case | Note |
+| --- | --- |
+| The reel brought up nothing from the water: a hooked mob, player or item, the bobber in the ground, an empty reel or a missed bite | `Only a catch from the water comes up as two, and this reel brought up none.` |
+| The item is not listed under `items` | `The caught <item> is not one of the items of double_catch.` |
+| The item has a name, enchantments or other data | `The caught <item> carries a name, enchantments or other data, so it does not come up as two.` |
+| The item is a full stack | `The caught <item> is a full stack already.` |
+| Another enchantment makes the catch come up as two already | `Another enchantment already makes this catch come up as two.` |
+
+A catch that comes up as two notes `The caught <item> comes up as <amount>, unless a plugin cancels the reel.`
+
+```yaml title="plugins/Glintwork/enchantments/double_catch.yml"
+effects:
+  - {type: double_catch, items: [cod, salmon, pufferfish, tropical_fish]}
 ```
 
 ## Projectile effects
@@ -925,6 +959,7 @@ An effect placed under a trigger it is not allowed under is an error: the file i
 | `smelt_drops`, `pickup_drops` | `block_drop` |
 | `block_xp` | `block_break` |
 | `drop_head`, `kill_xp` | `kill` |
+| `double_catch` | `fish` |
 | `multi_arrow` | `projectile_launch` |
 | `cobweb` | `projectile_hit` |
 | `disarm`, `hotbar_shuffle`, `armor_wear`, `xp_steal` | `melee_hit`, `projectile_hit` |
@@ -942,4 +977,4 @@ These effects never run on an event an enchantment caused. A trigger entry that 
 
 ### Effects that change the event
 
-These effects run when the trigger fires, before the others, and a plugin that cancels the event later undoes them: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce`, `damage_cancel`, `block_xp`, `smelt_drops`, `pickup_drops`, `insta_break`, `drop_head`, `kill_xp`. On a hit, `area_damage` and `rage` also change the hit at that point. Every other effect waits until the event stands. See [When effects run](/docs/writing-enchantments/triggers#when-effects-run).
+These effects run when the trigger fires, before the others, and a plugin that cancels the event later undoes them: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce`, `damage_cancel`, `block_xp`, `smelt_drops`, `pickup_drops`, `insta_break`, `drop_head`, `kill_xp`, `double_catch`. On a hit, `area_damage` and `rage` also change the hit at that point. Every other effect waits until the event stands. See [When effects run](/docs/writing-enchantments/triggers#when-effects-run).

@@ -3,7 +3,7 @@ title: Conditions
 description: Every condition type a Glintwork enchantment file can use under a trigger, with its options, defaults and the triggers it works under.
 ---
 
-A condition is a test that must hold before the effects of a trigger entry run. An entry may list any number of conditions under `conditions`, and every one must hold. Glintwork has 15 condition types.
+A condition is a test that must hold before the effects of a trigger entry run. An entry may list any number of conditions under `conditions`, and every one must hold. Glintwork has 15 condition types, and 16 from 0.6.0, which adds `entity_group`.
 
 ```yaml title="plugins/Glintwork/enchantments/example.yml"
 conditions:
@@ -19,7 +19,7 @@ Each condition has a `type` and the options of that type. An option the type doe
 - They are tested before the `per` option, the cooldown and the chance. A failed condition uses no cooldown and rolls no chance.
 - They are tested before any waiting effect of the same event acts on the world. A condition sees the damage that `damage_reduce` and the other effects which change the hit left. It does not see a heal, a mark or a potion effect another enchantment gives on the same hit.
 - An enchantment on several worn items is tested once, on the item that holds its highest level.
-- There is no "or" and no "not". To act in either of two cases, write two trigger entries, each with its own conditions. TreeFeller does this with one entry for `tree_logs` and one for `fungus_stems`.
+- There is no "or" and no "not". To act in either of two cases, write two trigger entries, each with its own conditions. TreeFeller does this with one entry for `tree_logs` and one for `fungus_stems`. Only `entity_group`, from 0.6.0, has a "not" of its own: its option `outside`.
 
 Several conditions take a `target` option, which is `self`, `victim` or `attacker`. See [targets](/docs/writing-enchantments/effects#targets). A condition whose target the trigger does not carry does not hold.
 
@@ -35,6 +35,7 @@ Several conditions take a `target` option, which is `self`, `victim` or `attacke
 | `sneaking` | The target is sneaking. | any |
 | `food_below` | The wearer is a player whose food level is under a number. | any |
 | `target_type` | The target is one of the listed entity types. | any |
+| `entity_group` | The target is of an entity type in one of the listed entity groups, or in none of them. From 0.6.0. | any |
 | `world` | The wearer is in one of the listed worlds. | any |
 | `item_group` | The enchanted item belongs to one of the listed item groups. | any |
 | `block_group` | The block of the trigger belongs to one of the listed block groups. | any, useful under the block triggers |
@@ -124,6 +125,36 @@ Holds when the target is one of the listed entity types.
 conditions:
   - {type: target_type, types: [player]}
 ```
+
+### entity_group
+
+Holds when the target is of an entity type in one of the listed entity groups of `groups.yml`, or in none of them with `outside: true`. It arrives in Glintwork 0.6.0.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `victim` | Who is tested. |
+| `groups` | required | A list of entity groups, such as `end_mobs` or `nether_mobs`. A name that is not an entity group is an error. |
+| `outside` | `false` | With `true`, it holds for a target in none of the groups instead. |
+| `riders` | `false` | With `true`, a target that an entity of the groups rides counts as in them too, such as a horse with a player on it. |
+
+- A mob counts by its type, wherever it is: an enderman in the Overworld is in `end_mobs`.
+- It never holds when the trigger has no such target, also with `outside: true`. On Folia it does not hold either when another thread runs the target and the trigger does not carry its type. `/glintwork explain` notes why.
+- With `riders: true` it reads the entities that ride the target, and those that ride them, up to 8 deep, when the target itself is in none of the groups.
+- `kill` carries the type of its `victim`, and `death` the type of its `attacker`, the player who killed the wearer, so under `death` the condition needs `target: attacker`. It tests that type wherever the entity is and reads no riders there. With `riders: true` and a type in none of the groups, `/glintwork explain` notes `The kill trigger carries only the type of the victim, so its riders were not read.`
+
+Ender Bane counts the mobs of one group, and Allure spares an entity of `allure_spared` and a mount one of them rides:
+
+```yaml title="plugins/Glintwork/enchantments/ender_bane.yml"
+conditions:
+  - {type: entity_group, groups: [end_mobs]}
+```
+
+```yaml title="plugins/Glintwork/enchantments/allure.yml"
+conditions:
+  - {type: entity_group, groups: [allure_spared], outside: true, riders: true}
+```
+
+The entity groups are defined in [groups.yml](/docs/configuration/groups-yml#shipped-entity-groups).
 
 ### friendly
 

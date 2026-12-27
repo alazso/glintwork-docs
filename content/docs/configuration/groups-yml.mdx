@@ -1,15 +1,18 @@
 ---
 title: groups.yml
-description: The keys of plugins/Glintwork/groups.yml, which defines the item groups enchantments go on and the block groups the mining and farming enchantments act on.
+description: The keys of plugins/Glintwork/groups.yml, which defines the item groups enchantments go on, the block groups the mining and farming enchantments act on and the entity groups the mob enchantments count.
 ---
 
-`groups.yml` holds two kinds of groups:
+`groups.yml` holds three kinds of groups:
 
 - **Item groups**, under `groups`. An item group is a named set of item types. An enchantment names the item
   groups it goes on with the `groups` key of its own file, the enchantment info lists enchantments by item group,
   and a protection crystal goes on any item an item group holds.
 - **Block groups**, under `block-groups`. A block group is a named set of block types that the mining and farming
   enchantments act on.
+- **Entity groups**, under `entity-groups`, from 0.6.0. An entity group is a named set of entity types that the
+  [entity_group](/docs/writing-enchantments/conditions#entity_group) condition tests, which Ender Bane, Nether Bane
+  and Allure use.
 
 `/glintwork reload` applies the file. A file with a mistake is not applied and the last groups stay in effect, and
 at a server start a mistake disables Glintwork until it is fixed (see
@@ -19,7 +22,7 @@ so is an id the server does not know. The message names the closest id.
 `/glintwork import crazyenchantments apply` writes this file for a server that edited the same lists
 in CrazyEnchantments. An item added to a type of `Enchantment-Types.yml` goes to `materials` of the item group of
 that type, and an item taken out goes to its `exclude`. An edited `BlockList.yml` makes the block group
-`blast_blocks` hold exactly the blocks of that list. See
+`blast_blocks` hold exactly the blocks of that list. The import leaves the entity groups as they are. See
 [Migrating from CrazyEnchantments](/docs/migrating-from-crazyenchantments).
 
 ## Keys
@@ -29,6 +32,7 @@ that type, and an item taken out goes to its `exclude`. An edited `BlockList.yml
 | `config-version` | `1` | The layout version of the file. Leave it as it is |
 | `groups` | 20 item groups | One entry for each item group. The file needs at least one |
 | `block-groups` | 9 block groups, 10 from 0.6.0 | One entry for each block group |
+| `entity-groups` | 3 entity groups, from 0.6.0 | One entry for each entity group |
 
 The id of a group is lower case letters, digits and underscores, starting with a letter.
 
@@ -50,13 +54,28 @@ The id of a group is lower case letters, digits and underscores, starting with a
 | `include` | None | Other block groups of this section |
 | `exclude` | None | Block ids taken out again |
 
-Rules for both kinds:
+### Keys of an entity group
+
+The section `entity-groups` arrives in Glintwork 0.6.0.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `types` | None | Entity type ids, such as `blaze` |
+| `tags` | None | Vanilla entity type tags, such as `skeletons` |
+| `include` | None | Other entity groups of this section |
+| `exclude` | None | Entity type ids taken out again |
+
+Rules for every kind:
 
 - Each key takes a list. Ids are read without regard to case, and a leading `minecraft:` is dropped.
-- An id that is not an item, a block or a tag of this server is a mistake. An item id in a block group is named as
-  such, and so is an item tag used as a block tag.
+- An id that is not an item, a block, an entity type or a tag of this server is a mistake. An item id in a block
+  group or an entity group is named as such, and so is an item tag used as a block tag or an entity type tag, and a
+  block tag used as an entity type tag.
+- From 0.6.0 the list key of another kind is a mistake that names the right one: `types` in an item group or a
+  block group gives `rename it to materials`, and `materials` in an entity group gives `rename it to types`.
 - A group may not include itself, directly or through other groups.
-- A group that ends up holding nothing is a mistake. Add `materials`, `tags` or `include`, or remove the group.
+- A group that ends up holding nothing is a mistake. Add `materials`, `tags` or `include`, or remove the group. In
+  an entity group, add `types`, `tags` or `include`.
 
 ## Shipped item groups
 
@@ -157,6 +176,56 @@ group shows `groups.yml does not define the block groups glass; the plugin's def
 
 To change such a group, add it to `block-groups` in your file. Item groups have no such fallback: an item group
 you remove is gone, so check the enchantment files that name it with `/glintwork validate`.
+
+## Shipped entity groups
+
+The entity groups arrive in Glintwork 0.6.0. A mob counts by its type wherever it is, so an enderman in the
+Overworld is in `end_mobs`.
+
+| Entity group | What it holds | Used for |
+| --- | --- | --- |
+| `end_mobs` | `enderman`, `endermite`, `shulker` and `ender_dragon` | The mobs Ender Bane hits harder |
+| `nether_mobs` | `blaze`, `ghast`, `magma_cube`, `piglin`, `piglin_brute`, `zombified_piglin`, `hoglin`, `zoglin` and `wither_skeleton` | The mobs Nether Bane hits harder |
+| `allure_spared` | `player`, `armor_stand`, `mannequin`, `villager`, `ender_dragon`, `wither`, `warden`, `iron_golem` and `shulker` | The entities Allure never pulls, nor the mounts they ride |
+
+```yaml title="plugins/Glintwork/groups.yml"
+entity-groups:
+  end_mobs:
+    types: [enderman, endermite, shulker, ender_dragon]
+  nether_mobs:
+    types: [blaze, ghast, magma_cube, piglin, piglin_brute, zombified_piglin, hoglin, zoglin, wither_skeleton]
+  allure_spared:
+    types: [player, armor_stand, mannequin, villager, ender_dragon, wither, warden, iron_golem, shulker]
+```
+
+What you can change in the shipped entity groups:
+
+- `nether_mobs`: `strider` and `happy_ghast`, which players ride, and `wither`, which players build, are left out
+  and can be added.
+- `allure_spared`: take `player` out to let Allure pull players, and the mounts they ride, in a fight.
+- Any entity type of the server can be added, and so can a vanilla entity type tag. The condition tests a living
+  target, such as a mob or a player, and with `riders` the entities that ride it.
+
+See [Ender Bane and Nether Bane](/docs/enchantments/originals#ender-bane-and-nether-bane) and
+[Allure](/docs/enchantments/originals#allure) for how each enchantment uses its group.
+
+### An entity group the file leaves out
+
+A shipped entity group that your file does not define keeps the plugin's default, as a block group does. A server
+that updates to 0.6.0 keeps its `groups.yml`, so Ender Bane, Nether Bane and Allure use the plugin's three entity
+groups, and the console says so in a line of its own, beside the one for block groups:
+
+```text
+groups.yml does not define the entity groups allure_spared, end_mobs, nether_mobs; the plugin's defaults are used.
+```
+
+To change such a group, add it to `entity-groups` in your file. A group your file defines replaces the default
+whole. A shipped entity group cannot be removed: when the file leaves it out, the default comes back. To switch
+off an enchantment that uses one, set `enabled: false` in its file.
+
+Glintwork 0.5.0 does not know the section `entity-groups`. A `groups.yml` that holds it, as a new install of
+0.6.0 writes, is a mistake on 0.5.0, which names `entity-groups` as a key the file does not have. To go back to
+0.5.0, take the section out of the file first.
 
 ## Example: an item group of your own
 

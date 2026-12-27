@@ -19,7 +19,7 @@ The holder or wearer is the entity that carries the enchanted item in a slot whe
 
 | Trigger | Fires when | Carries |
 | --- | --- | --- |
-| `melee_hit` | The holder hits an entity in melee. The other entities a sweep attack damages start nothing. | `victim`, the damage of the hit, its cause |
+| `melee_hit` | The holder hits an entity in melee. The other entities a sweep attack damages start nothing, and neither does the damage of Thorns. | `victim`, the damage of the hit, its cause |
 | `damage_taken` | The wearer takes damage. | The damage, its cause, and `attacker` when an entity dealt it. For a projectile the `attacker` is the entity that shot it |
 | `projectile_launch` | The holder launches a projectile: an arrow from a bow or a crossbow, or a thrown trident. | Nothing more |
 | `projectile_hit` | A projectile the holder launched hits an entity or a block. | `victim`, the damage and its cause when it hits an entity, the block and the face struck when it lands on one |
@@ -35,7 +35,7 @@ The holder or wearer is the entity that carries the enchanted item in a slot whe
 | `equip_change` | The item enters or leaves a slot it is active in. | Nothing more |
 | `sneak` | The wearer starts or stops sneaking. | Nothing more |
 | `move_block` | The wearer moves from one block to another. | The block moved to |
-| `fish` | The holder reels in a fishing rod, or misses a bite. | `victim`, when the hook caught an entity |
+| `fish` | The holder reels in a fishing rod, or misses a bite. | `victim`, when the hook caught an entity. From 0.6.0 also the caught item, for a catch from the water |
 | `interval` | Once a second while a player wears or holds the item in a slot where it is active. Mobs, armor stands and mannequins start nothing. | How the wearer moved, for the `moving` condition |
 
 An effect or a condition that asks for a target the trigger does not carry does nothing. `heal` with `target: attacker` under `damage_taken` does nothing when a fall hurts the wearer, and `/glintwork explain` says that the trigger has no attacker.
@@ -70,6 +70,10 @@ Some plugins fire a break event of their own class, a subclass of the server's b
 
 `block_damage` arrives in Glintwork 0.6.0. It fires at the first hit of a player on a block, when the player starts to dig it, and only for the item in the main hand. The item is the one the server digs with, also when the player picked another hotbar slot during the swing. A hit that a plugin cancelled before Glintwork saw it starts nothing, and neither does a hit event of a plugin's own class, a subclass of the server's, which some plugins fire to test a dig. In creative mode the server breaks a block without that hit, so `block_damage` never fires there. In adventure mode it fires only on a block the `can_break` of the item lets it break. The blocks an enchantment breaks, such as the extra blocks of Blast, are not hit, so they never start `block_damage`. `insta_break` is allowed under `block_damage` only.
 
+### Melee hits
+
+`melee_hit` fires only for a hit the holder deals itself, whose damage cause is `entity_attack`. The entities a sweep reaches, the damage of Thorns, and an arrow or a thrown trident, which start `projectile_hit`, start no `melee_hit`. A hit on the Ender Dragon has the dragon as its `victim`, also a hit on a part of its body. A hit on its body carries the damage the dragon takes, which the server makes less than the swing dealt.
+
 ### Projectile triggers
 
 The projectile triggers follow arrows, spectral arrows and tridents. `projectile_launch` fires for an arrow a bow or a crossbow shoots and for a thrown trident. A firework rocket from a crossbow and any other projectile, such as a snowball, start nothing. `projectile_hit` fires when such an arrow or trident damages an entity, and when it lands on a block for the first time.
@@ -81,6 +85,8 @@ An armor stand, a mannequin or an ally that a `summon` effect called starts neit
 ### Fish
 
 `fish` fires when the line is reeled in, with a catch, a hooked entity, the bobber in the ground or nothing, and when a bite is missed. It does not fire when the line is cast or when a fish bites.
+
+From 0.6.0 a catch from the water carries its caught item, which `double_catch` can make come up as two. A hooked mob, player or item, the bobber in the ground, an empty reel and a missed bite carry none. The item grows when the trigger fires, before the server adds it to the world, so a reel that a plugin cancels later brings up neither the item nor the second fish. An item on the ground that the hook pulls in is never a catch from the water.
 
 An enchantment on a rod in the off hand answers `fish` only when its file lists `off_hand` under `slots`. With `slots: [main_hand, off_hand]` a rod counts in either hand, whichever of two rods is cast.
 
@@ -158,7 +164,7 @@ One exception needs no key. A `damage_taken` entry whose every effect changes th
 
 On `melee_hit`, `damage_taken`, `projectile_launch`, `projectile_hit`, `block_break`, `block_drop`, `block_use`, `block_damage`, `interact`, `sneak`, `move_block`, `fish`, `kill` and `death`, other plugins can still cancel the event after Glintwork has seen it. The effects of these triggers run in two parts:
 
-1. The effects that change the event itself run when the trigger fires: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce` and `damage_cancel` on a hit, `block_xp` on a break, `smelt_drops` and `pickup_drops` on a drop, `insta_break` on a hit on a block, `drop_head` and `kill_xp` on a kill. A plugin that cancels the event later undoes them with it.
+1. The effects that change the event itself run when the trigger fires: `damage_multiply`, `damage_add`, `damage_per_friend`, `damage_reduce` and `damage_cancel` on a hit, `block_xp` on a break, `smelt_drops` and `pickup_drops` on a drop, `insta_break` on a hit on a block, `double_catch` on a reel, `drop_head` and `kill_xp` on a kill. A plugin that cancels the event later undoes them with it.
 2. Every other effect waits until every plugin that may cancel the event has run, and runs only when the event was not cancelled.
 
 Within each part the effects run in file order. That is why `example.yml` can list `damage_reduce` anywhere among its effects: it always runs before `ignite`, `sound` and `message`.
@@ -226,6 +232,7 @@ Effects that report it:
 - `summon`, when no ally came.
 - `flight`, at a check where it neither gives a flight nor ends one.
 - `insta_break`, when it leaves the hit to dig as usual or the block breaks at the first hit already.
+- `double_catch`, when the catch stays as it is.
 
 ### The damage a hit lands with
 
