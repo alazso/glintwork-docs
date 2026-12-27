@@ -40,8 +40,14 @@ The item of an enchantment shows:
 
 An enchantment with no trigger says it always acts while its item is worn or held. So does one that also gives
 something for as long as its item is worn or held, through `passive` or through an `interval` trigger whose chance
-is 100 at every level; such an `interval` trigger gets no chance line of its own. A chance shows at most two
-decimals. Long lines are cut at their spaces to fit the item.
+is 100 at every level; such an `interval` trigger gets no chance line of its own. That holds also for an `interval`
+trigger with conditions: Iron Stance, from 0.6.0, shows the always line, although it acts only while the wearer
+crouches and is hurt. A chance shows at most two decimals. Long lines are cut at their spaces to fit the item.
+
+The name of a trigger in a chance line is `info.trigger.<trigger>` in the language file. From 0.6.0 a new install
+names `damage_taken` "taking damage", as in `Chance on taking damage: 20%, 35%, 50%` for Extinguish, where 0.5.0
+says "being hit". A `lang/en.yml` already on the server keeps its text: delete its line
+`damage_taken: "being hit"` and the new text is added at the next start.
 
 ### Which enchantments are listed where
 

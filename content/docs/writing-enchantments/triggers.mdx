@@ -36,7 +36,7 @@ The holder or wearer is the entity that carries the enchanted item in a slot whe
 | `sneak` | The wearer starts or stops sneaking. | Nothing more |
 | `move_block` | The wearer moves from one block to another. | The block moved to |
 | `fish` | The holder reels in a fishing rod, or misses a bite. | `victim`, when the hook caught an entity. From 0.6.0 also the caught item, for a catch from the water |
-| `interval` | Once a second while a player wears or holds the item in a slot where it is active. Mobs, armor stands and mannequins start nothing. | How the wearer moved, for the `moving` condition |
+| `interval` | Once a second while a player wears or holds the item in a slot where it is active. Mobs, armor stands and mannequins start nothing. | How the wearer moved, for the `moving` condition and, from 0.6.0, the `crouching` condition |
 
 An effect or a condition that asks for a target the trigger does not carry does nothing. `heal` with `target: attacker` under `damage_taken` does nothing when a fall hurts the wearer, and `/glintwork explain` says that the trigger has no attacker.
 
@@ -98,10 +98,10 @@ An enchantment on a rod in the off hand answers `fish` only when its file lists 
 - The first check comes 1 to 2 seconds after the item goes on, so the checks of many players spread over the ticks of a second.
 - A check skips a player who is dead or in spectator mode.
 - Mobs, armor stands and mannequins never run `interval`, also with `engine.mobs` on.
-- Each enchantment makes one attempt a check, at its highest level: one chance roll, one cooldown and one run.
+- Each trigger entry of an enchantment makes one attempt a check, at its highest level: one chance roll, one cooldown and one run. Iron Stance, from 0.6.0, has two `interval` entries.
 - `interval` fires outside any event, so `on-generated` changes nothing under it.
 
-The `moving` condition and the `repair` and `flight` effects load under `interval` only. A file that uses them under another trigger is not loaded, and the console says to move them under `trigger: interval`.
+The `moving` condition, from 0.6.0 the `crouching` condition, and the `repair` and `flight` effects load under `interval` only. A file that uses them under another trigger is not loaded, and the console says to move them under `trigger: interval`.
 
 ```yaml title="plugins/Glintwork/enchantments/hellforged.yml"
 triggers:

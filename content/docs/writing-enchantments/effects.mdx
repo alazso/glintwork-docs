@@ -199,6 +199,14 @@ Puts a fire out.
 | --- | --- | --- |
 | `target` | `self` | Whose fire goes out. |
 
+The Extinguish enchantment, from 0.6.0, puts out the fire of a wearer who burns and plays the sound of a fire going out:
+
+```yaml title="plugins/Glintwork/enchantments/extinguish.yml"
+effects:
+  - {type: extinguish}
+  - {type: sound, sound: entity.generic.extinguish_fire, volume: 0.7, pitch: 1.6}
+```
+
 ### mark
 
 Puts a named mark on the target for a time. The [marked](/docs/writing-enchantments/conditions#marked) condition asks for it. Enchantments that use the same name share the mark.
@@ -925,6 +933,16 @@ effects:
 ```
 
 The text lives in the enchantment file, not in the language file.
+
+From 0.6.0 Iron Stance, Cure, Extinguish and Nightfall each show a line above the hotbar this way, such as Cure:
+
+```yaml title="plugins/Glintwork/enchantments/cure.yml"
+effects:
+  - {type: cleanse, potions: [poison, blindness]}
+  - {type: message, where: action_bar, text: "<green>Cure <gray>cleanses you"}
+```
+
+To show no line, delete the `message` line. For Iron Stance, delete its second trigger entry instead: the line is the only effect of that entry, and an entry without effects is an error. See [Lines above the hotbar](/docs/enchantments/originals#lines-above-the-hotbar).
 
 ### sound
 

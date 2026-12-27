@@ -86,8 +86,8 @@ Glintwork runs, with 114 enchantments.
 
 The count is every enchantment file that loaded, switched off ones included: the 113 shipped enchantments and
 `example.yml`. Eight of the 113 are enchantments of Glintwork's own, the
-[Glintwork originals](/docs/enchantments/originals). From 0.6.0 the count is 119, with five more originals on
-top: Glass Breaker, Double Catch, Ender Bane, Nether Bane and Allure.
+[Glintwork originals](/docs/enchantments/originals). From 0.6.0 the count is 123, with nine more originals on
+top: Glass Breaker, Double Catch, Ender Bane, Nether Bane, Allure, Iron Stance, Cure, Extinguish and Nightfall.
 
 </Step>
 </Steps>
@@ -109,7 +109,7 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 | `menus/info.yml` | The layout of the enchantment info menu |
 | `menus/kits.yml` | The layout of the [kit](/docs/kits) menu and of the preview of a kit |
 | `lang/en.yml` | Messages, menu texts, enchantment names and descriptions, and the names and descriptions of kits |
-| `enchantments/<id>.yml` | One enchantment each: 113 enchantments, 118 from 0.6.0, and the commented `example.yml`, which is switched off |
+| `enchantments/<id>.yml` | One enchantment each: 113 enchantments, 122 from 0.6.0, and the commented `example.yml`, which is switched off |
 | `received-enchantments.txt` | The names of the default enchantment files this server received |
 | `kits/example.yml` | A commented example kit, which is switched off |
 | `received-kits.txt` | The names of the default kit files this server received, and of the kit files an import of CrazyEnchantments wrote or found already holding the kit |
@@ -126,9 +126,10 @@ at the first start after the update. It keeps its `menus/info.yml`, which shows 
 [the held item](/docs/shop/enchantment-info#the-held-item) once they are added under `buttons` and
 `/glintwork reload` runs, and the new texts are added to its `lang/en.yml`.
 
-A server that updates to 0.6.0 gets `enchantments/allure.yml`, `enchantments/double_catch.yml`,
-`enchantments/ender_bane.yml`, `enchantments/glass_breaker.yml` and `enchantments/nether_bane.yml` at the first
-start after the update, as [Enchantments that arrive with an update](#enchantments-that-arrive-with-an-update)
+A server that updates to 0.6.0 gets `enchantments/allure.yml`, `enchantments/cure.yml`,
+`enchantments/double_catch.yml`, `enchantments/ender_bane.yml`, `enchantments/extinguish.yml`,
+`enchantments/glass_breaker.yml`, `enchantments/iron_stance.yml`, `enchantments/nether_bane.yml` and
+`enchantments/nightfall.yml` at the first start after the update, as [Enchantments that arrive with an update](#enchantments-that-arrive-with-an-update)
 describes. It keeps its `groups.yml`: Glass Breaker uses the plugin's block group `glass`, and Ender Bane, Nether
 Bane and Allure the plugin's entity groups, until that file defines them (see
 [A block group the file leaves out](/docs/configuration/groups-yml#a-block-group-the-file-leaves-out) and
@@ -162,9 +163,10 @@ gets them this way:
   movement and aura, ally and Wings enchantments, and `Wrote 8 default enchantment files.` on a server that had
   the 0.3.0 snapshot. The enchantments are enabled and work on items that hold them. A file that exists is not
   replaced, and a file you delete later does not come back.
-- From 0.6.0 Glass Breaker, Double Catch, Ender Bane, Nether Bane and Allure arrive the same way. A server that
-  had 0.4.0 or 0.5.0 gets their five files, and the console says `Wrote 5 default enchantment files.` On a server
-  from before 0.4.0 they are written with the others, so each count above is five higher.
+- From 0.6.0 Glass Breaker, Double Catch, Ender Bane, Nether Bane, Allure, Iron Stance, Cure, Extinguish and
+  Nightfall arrive the same way. A server that had 0.4.0 or 0.5.0 gets their nine files, and the console says
+  `Wrote 9 default enchantment files.` On a server from before 0.4.0 they are written with the others, so each
+  count above is nine higher.
 - Nothing is written to your `categories.yml`. The category `glintwork` has the price and the ranges of the plugin
   until that file has a category named `glintwork`.
 - Nothing is written to your `menus/shop.yml`, so the shop does not sell the new books yet. The console says so
@@ -175,8 +177,8 @@ New enchantments arrived in the category glintwork: blackout, blood_pact, frenzy
 ```
 
 The line names the enchantments that arrived with the update, so on a server that had 0.4.0 or 0.5.0 it names
-`allure`, `double_catch`, `ender_bane`, `glass_breaker` and `nether_bane`. A shop that sells `glintwork` already
-sells the new books at once, and the line does not show.
+`allure`, `cure`, `double_catch`, `ender_bane`, `extinguish`, `glass_breaker`, `iron_stance`, `nether_bane` and
+`nightfall`. A shop that sells `glintwork` already sells the new books at once, and the line does not show.
 
 To sell the books, add the entry the line names and run `/glintwork reload`:
 
@@ -210,7 +212,7 @@ Wrote 1 default kit file.
 Loaded 1 kit.
 ```
 
-From 0.6.0 a new install writes and loads 119 enchantment files.
+From 0.6.0 a new install writes and loads 123 enchantment files.
 
 On a later start only the two `Loaded` lines are left, such as `Loaded 114 enchantments.` and `Loaded 1 kit.`
 Each also counts the files with mistakes:

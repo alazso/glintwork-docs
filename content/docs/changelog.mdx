@@ -33,6 +33,20 @@ See [Glintwork originals](/docs/enchantments/originals#glass-breaker) and [group
 
 See [Double Catch](/docs/enchantments/originals#double-catch), [Ender Bane and Nether Bane](/docs/enchantments/originals#ender-bane-and-nether-bane), [Allure](/docs/enchantments/originals#allure) and [groups.yml](/docs/configuration/groups-yml#shipped-entity-groups).
 
+### Iron Stance, Cure, Extinguish and Nightfall
+
+- Iron Stance, an enchantment of the category `glintwork` for leggings, with two levels. While the wearer crouches and is hurt, it heals each second as fast as Regeneration I does, as fast as Regeneration II at level II, and gives Slowness II for a second and a half. It adds to any Regeneration the wearer has, such as from a beacon.
+- Only a crouch on the wearer's own feet counts: holding the sneak key in water counts, while holding it gliding, sprint-swimming, riding or in creative flight does not, and neither does a crouch that a low ceiling forces. A wearer who has not turned the view for a minute, as at an AFK farm, is not healed, and at full health it does nothing.
+- Cure, an enchantment of the category `glintwork` for armor, with three levels. While the wearer has Poison or Blindness, each second a chance of 20%, and 10% more with each level, clears them, at most every 10 seconds. The 10 seconds start only when it clears them and end when the wearer leaves the server. Darkness, Wither, Mining Fatigue and every other effect stay. Worn on several pieces, it tries once, at its highest level.
+- Extinguish, an enchantment of the category `glintwork` for armor, with three levels. Each time fire burns a player who wears it, a chance of 20%, and 15% more with each level, puts the fire out. The burn that starts it still hurts, and a burn that a plugin cancels puts out nothing.
+- While the wearer stands in lava, fire, soul fire or a lava cauldron, which light them again at once, Extinguish waits, so it helps once the wearer is out of them. With Fire Resistance fire does not burn, so it never starts. Mobs do not use it, since the sun lights an undead mob again at once. Worn on several pieces, it tries once, at its highest level.
+- Nightfall, an enchantment of the category `glintwork` for bows, crossbows and tridents, with three levels. An arrow or trident that hits a player may give them Darkness for 3 seconds, and a second longer with each level: a chance of 10%, and 5% more with each level. Darkness changes nothing for a mob, so a hit on a mob does nothing, and a hit that a plugin cancels, such as in a region without PvP, gives nothing.
+- Each of the four shows a line above the hotbar when it acts, such as `Cure cleanses you`, Iron Stance when it starts to heal and at most every 10 seconds after. The text is in the file, and deleting its `message` line, for Iron Stance its second trigger, shows none.
+- A server that updates receives `enchantments/cure.yml`, `enchantments/extinguish.yml`, `enchantments/iron_stance.yml` and `enchantments/nightfall.yml` once, so a deleted file stays deleted. A server that had 0.4.0 or 0.5.0 receives them with the five above and logs `Wrote 9 default enchantment files.` The shop sells the four where `menus/shop.yml` sells `glintwork`.
+- New texts in `lang/en.yml` are added to an existing file.
+
+See [Iron Stance](/docs/enchantments/originals#iron-stance), [Cure](/docs/enchantments/originals#cure), [Extinguish](/docs/enchantments/originals#extinguish), [Nightfall](/docs/enchantments/originals#nightfall) and [Lines above the hotbar](/docs/enchantments/originals#lines-above-the-hotbar).
+
 ### For definition files
 
 - The trigger `block_damage`, the first hit of a player on a block with the item in the main hand that no plugin cancelled.
@@ -40,8 +54,11 @@ See [Double Catch](/docs/enchantments/originals#double-catch), [Ender Bane and N
 - The section `entity-groups` of `groups.yml`, whose groups hold entity types under `types`, entity type tags under `tags`, other entity groups under `include` and types taken out under `exclude`.
 - The condition `entity_group`, which holds when the target is of a type in one of the listed entity groups, or in none of them with `outside: true`, and with `riders: true` also counts a target that an entity of the groups rides.
 - The effect `double_catch`, which makes a caught item of the listed types come up as two.
+- The condition `crouching`, which holds under the trigger `interval` while the wearer crouches on their own feet and has turned the view within `turned-within`, a minute unless set.
+- The condition `has_potion`, which holds when the target, the wearer unless set, has one of the listed potion effects.
+- The condition `out_of_fire`, which holds when no fire, soul fire, lava or lava cauldron touches the target, the wearer unless set.
 
-See [Triggers](/docs/writing-enchantments/triggers), [insta_break](/docs/writing-enchantments/effects#insta_break), [entity_group](/docs/writing-enchantments/conditions#entity_group) and [double_catch](/docs/writing-enchantments/effects#double_catch).
+See [Triggers](/docs/writing-enchantments/triggers), [insta_break](/docs/writing-enchantments/effects#insta_break), [entity_group](/docs/writing-enchantments/conditions#entity_group), [double_catch](/docs/writing-enchantments/effects#double_catch), [crouching](/docs/writing-enchantments/conditions#crouching), [has_potion](/docs/writing-enchantments/conditions#has_potion) and [out_of_fire](/docs/writing-enchantments/conditions#out_of_fire).
 
 ### Enchantment options from CrazyEnchantments
 
@@ -56,6 +73,18 @@ See [Triggers](/docs/writing-enchantments/triggers), [insta_break](/docs/writing
 - The import also changes a value written on one line as a list or a map in brackets that holds quotes, such as `worlds: [hub, 'spawn world']`.
 
 See [config.yml: enchantment options](/docs/migrating-from-crazyenchantments#configyml-enchantment-options), [Wings](/docs/enchantments/wings#settings-from-crazyenchantments) and [Rage](/docs/enchantments/combat#rage).
+
+### Changed
+
+- `/glintwork info` and the info menu name the trigger `damage_taken` "taking damage" instead of "being hit", which also fits a burn or a fall. An existing `lang/en.yml` keeps its text; deleting its line `damage_taken: "being hit"` brings the new one at the next start.
+
+See [Enchantment info](/docs/shop/enchantment-info#the-info-menu).
+
+### Fixed
+
+- The condition `health_below` reads a target at full health as 100% also when its maximum health is not a whole number, such as 20.3 from an attribute modifier, so `percent: 100` no longer holds at full health and Nursery no longer tries to heal such a player.
+
+See [health_below](/docs/writing-enchantments/conditions#health_below).
 
 ## 0.5.0
 

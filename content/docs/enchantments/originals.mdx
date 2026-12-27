@@ -1,13 +1,13 @@
 ---
 title: Glintwork originals
-description: What the enchantments that are Glintwork's own do at each level, from Last Stand and Blood Pact to Double Catch and Allure, whom they spare, how their books are sold and their known limits.
+description: What the enchantments that are Glintwork's own do at each level, from Last Stand and Blood Pact to Cure and Nightfall, whom they spare, how their books are sold and their known limits.
 ---
 
-Glintwork ships eight enchantments of its own, which CrazyEnchantments does not have. Five more arrive in
-Glintwork 0.6.0: Glass Breaker, Double Catch, Ender Bane, Nether Bane and Allure. They are in a category of their
-own, `glintwork`. A server that updates gets each file it has not received yet at the first start: the eight with
-an update from a version before 0.4.0, and the five with the update to 0.6.0. Its shop sells their books once it
-has a button for the category: see [How they are sold](#how-they-are-sold).
+Glintwork ships eight enchantments of its own, which CrazyEnchantments does not have. Nine more arrive in
+Glintwork 0.6.0: Glass Breaker, Double Catch, Ender Bane, Nether Bane, Allure, Iron Stance, Cure, Extinguish and
+Nightfall. They are in a category of their own, `glintwork`. A server that updates gets each file it has not
+received yet at the first start: the eight with an update from a version before 0.4.0, and the nine with the update
+to 0.6.0. Its shop sells their books once it has a button for the category: see [How they are sold](#how-they-are-sold).
 
 | Enchantment | File | Goes on | Highest level | Chance | What it does |
 | --- | --- | --- | --- | --- | --- |
@@ -24,6 +24,10 @@ has a button for the category: see [How they are sold](#how-they-are-sold).
 | Ender Bane | `ender_bane.yml` | sword, axe | III | always | From 0.6.0. A hit on a mob of the End deals 20% more damage, 20 more with each level |
 | Nether Bane | `nether_bane.yml` | sword, axe | III | always | From 0.6.0. A hit on a mob of the Nether deals 20% more damage, 20 more with each level |
 | Allure | `allure.yml` | sword, axe | III | 25% at level I, 10 more with each level | From 0.6.0. A hit on a mob pulls it toward the attacker instead of pushing it away |
+| Iron Stance | `iron_stance.yml` | leggings | II | always | From 0.6.0. Each second while the wearer crouches and is hurt, heals them as fast as Regeneration and gives Slowness II |
+| Cure | `cure.yml` | armor | III | 20% each second at level I, 10 more with each level, at most once every 10 seconds | From 0.6.0. Clears Poison and Blindness from the wearer |
+| Extinguish | `extinguish.yml` | armor | III | 20% at level I, 15 more with each level | From 0.6.0. A burn of being on fire puts the fire out |
+| Nightfall | `nightfall.yml` | bow, crossbow, trident | III | 10% at level I, 5 more with each level | From 0.6.0. An arrow or trident gives the player it hits Darkness |
 
 The file name without `.yml` is the id that commands take, as in `/glintwork add tremor 3`. Every number on this
 page is the shipped value of the file in `plugins/Glintwork/enchantments`. Edit the file and run
@@ -43,13 +47,13 @@ on slot 31 of `menus/shop.yml`, and its name, `Glintwork`, is `category.glintwor
 
 A new install has the category, the button and the files from the first start. A server that updates receives
 each file once, enabled, so the enchantments work on items that hold them: the eight with an update from a version
-before 0.4.0, and `glass_breaker.yml`, `double_catch.yml`, `ender_bane.yml`, `nether_bane.yml` and `allure.yml`
-with the update to 0.6.0. Each file it receives is listed in `received-enchantments.txt`. Its `categories.yml` and
-its `menus/shop.yml` are not written:
+before 0.4.0, and `glass_breaker.yml`, `double_catch.yml`, `ender_bane.yml`, `nether_bane.yml`, `allure.yml`,
+`iron_stance.yml`, `cure.yml`, `extinguish.yml` and `nightfall.yml` with the update to 0.6.0. Each file it receives
+is listed in `received-enchantments.txt`. Its `categories.yml` and its `menus/shop.yml` are not written:
 
 - The category has the numbers of the plugin until `categories.yml` has a category named `glintwork`.
 - The shop does not sell the books until `menus/shop.yml` has `glintwork` with a slot and a material under
-  `categories` and `/glintwork reload` runs. A shop that sells `glintwork` already sells the five from the first
+  `categories` and `/glintwork reload` runs. A shop that sells `glintwork` already sells the nine from the first
   start on 0.6.0.
 - The log says so once, at the first start that finishes after the files were written. It says nothing when the
   shop sells `glintwork` already.
@@ -59,7 +63,7 @@ until the file defines one (see [groups.yml](/docs/configuration/groups-yml#a-bl
 and Ender Bane, Nether Bane and Allure use the plugin's entity groups `end_mobs`, `nether_mobs` and
 `allure_spared` until the file defines them (see
 [groups.yml](/docs/configuration/groups-yml#an-entity-group-the-file-leaves-out)). The names and the descriptions
-of the five are added to an existing `lang/en.yml`.
+of the nine are added to an existing `lang/en.yml`.
 
 [Getting started](/docs/getting-started) has the log line and the entry to add.
 
@@ -264,6 +268,82 @@ level.
 - **Gaps.** A pulled mob passes a gap it fits through, so a baby zombie can be pulled out through the slot of a kill
   chamber.
 
+### Iron Stance
+
+Iron Stance arrives in Glintwork 0.6.0. On leggings, while the wearer crouches and is hurt, each check heals them
+0.4 health at level I and 0.8 at level II, as fast as Regeneration I and Regeneration II heal, and gives them
+Slowness II for 1.5 seconds. The check runs once a second. Iron Stance has two levels.
+
+- **What counts as crouching.** The wearer holds the sneak key, is in the crouching pose and rides nothing.
+  Holding the key in water counts. Holding it while gliding, sprint-swimming, sleeping or in creative flight does
+  not, and neither does riding or a crouch that a low ceiling forces without the key. The wearer may stand still.
+- **The minute.** A wearer who has not turned the view for a minute is not healed, so a sneak key held down by a
+  weight or a macro at an AFK farm stops healing after a minute. The minute is the default of `turned-within` of
+  the [crouching](/docs/writing-enchantments/conditions#crouching) condition. To change it, add the key to both
+  crouching conditions of the file, such as `{type: crouching, turned-within: 2m}`.
+- **Only while hurt.** At full health it heals nothing and gives no Slowness.
+- **It adds to Regeneration.** The heal is not a potion effect, so it comes on top of Regeneration from a beacon
+  or a golden apple. To change the pace, change `amount` of the `heal` effect in the file.
+- **Slowness.** Slowness II is given again at each check, so it holds while the wearer crouches and ends at most
+  1.5 seconds after they stand up or reach full health.
+- **The line above the hotbar.** The wearer sees `Iron Stance heals you` above the hotbar at the first check that
+  heals, then at most every 10 seconds while it goes on. A crouch that starts again within 10 seconds of the last
+  line shows its first line once those 10 seconds have passed. The 10 seconds end when the wearer leaves the
+  server.
+- Only players use it. A mob that wears it does nothing, also with `engine.mobs` on.
+
+### Cure
+
+Cure arrives in Glintwork 0.6.0. On any armor piece, while the wearer has Poison or Blindness, each check has a
+chance to clear both, at most once every 10 seconds. The chance is 20% at level I, 30% at level II and 40% at level
+III, and the check runs once a second.
+
+- **The 10 seconds start only when it clears them.** While the wearer has neither effect, no chance is rolled and
+  no wait starts. The wait ends when the wearer leaves the server.
+- **Whatever gave them.** It clears Poison and Blindness from a potion, a mob, an enchantment or another plugin, at
+  any level and for any time left.
+- **Only those two.** Darkness, Wither, Nausea, Mining Fatigue and every other effect stay.
+- **Several pieces.** Worn on several pieces, it tries once a check, at its highest level.
+- **The line above the hotbar.** The wearer sees `Cure cleanses you` above the hotbar when it clears them.
+- Only players use it. A mob that wears it does nothing, also with `engine.mobs` on.
+
+### Extinguish
+
+Extinguish arrives in Glintwork 0.6.0. On any armor piece, each time fire burns a player who wears it, it may put
+the fire out. The chance is 20% at level I, 35% at level II and 50% at level III, and each burn rolls it once.
+
+- **The burn that starts it still hurts.** The fire goes out once the burn stands, so the first burn of a fire
+  always lands. A burn that a plugin cancels puts out nothing.
+- **Only the burn of being on fire.** It answers the damage cause `fire_tick`. Any other damage starts nothing.
+- **It waits in lava, fire, soul fire and a lava cauldron.** These light the wearer again at once, so while one of
+  them touches the wearer nothing rolls, no sound plays and no line shows. Once the wearer is out of them, each
+  burn of the fire left on them rolls. A block the wearer only stands on does not count.
+- **Fire Resistance.** With Fire Resistance, from a potion or BurnShield, fire does not burn, so Extinguish never
+  starts.
+- **Players only.** Mobs do not use it, since the sun lights an undead mob again at once. To let mobs use it while
+  `engine.mobs` is on, delete the `target_type` line of the file.
+- **Several pieces.** Worn on several pieces, it tries once a burn, at its highest level.
+- **Sound and line.** A fire it puts out plays `entity.generic.extinguish_fire` where the wearer is, which everyone
+  near hears, and the wearer sees `Extinguish puts out the fire` above the hotbar.
+
+### Nightfall
+
+Nightfall arrives in Glintwork 0.6.0. On a bow, a crossbow or a trident, an arrow or trident that hits a player may
+give them Darkness for 3 seconds at level I, 4 at level II and 5 at level III. The chance is 10% at level I, 15% at
+level II and 20% at level III.
+
+- **Players only.** Darkness changes nothing for a mob, so a hit on a mob does nothing and rolls no chance. A
+  landing on a block does nothing either.
+- **Once the hit stands.** A hit that a plugin or a region cancels, such as in a region without PvP, gives no
+  Darkness.
+- **Friends.** Players on a team with friendly fire off cannot hit each other, so with the shipped
+  `relations.scoreboard-teams: friendly-fire-off` Nightfall never darkens a friend. With
+  `relations.scoreboard-teams: all`, an arrow or trident that hits a teammate on a team with friendly fire on can
+  darken them, unless the same shot carries an enchantment that answers `projectile_friend`, such as Doctor: then
+  the hit does the friend no harm.
+- Every arrow or trident that hits a player rolls the chance by itself.
+- **The line above the hotbar.** The shooter sees `Nightfall darkens your target` above the hotbar when it works.
+
 ## Their files
 
 Each of them is a normal file in `plugins/Glintwork/enchantments`, with a comment at its top that states what it
@@ -397,12 +477,106 @@ triggers:
       - {type: pull, power: 0.3}
 ```
 
+Iron Stance, from 0.6.0, is two `interval` entries with the same two conditions,
+[crouching](/docs/writing-enchantments/conditions#crouching) and `health_below` at 100. The first heals and gives
+Slowness at each check. The second holds only the line above the hotbar and has a cooldown of 10 seconds, so the
+line shows at most every 10 seconds. This is the whole file:
+
+```yaml title="plugins/Glintwork/enchantments/iron_stance.yml"
+# While the wearer crouches and is hurt, each second it heals as fast as Regeneration I does, as fast as Regeneration
+# II at level II, and gives Slowness II for a second and a half. It adds to any Regeneration the wearer has, such as
+# from a beacon or a golden apple. Crouching means holding the sneak key on the wearer's own feet, having looked
+# around in the last minute: holding the key in water counts, while gliding, sprint-swimming, sleeping, riding and
+# creative flight do not, and neither does a crouch that a low ceiling forces. It does nothing at full health. The
+# wearer sees a line above the hotbar when it starts to heal, and at most every 10 seconds while it goes on; to show
+# none, delete the second trigger.
+config-version: 1
+max-level: 2
+groups: [leggings]
+categories: [glintwork]
+triggers:
+  # Each second while crouching and hurt: the heal and the Slowness.
+  - trigger: interval
+    conditions:
+      - {type: crouching}
+      - {type: health_below, percent: 100}
+    effects:
+      - {type: heal, amount: {base: 0.4, per-level: 0.4}}
+      - {type: potion, target: self, potion: slowness, level: 2, duration: 1500ms}
+  # The line above the hotbar, at most every 10 seconds.
+  - trigger: interval
+    cooldown: 10s
+    conditions:
+      - {type: crouching}
+      - {type: health_below, percent: 100}
+    effects:
+      - {type: message, where: action_bar, text: "<green>Iron Stance <gray>heals you"}
+```
+
+Cure, from 0.6.0, is one `interval` entry with a chance, a wait, the
+[has_potion](/docs/writing-enchantments/conditions#has_potion) condition and the `cleanse` effect. The condition
+keeps the chance and the wait for a wearer who has something to clear:
+
+```yaml title="plugins/Glintwork/enchantments/cure.yml"
+triggers:
+  - trigger: interval
+    chance: {base: 20, per-level: 10}
+    cooldown: 10s
+    conditions:
+      - {type: has_potion, potions: [poison, blindness]}
+    effects:
+      - {type: cleanse, potions: [poison, blindness]}
+      - {type: message, where: action_bar, text: "<green>Cure <gray>cleanses you"}
+```
+
+Extinguish, from 0.6.0, is one `damage_taken` entry with a chance, three conditions and the
+[extinguish](/docs/writing-enchantments/effects#extinguish) effect. The conditions are tested in this order:
+the damage is a burn of being on fire, the wearer is a player, and the wearer is
+[out of fire](/docs/writing-enchantments/conditions#out_of_fire):
+
+```yaml title="plugins/Glintwork/enchantments/extinguish.yml"
+triggers:
+  - trigger: damage_taken
+    chance: {base: 20, per-level: 15}
+    conditions:
+      - {type: damage_cause, causes: [fire_tick]}
+      - {type: target_type, target: self, types: [player]}
+      - {type: out_of_fire}
+    effects:
+      - {type: extinguish}
+      - {type: sound, sound: entity.generic.extinguish_fire, volume: 0.7, pitch: 1.6}
+      - {type: message, where: action_bar, text: "<green>Extinguish <gray>puts out the fire"}
+```
+
+Nightfall, from 0.6.0, is one `projectile_hit` entry with a chance, a `target_type` condition on the player hit
+and a `potion` effect whose duration grows with the level:
+
+```yaml title="plugins/Glintwork/enchantments/nightfall.yml"
+triggers:
+  - trigger: projectile_hit
+    chance: {base: 10, per-level: 5}
+    conditions:
+      - {type: target_type, types: [player]}
+    effects:
+      - {type: potion, potion: darkness, level: 1, duration: 3s, duration-per-level: 1s}
+      - {type: message, where: action_bar, text: "<green>Nightfall <gray>darkens your target"}
+```
+
+### Lines above the hotbar
+
+Iron Stance, Cure, Extinguish and Nightfall, from 0.6.0, each show one line above the hotbar when they act: Iron
+Stance and Cure to the wearer, Extinguish to the player whose fire went out and Nightfall to the shooter. The text
+is the `text` of a [message](/docs/writing-enchantments/effects#message) effect in the file, in MiniMessage, and
+the language file does not change it. Edit it to change the line. To show none, delete the `message` line. For
+Iron Stance, whose line has a trigger entry of its own, delete that second entry instead: an entry without effects
+is an error.
+
 ## Settings in config.yml
 
 | Key | Default | What it does |
 | --- | --- | --- |
 | `engine.budget.targets` | `16` | The most entities one activation reaches beyond the one it hit. Every entity Tremor reaches around its victim takes one |
-| `engine.mobs` | `true` | Whether mobs use the enchantments on what they wear and hold. Lucky Catch, Spiked Hook, Glass Breaker and Double Catch need a player either way |
+| `engine.mobs` | `true` | Whether mobs use the enchantments on what they wear and hold. Lucky Catch, Spiked Hook, Glass Breaker, Double Catch, Iron Stance, Cure and Extinguish need a player either way |
 | `relations.scoreboard-teams` | `friendly-fire-off` | Who counts as a friend: `friendly-fire-off`, `all` or `off`. Tremor spares friends around its victim, and Spiked Hook spares a friend the hook caught |
 
 A change to `config.yml` applies after `/glintwork reload`. See [config.yml](/docs/configuration/config-yml) for
@@ -419,7 +593,7 @@ with the reason an attempt did nothing (see [Troubleshooting](/docs/troubleshoot
 | Last Stand, a hit above 3 hearts | `condition` | `health_at_most` |
 | Last Stand, damage that is no melee hit, sweep or projectile | `condition` | `damage_cause` |
 | Last Stand, damage an enchantment deals, such as the blast of Boom | `generated` | `the event was caused by <enchantment> and on-generated is not set` |
-| Last Stand, Tremor or Lucky Catch within its wait | `cooldown` | |
+| Last Stand, Tremor, Lucky Catch or Cure within its wait, or the line of Iron Stance within its 10 seconds | `cooldown` | |
 | Frenzy, the first hit of a streak | `condition` for the entry that gives Haste, `fired` for the entry that sets the mark | `marked` |
 | Blackout, a hit on a mob | `condition` | `target_type` |
 | Tremor, a fall under 3 blocks | `condition` | `fallen` |
@@ -432,8 +606,18 @@ with the reason an attempt did nothing (see [Troubleshooting](/docs/troubleshoot
 | Double Catch, a reel with no catch from the water, such as a hooked mob | `unchanged` | `Only a catch from the water comes up as two, and this reel brought up none.` |
 | Double Catch, a catch that is not one of its items, such as treasure | `unchanged` | `The caught <item> is not one of the items of double_catch.` |
 | Double Catch, a fish with a name, enchantments or other data | `unchanged` | `The caught <item> carries a name, enchantments or other data, so it does not come up as two.` |
+| Iron Stance, a wearer who does not crouch on their own feet or has not turned the view within the minute | `condition` | `crouching` |
+| Iron Stance, a wearer at full health | `condition` | `health_below` |
+| Cure, a wearer with neither Poison nor Blindness | `condition` | `has_potion` |
+| Extinguish, damage that is no burn of being on fire | `condition` | `damage_cause` |
+| Extinguish, a burn while lava, fire, soul fire or a lava cauldron touches the wearer | `condition` | `out_of_fire` |
+| Extinguish, a burn a plugin cancelled | `cancelled` | `the damage was cancelled` |
+| Nightfall, a hit on a mob | `condition` | `target_type` |
+| Nightfall, a hit a plugin cancelled | `cancelled` | `the hit was cancelled` |
 
-Frenzy shows two attempts for each hit, one for each of its trigger entries. Double Catch rolls its chance before
+Frenzy shows two attempts for each hit, one for each of its trigger entries. Iron Stance and Cure are checked each
+second, so their attempts show under "Checked each second": the latest check of each entry and the last check that
+fired, two entries for Iron Stance. Double Catch rolls its chance before
 it looks at the catch, so a reel with no fish from the water shows as `chance` when the roll fails. Glass Breaker
 shows no attempt for a hit in creative mode, or in adventure mode on a block the tool may not break. A hit of
 Glass Breaker on glass shows as `fired` also where a protection plugin then refuses the break, because the server's
@@ -449,12 +633,16 @@ The budget of targets or blocks ran out, so the effect stopped early.
 glass_pane breaks at the first hit, if the server's break event lets it.
 The tool cannot harvest obsidian, so the hit digs as usual.
 The caught cod comes up as 2, unless a plugin cancels the reel.
+The wearer does not crouch on their own feet.
+The wearer has not turned the view for more than 1m.
+On 4 items; it counts once, at its highest level, 3.
 ```
 
 ## Known limits
 
-- The waits of Last Stand, Tremor and Lucky Catch are kept for each player while they are on the server. They end
-  when the player leaves, so a player who joins again has Last Stand and Lucky Catch ready at once.
+- The waits of Last Stand, Tremor and Lucky Catch, and from 0.6.0 of Cure and of the line of Iron Stance, are kept
+  for each player while they are on the server. They end when the player leaves, so a player who joins again has
+  Last Stand, Lucky Catch and Cure ready at once.
 - Lucky Catch counts a bite the holder misses. Such a bite gives the 30 seconds of Luck and starts the 2 minutes,
   also when no catch follows in that time.
 - Blood Pact also raises the damage an enchantment deals to its wearer, such as what Cactus deals back or the
@@ -476,3 +664,13 @@ The caught cod comes up as 2, unless a plugin cancels the reel.
 - Allure and Obliterate on one sword: when both act on one hit, the push of Obliterate stands.
 - Ender Bane, Nether Bane and Allure count a mob by its entity type, so a custom mob of another plugin counts by
   the type it is built on, such as a boss built on a blaze for Nether Bane.
+- Iron Stance shows `Chance: always, while the item is worn or held` in the enchantment info and no chance line,
+  although it acts only while the wearer crouches and is hurt.
+- Iron Stance still gives the Slowness and the line when a plugin cancels its heal, and Cure still shows its line
+  and starts its 10 seconds when a plugin keeps the effect from being removed.
+- Nightfall still shows its line when a plugin cancels the Darkness or the player hit already has a longer
+  Darkness. Like Venom, IceFreeze and Sniper, it also gives its effect to a player whose shield blocks the arrow.
+- Extinguish reads the blocks around the wearer at the burn. A wearer who steps into fire, soul fire or a lava
+  cauldron right after it put the fire out is lit again by that block, as without the enchantment.
+- A block in a chunk that is not loaded, or on Folia one that another thread runs, counts as no fire for
+  Extinguish, so at the border of a Folia region it may put out a fire that such a block lights again.

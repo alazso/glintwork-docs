@@ -3,7 +3,7 @@ title: Conditions
 description: Every condition type a Glintwork enchantment file can use under a trigger, with its options, defaults and the triggers it works under.
 ---
 
-A condition is a test that must hold before the effects of a trigger entry run. An entry may list any number of conditions under `conditions`, and every one must hold. Glintwork has 15 condition types, and 16 from 0.6.0, which adds `entity_group`.
+A condition is a test that must hold before the effects of a trigger entry run. An entry may list any number of conditions under `conditions`, and every one must hold. Glintwork has 15 condition types, and 19 from 0.6.0, which adds `entity_group`, `crouching`, `has_potion` and `out_of_fire`.
 
 ```yaml title="plugins/Glintwork/enchantments/example.yml"
 conditions:
@@ -33,10 +33,13 @@ Several conditions take a `target` option, which is `self`, `victim` or `attacke
 | `fallen` | The target has fallen at least a number of blocks since it last stood on the ground. | any |
 | `lethal` | The hit, as it stands, would take the last health of the wearer. | any, useful under `damage_taken` |
 | `sneaking` | The target is sneaking. | any |
+| `crouching` | The wearer crouches on their own feet and turned the view within a time. From 0.6.0. | `interval` only |
 | `food_below` | The wearer is a player whose food level is under a number. | any |
+| `has_potion` | The target has one of the listed potion effects. From 0.6.0. | any |
 | `target_type` | The target is one of the listed entity types. | any |
 | `entity_group` | The target is of an entity type in one of the listed entity groups, or in none of them. From 0.6.0. | any |
 | `world` | The wearer is in one of the listed worlds. | any |
+| `out_of_fire` | No fire, soul fire, lava or lava cauldron touches the target. From 0.6.0. | any |
 | `item_group` | The enchanted item belongs to one of the listed item groups. | any |
 | `block_group` | The block of the trigger belongs to one of the listed block groups. | any, useful under the block triggers |
 | `friendly` | The target is a friend of the wearer. | any |
@@ -76,6 +79,8 @@ conditions:
   - {type: health_below, percent: 100}
 ```
 
+From 0.6.0 a target at full health is at 100% also when its maximum health is not a whole number, such as 20.3 from an attribute modifier, so `percent: 100` does not hold for it. Glintwork 0.5.0 can read such a target as just under 100%, as with 20.3, so there Nursery may try to heal a player at full health.
+
 ### health_at_most
 
 Holds when the health of the target is at or under a number of half hearts.
@@ -102,6 +107,25 @@ Holds when the wearer is a player whose food level is under a number. It never h
 | --- | --- | --- |
 | `food` | required | The food level it must be under, a whole number from 1 to 20. A full food bar is 20. |
 
+### has_potion
+
+Holds when the target has one of the listed potion effects, at any level and for any time left. It arrives in Glintwork 0.6.0.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who is tested. |
+| `potions` | required | A list of potion effect ids, such as `poison` or `blindness`. One of them is enough. A name that is not a potion effect is an error. |
+
+- An effect without an end counts too.
+- It never holds when the trigger has no such target. On Folia it does not hold either for a target that another thread runs, and `/glintwork explain` notes why.
+
+Cure tests for the effects it clears, so it rolls no chance and starts no wait while the wearer has neither:
+
+```yaml title="plugins/Glintwork/enchantments/cure.yml"
+conditions:
+  - {type: has_potion, potions: [poison, blindness]}
+```
+
 ## Who and where
 
 ### sneaking
@@ -111,6 +135,30 @@ Holds while the target is sneaking.
 | Option | Default | What it does |
 | --- | --- | --- |
 | `target` | `self` | Who is tested. |
+
+For a player it reads the sneak key alone, so it also holds while the key is down during a glide or in creative flight. To test a crouch on the wearer's own feet, use `crouching`, from 0.6.0.
+
+### crouching
+
+Holds while the wearer crouches on their own feet: they hold the sneak key, are in the crouching pose and ride nothing, and they turned the view within `turned-within`. It arrives in Glintwork 0.6.0 and loads under `interval` only: a file that uses it under another trigger is not loaded, and the console says to move it under `trigger: interval`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `turned-within` | `1m` | How recently the wearer must have turned the view, from `1s` to `10m`. A player at the keyboard turns the view often, a key held down by a weight does not. |
+
+- Holding the sneak key in water counts, as long as the wearer does not sprint-swim.
+- Holding the key while gliding, sprint-swimming, sleeping, in a riptide spin or in creative flight does not count: the wearer is in another pose then. Riding does not count either, whatever the mount.
+- A crouch that a low ceiling forces without the key does not count.
+- The wearer may stand still. Unlike `moving`, it does not test how far the wearer moved.
+- `/glintwork explain` notes `The wearer does not crouch on their own feet.` or `The wearer has not turned the view for more than 1m.`, with the time of `turned-within`.
+
+Iron Stance heals a crouching wearer who is hurt:
+
+```yaml title="plugins/Glintwork/enchantments/iron_stance.yml"
+conditions:
+  - {type: crouching}
+  - {type: health_below, percent: 100}
+```
 
 ### target_type
 
@@ -173,6 +221,28 @@ Holds when the wearer is in one of the listed worlds.
 | Option | Default | What it does |
 | --- | --- | --- |
 | `worlds` | required | A list of world names, such as `world` or `world_nether`. The names are compared exactly. |
+
+### out_of_fire
+
+Holds when no fire, soul fire, lava or lava cauldron touches the target, so a fire put out on it is not lit again at once. It arrives in Glintwork 0.6.0.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `target` | `self` | Who is tested. |
+
+- It does not hold while the target is in lava, or while its body reaches into a block space that a fire, soul fire, lava or lava cauldron block takes up. A block the target only stands on or touches on a face does not count.
+- The blocks are these four. A campfire and a magma block are not among them, and a data pack that changes the block tag `fire` does not change them.
+- A block in a chunk that is not loaded, or on Folia one that another thread runs, counts as none.
+- It never holds when the trigger has no such target.
+
+Extinguish waits with it until the wearer is out of the blocks that would light them again:
+
+```yaml title="plugins/Glintwork/enchantments/extinguish.yml"
+conditions:
+  - {type: damage_cause, causes: [fire_tick]}
+  - {type: target_type, target: self, types: [player]}
+  - {type: out_of_fire}
+```
 
 ## Items and blocks
 
