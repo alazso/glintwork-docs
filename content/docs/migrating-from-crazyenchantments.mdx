@@ -194,7 +194,7 @@ This is a fallback for item state, not a rollback. For everything as it was, res
 Glintwork checks for a loaded plugin named `CrazyEnchantments` when it starts, when another plugin is enabled and when the server finishes loading. If it finds one, it stands by until the server stops:
 
 - No enchantment runs, and worn effects and summoned allies are taken away.
-- No item is changed. Every command that gives or changes an item answers with the standby message, and nothing can be bought or exchanged in the shop.
+- No item is changed. Every command that gives or changes an item answers with the standby message, and nothing can be bought or exchanged in the shop. From 0.6.0 the enchanting table gives no Glintwork enchantment or book.
 - Books, lost books, dust, scrolls, scramblers, crystals and bottles in the format of Glintwork still cannot be placed, thrown, eaten or fired by a dispenser, so the game does not use them up. Items in the CrazyEnchantments format are left to CrazyEnchantments.
 - `/glintwork inspect`, `/glintwork explain` and `/glintwork status` still work. `inspect` and `explain` print the standby message first and then their report.
 - The preview, `apply` and `permissions` of `/glintwork import crazyenchantments` still work, since they touch files and no item. You can preview an import while CrazyEnchantments still runs. Such an import notes that `Data.yml` may miss the waits of players who are online: see [While CrazyEnchantments runs](#while-crazyenchantments-runs).
@@ -704,6 +704,8 @@ Notes that follow an imported setting:
 - `blacksmith.currency` set to `money` gives the note that a price in money needs an economy plugin.
 - A warning the `config.yml` of Glintwork gives only with the imported values is printed as a note that starts with `config.yml:`.
 - `metrics.enabled` is read when the server starts, so an imported `false` holds from the next restart. `/glintwork reload` puts every other imported value of this table in effect.
+
+CrazyEnchantments gives none of its enchantments or books from the enchanting table, so the import writes nothing under `acquisition`, and from 0.6.0 the enchanting table of Glintwork stays off after the switch. To turn it on, see [Books from the world](/docs/shop/acquisition). While `shop.enchanting-table` is `true`, such as after an imported `Right-Click-Enchantment-Table: true`, a right click on an enchanting table opens the shop, and only a sneaking player reaches the table and its roll. To keep the Glintwork originals out of the table, set `glintwork: 0` under `acquisition.enchanting-table.weights`. A category the import added to `categories.yml`, such as `ultimate` in the example under [config.yml: categories](#configyml-categories), has no weight there, so the table never gives it and no line warns about it. Give it a weight, such as `ultimate: 5`, for the table to give it.
 
 ### config.yml: shop items and rates
 

@@ -218,7 +218,7 @@ A book, the blacksmith, `/glintwork add` and `/glintwork give` all ask the same 
 
 It reads the files as a reload would and puts nothing in effect, so it is safe on a live server. It checks:
 
-- `config.yml`
+- `config.yml`, and from 0.6.0 the `weights` of the enchanting table while it is on, against `categories.yml` and the enchantment files as the files now hold them
 - `groups.yml` and `categories.yml`
 - every file in `enchantments`, against the groups and categories as the files now hold them
 - `menus/shop.yml` and `menus/info.yml`
@@ -346,6 +346,7 @@ The file starts with the plugin version and the time, then holds these parts in 
 | File errors | The errors of `groups.yml`, `categories.yml`, the enchantment files and the kit files, as `/glintwork validate` lists them, or `None`. |
 | Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. It also says whether the import is finalized, with the items converted since the start, the items left in CrazyEnchantments form and the slots searched since the start. |
 | Kits | The kits loaded, the kits switched off, the kits whose `bypass-policy` sets a rule aside, the state of the database `glintwork.db`, and the lines `Cooldowns loaded`, `Cooldowns in memory` and `Cooldowns not saved`. |
+| Acquisition | From 0.6.0. The rolls of the enchanting table and what they gave, the enchants that did not roll for want of the permission or in a world left out, and the rolls that passed with nothing to give. |
 | Protection | Whether WorldGuard is hooked, failed region and relation checks, the `protection.unhooked-pvp-check` in use, the order of the damage listeners, the probe answers held, and for each kind of action how often it was allowed, denied or dealt nothing. |
 | Relations | Whether scoreboard teams are read, failed reads, and how often a relation was answered friendly, neutral, hostile or unknown. |
 | Mining | The runs of the mining enchantments and the blocks they broke, refused and passed over. |
@@ -360,7 +361,7 @@ The file starts with the plugin version and the time, then holds these parts in 
 | Config files | One `Config <path>` block for each of `config.yml`, `groups.yml`, `categories.yml`, `menus/shop.yml`, `tinkerer.yml`, `menus/info.yml`, `menus/kits.yml`, `heads.yml` and `transactions.log`, and for each kit file, with the text of the file. |
 | Recent log | The latest lines Glintwork wrote to the console, oldest first. |
 
-The lines of each section are explained with the feature they count: [mining and drops](/docs/enchantments/mining-and-drops), [farming](/docs/enchantments/farming), [projectiles](/docs/enchantments/projectiles), [combat](/docs/enchantments/combat), [movement and auras](/docs/enchantments/movement-and-auras), [ally summons](/docs/enchantments/ally-summons) and [protection and friends](/docs/configuration/protection-and-friends).
+The lines of each section are explained with the feature they count: [mining and drops](/docs/enchantments/mining-and-drops), [farming](/docs/enchantments/farming), [projectiles](/docs/enchantments/projectiles), [combat](/docs/enchantments/combat), [movement and auras](/docs/enchantments/movement-and-auras), [ally summons](/docs/enchantments/ally-summons), [protection and friends](/docs/configuration/protection-and-friends) and [books from the world](/docs/shop/acquisition#diagnostics).
 
 A trigger line of the Engine section reads:
 
@@ -399,7 +400,7 @@ The count is the number of enchantments in effect, the switched-off ones include
 Glintwork stands by when it finds the plugin CrazyEnchantments on the server, at its own start or when that plugin is enabled later. Both plugins would otherwise act on the same items. On standby:
 
 - No enchantment runs: no trigger, no worn effect, no check each second. Allies are dismissed.
-- No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why. The kit menu does not open, and `/glintwork kits give` and `claim` are refused. `/glintwork kits reset` still works.
+- No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why. From 0.6.0 the enchanting table gives no Glintwork enchantment or book. The kit menu does not open, and `/glintwork kits give` and `claim` are refused. `/glintwork kits reset` still works.
 - Reading still works: `/glintwork inspect`, `/glintwork explain`, `/glintwork info`, `/glintwork list` and `/glintwork limit`. The info menu opens on the item groups, not on the held item.
 - The console warns once, with the same reason.
 - `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is refused, and `/ce` and the other command names of CrazyEnchantments stay with CrazyEnchantments.
@@ -752,6 +753,21 @@ Then run `/glintwork reload`. The button shows at once, with no restart. Use ano
 The line names the enchantments that arrived with the update: on a server that had 0.4.0 or 0.5.0, the update to 0.6.0 names `allure`, `cure`, `double_catch`, `ender_bane`, `extinguish`, `glass_breaker`, `iron_stance`, `nether_bane` and `nightfall`. A shop that has the `glintwork` button already sells the nine at once, and the line does not show.
 
 `/glintwork validate` does not point at the missing entry, since a `menus/shop.yml` may leave this category out. See [The glintwork button after an update](/docs/configuration/menus#the-glintwork-button-after-an-update).
+
+### The enchanting table gives no Glintwork enchantment or book
+
+From 0.6.0 the enchanting table can give Glintwork enchantments and books (see [Books from the world](/docs/shop/acquisition)). When it gives none, check in this order:
+
+1. **It is off.** It ships off, and a `config.yml` kept from 0.5.0 or earlier has no `acquisition` section, which keeps it off. Copy the section from the shipped file, set `acquisition.enchanting-table.enabled` to `true` and run `/glintwork reload`. See [Turning it on](/docs/shop/acquisition#turning-it-on).
+2. **The permission.** The player needs `glintwork.player.acquisition.enchanting-table`. A group that sets it, or `glintwork.player.*`, to false does not roll. The `Not rolled` line of the Acquisition section of `/glintwork diagnostics` counts these enchants as `without the permission`.
+3. **The world.** The table must be in a world that `worlds` names. The same line counts the others as `in a world left out`.
+4. **Standby.** Nothing is given while CrazyEnchantments is on the server. `/glintwork status` says so. See [Status and standby](#status-and-standby).
+5. **The weights.** The console and `/glintwork validate` warn about a category that `categories.yml` does not have, a category with no enabled enchantment, and weights that leave no category, as in `config.yml: acquisition.enchanting-table.weights leaves no category with a weight above 0 and an enabled enchantment, so enchanting-table gives nothing; give such a category a weight above 0.` The `Nothing to give` line counts the rolls that passed with no category left. A category that `weights` does not list, such as one the import from CrazyEnchantments added, is never given and gets no line. See [Weights](/docs/shop/acquisition#weights).
+6. **The button and the cost.** Only the third button rolls, the one that costs three levels and three lapis, and only when it asks for `min-cost` levels or more, 30 as shipped. In vanilla that takes 15 bookshelves around the table. The first and the second button, and a third button that asks for less, roll nothing and are not counted.
+7. **The game mode.** Only players in survival or adventure mode roll. A player in creative or spectator mode never rolls.
+8. **The chance.** At the shipped `chance: 5`, 5 rolls in 100 pass, so many enchants can give nothing. The `Enchanting table` line counts the rolls and what they gave. For a test, set `chance` to `100`, run `/glintwork reload`, and set it back afterwards.
+
+While `shop.enchanting-table` is `true`, a right click opens the shop in place of the table: the player reaches the table by sneaking.
 
 ### Dust and the scrambler are refused
 

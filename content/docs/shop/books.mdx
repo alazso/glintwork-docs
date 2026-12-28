@@ -4,8 +4,9 @@ description: How an enchantment book is applied, what its success and destroy pe
 ---
 
 An enchantment book holds one enchantment, a level, a success percent and a destroy percent. Players get books from
-the [shop](/docs/shop), from lost books, from a black scroll, from the blacksmith or from an admin command. A lost
-book names a category and opens into one random book of it.
+the [shop](/docs/shop), from lost books, from a black scroll, from the blacksmith or from an admin command. From
+0.6.0 the enchanting table can also give books, lost books and Glintwork enchantments, once you turn it on: see
+[Books from the world](/docs/shop/acquisition). A lost book names a category and opens into one random book of it.
 
 ## What a book holds
 
@@ -137,7 +138,9 @@ success percent and a destroy percent drawn from the ranges of the category, exa
 Opening costs nothing and needs no permission.
 
 The shop sells lost books on its lost books page; the price is the `lost-book` key of the category in
-`categories.yml`, or the price of the book of the category without that key. See [The shop](/docs/shop).
+`categories.yml`, or the price of the book of the category without that key. See [The shop](/docs/shop). From
+0.6.0 the enchanting table gives lost books with `gives: lost-book`: see
+[Books from the world](/docs/shop/acquisition).
 
 | What happens | What the player gets |
 | --- | --- |

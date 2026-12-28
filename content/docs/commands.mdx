@@ -348,8 +348,9 @@ All default to every player.
 | `glintwork.player.limit` | everyone | `/glintwork limit` for the item you hold. Also the base, item and maximum line of the held button in the enchantment info |
 | `glintwork.player.blacksmith` | everyone | Opening the blacksmith with `/glintwork blacksmith` or the shop, and combining items in it |
 | `glintwork.player.kits` | everyone | Opening the kit menu with `/glintwork kits`, and claiming from it. Each kit also needs `glintwork.kit.<id>` (see [Kit permissions](#kit-permissions)) |
+| `glintwork.player.acquisition.enchanting-table` | everyone | From 0.6.0, getting Glintwork enchantments and books from an enchanting table while `acquisition.enchanting-table` is on in `config.yml` (see [Books from the world](/docs/shop/acquisition)) |
 
-The children of `glintwork.player.*` are the thirteen permissions listed under it. To take one away, set that permission to false for the player or group, for example with LuckPerms:
+The children of `glintwork.player.*` are the permissions listed under it: thirteen, and fourteen from 0.6.0, which adds `glintwork.player.acquisition.enchanting-table`. To take one away, set that permission to false for the player or group, for example with LuckPerms:
 
 ```text
 /lp group default permission set glintwork.player.tinkerer false

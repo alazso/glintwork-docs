@@ -249,7 +249,8 @@ While Glintwork stands by:
 - No enchantment runs, and Glintwork changes no item.
 - The shop, the blacksmith and the tinkerer do not open. A player who runs `/glintwork`,
   `/glintwork blacksmith` or `/glintwork tinkerer` is told that nothing can be bought or exchanged. An
-  enchanting table opens as the vanilla table, whatever `shop.enchanting-table` says.
+  enchanting table opens as the vanilla table, whatever `shop.enchanting-table` says, and from 0.6.0 it gives
+  no Glintwork enchantment or book.
 - Books, lost books, dust, scrolls, scramblers and crystals are not applied or opened by Glintwork.
 - The commands that change or give an item answer with the standby message.
 - `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is
@@ -281,6 +282,9 @@ shop:
 
 The setting is `false` as shipped. With it on, a right click on an enchanting table opens the shop in place of
 the table for a player who has `glintwork.player.shop`, and a sneaking player still gets the table.
+
+From 0.6.0 the enchanting table can also give Glintwork enchantments and books, off as shipped. See
+[Books from the world](/docs/shop/acquisition).
 
 The shop has one button for each category and a row of buttons for lost books, dust, scrolls, crystals, the
 scrambler, the blacksmith, the tinkerer and the enchantment info. The shipped categories cost:

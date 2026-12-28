@@ -1,0 +1,183 @@
+---
+title: Books from the world
+description: How the enchanting table can give Glintwork enchantments and books, which enchants roll, what a roll gives, how the weights of the categories work, the warnings and diagnostics, and how to turn it on.
+---
+
+The enchanting table as a source of Glintwork enchantments and books arrives in Glintwork 0.6.0. It is off until
+you turn it on in `config.yml`, so a server that leaves it off sees no change. Players then get books from the
+[shop](/docs/shop) and the other ways on [Enchantment books and lost books](/docs/shop/books).
+
+Once it is on, an enchant with the third button of an enchanting table may also put one Glintwork enchantment on
+the item, or give the player an enchantment book. The table works as always: the vanilla enchantments, the levels
+and the lapis are those of the table, and the roll costs nothing more.
+
+## The defaults
+
+As shipped, the enchanting table:
+
+- is off: `enabled: false`.
+- rolls for an enchant with the third button that asks for 30 levels or more: `min-cost: 30`.
+- passes 5 rolls in 100: `chance: 5`.
+- puts one Glintwork enchantment on the item: `gives: enchantment`.
+- works in every world: `worlds: ["*"]`.
+- draws the category common 60 times in 100, rare 25, legendary 9, glintwork 5 and mythical once: `weights`.
+
+Every key is on [config.yml](/docs/configuration/config-yml#acquisition).
+
+## Which enchants roll
+
+One roll is made for each enchant that meets all of these:
+
+- **The enchant goes through.** The table enchants the item and no plugin cancels the enchant. An enchant that
+  Glintwork refuses, such as one with a Glintwork book in the table, rolls nothing.
+- **The third button.** The player clicks the third button, the one that costs three levels and three lapis. The
+  first and the second button never roll.
+- **The cost.** That button asks for `min-cost` levels or more, 30 as shipped. In vanilla the third button asks
+  for 30 levels only with 15 bookshelves around the table, so a table with fewer bookshelves rolls nothing at the
+  shipped value.
+- **The game mode.** The player is in survival or adventure mode. A player in creative mode never rolls.
+- **The world.** The table is in a world that `worlds` names.
+- **The permission.** The player has `glintwork.player.acquisition.enchanting-table`. Every player has it unless
+  you take it away: it is one of the permissions of `glintwork.player.*`. See
+  [Player permissions](/docs/commands#player-permissions).
+- **No standby.** Glintwork does not stand by because CrazyEnchantments is on the server.
+
+`chance` then decides whether the roll passes: `5` passes 5 rolls in 100, and `0.5` one in 200. A player may
+enchant again and roll again: there is no cap and no wait, and each roll costs what the table costs.
+
+While `shop.enchanting-table` is `true`, a right click on an enchanting table opens the shop in its place, so a
+player reaches the table, and the roll, by sneaking. See [Opening the shop](/docs/shop#opening-the-shop).
+
+## What a roll gives
+
+A roll that passes first draws a category by the [weights](#weights). What it gives then depends on `gives`.
+
+With `gives: enchantment`, the shipped value:
+
+- **An item that is not a book** gets one enchantment of the drawn category beside the vanilla ones the table just
+  put on it. It is drawn among the enabled enchantments of the category that fit the item and that it does not
+  hold yet. The rules of a book decide what fits: the item group, the slot limit, the conflicts, and while
+  `enchanting.require-permission` is on the enchantment permissions of the player (see
+  [What a book refuses](/docs/shop/books#what-a-book-refuses)). The enchantments the table adds count under the
+  limit as vanilla enchantments do, by `enchanting.count-vanilla`. The level is drawn from the `levels` range of
+  the category in `categories.yml`, and never goes above the highest level of the enchantment.
+- **An enchantment the item holds is never drawn**, at any level, so the enchantments and levels the item holds
+  never change. An item that held Glintwork enchantments, was ground at a grindstone and is enchanted again keeps
+  them as they were: a passed roll adds a new enchantment or gives a book.
+- **When no enchantment of the drawn category fits the item**, the player gets an enchantment book of that
+  category instead, so each category comes as often whatever the item is.
+- **A book** at the table gets its vanilla enchantments only, and the player gets a separate enchantment book of
+  the drawn category.
+
+With `gives: book`, every roll that passes gives an enchantment book of the drawn category, and with
+`gives: lost-book` a lost book of it, whatever item is enchanted.
+
+An enchantment book is drawn as the shop draws one: an enabled enchantment of the category, with a level, a success
+percent and a destroy percent from the ranges of the category, or with no percent while `books.chances` is
+`false`. A book or a lost book goes in the inventory of the player, or drops at their feet when the inventory is
+full.
+
+An enchantment the table put on an item is a Glintwork enchantment like any other. It takes a place under the slot
+limit, and a grindstone removes it only while `enchanting.grindstone-removes` is on.
+
+### Messages
+
+The player is told in chat what the roll gave, in their own language:
+
+| What the roll gave | Key in `lang/en.yml` | Shipped text |
+| --- | --- | --- |
+| An enchantment on the item | `book.found.enchantment` | `The enchanting table also put <enchantment> <level> on the item.` |
+| An enchantment book | `book.found.book` | `You found an enchantment book: <enchantment> <level>.` |
+| A lost book | `book.found.lost-book` | `You found a lost <category> book.` |
+
+`<category>` is the name of the category as `category.<id>.name` gives it, or its id where the language has no
+name. An existing `lang/en.yml` gets the three texts at the next start, at the end of the file. See
+[Language](/docs/configuration/language).
+
+## Weights
+
+`weights` sets how often each category is drawn. Each number, a whole number from 0 to 1000000, is a share of the
+sum of the numbers. The shipped numbers add up to 100, so common comes 60 times in 100, rare 25, legendary 9,
+glintwork 5 and mythical once.
+
+- A category that `weights` does not list, or lists with `0`, is never given.
+- A category with no enabled enchantment is never given, and the others keep their shares. Without an enabled
+  enchantment in `glintwork`, the other four share 95, so common comes 60 times in 95.
+- When no category is left, a roll that passes gives nothing, and the log warns.
+- The `rarity` of a category in `categories.yml` plays no part, and neither does its `lost-book.enabled`, which
+  keeps its lost book out of the shop only. With `gives: lost-book`, a roll gives the lost book of `glintwork`
+  too, though the shop sells none.
+
+To keep the Glintwork originals out of the table, such as on a server that moved from CrazyEnchantments, set
+`glintwork: 0`.
+
+A category you add to `categories.yml`, such as one the import from CrazyEnchantments adds, has no weight until
+you list it under `weights`, such as `ultimate: 5`. Until then the table never gives it, and no line warns about it.
+
+## While CrazyEnchantments is on the server
+
+Nothing is given while Glintwork stands by because CrazyEnchantments is on the server: the table works as in
+vanilla and nothing rolls. See [Status and standby](/docs/troubleshooting#status-and-standby).
+
+## Warnings
+
+While the enchanting table is on, the console warns at each start and at each `/glintwork reload` about weights
+that give nothing, and `/glintwork validate` lists the same lines from the files as they are on disk:
+
+```text
+config.yml: acquisition.enchanting-table.weights.legendry names no category of categories.yml, so it is left out; rename it to legendary, or remove it.
+config.yml: acquisition.enchanting-table.weights.mythical names a category with no enabled enchantment, so it is left out and the others keep their shares; enable an enchantment of mythical, or set its weight to 0.
+config.yml: acquisition.enchanting-table.weights leaves no category with a weight above 0 and an enabled enchantment, so enchanting-table gives nothing; give such a category a weight above 0.
+```
+
+The first names a category that `categories.yml` does not have, and suggests the closest one when there is one.
+The second names a category with a weight above 0 and no enabled enchantment. The third shows when no category is
+left, and then the table gives nothing. A source that is off gets none of these lines.
+
+`config.yml` itself also warns, and the file is still applied, when:
+
+- `chance` is `0` while `enabled` is `true`: the table never gives anything.
+- `chance` has more than two decimals: it counts as rounded to two, so `0.125` counts as `0.13`.
+- A key under `acquisition.enchanting-table` is not one of its keys, or a key under `acquisition` is not a source.
+  It is left out, and the line suggests the closest name when one is close, or says to remove it.
+
+A value a key does not accept is a mistake, as for every key of `config.yml`: a `chance` outside 0 to 100, a
+`min-cost` outside 1 to 1000, a `gives` that is not `enchantment`, `book` or `lost-book`, an empty `worlds`, a
+weight outside 0 to 1000000, or a `weights` that is not a section.
+
+## Diagnostics
+
+`/glintwork diagnostics` has an Acquisition section after the Kits section, with these lines in order. They count
+since the server started, and stay at 0 while the table is off.
+
+| Line | What it counts |
+| --- | --- |
+| `Enchanting table` | The rolls, then what they gave: `<n> rolls, <n> given: <n> enchantments, <n> books, <n> lost books` |
+| `Not rolled` | The enchants that met the button, the cost and the game mode and did not roll: `<n> without the permission, <n> in a world left out` |
+| `Nothing to give` | The rolls that passed when no category had anything to give: `<n> passed rolls` |
+
+Many rolls and nothing given points at a low `chance`. A count under `Nothing to give` points at the weights: see
+[Warnings](#warnings).
+
+## Turning it on
+
+A new install has the section in its `config.yml`. A `config.yml` kept from 0.5.0 or earlier does not, and an
+update does not add it. Without the section every source is off. Copy it from the shipped file into your
+`config.yml`, and set `enabled` to `true`:
+
+```yaml title="plugins/Glintwork/config.yml"
+acquisition:
+  enchanting-table:
+    enabled: true
+    chance: 5
+    min-cost: 30
+    gives: enchantment
+    worlds: ["*"]
+    weights: {common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}
+```
+
+Then run `/glintwork validate` and `/glintwork reload`. The reload applies the section at once, with no restart.
+
+To see it work, set `chance` to `100` for a test, enchant at the third button of a table with 15 bookshelves in
+survival mode, and set it back afterwards. To turn the table off again, set `enabled` to `false` and run
+`/glintwork reload`.
