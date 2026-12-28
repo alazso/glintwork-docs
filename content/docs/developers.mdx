@@ -1,11 +1,12 @@
 ---
 title: Developer API
-description: Read the Glintwork enchantments of items, players and mobs from another plugin, with whether each is active and why not. Arrives in Glintwork 0.6.0.
+description: Read the Glintwork enchantments of items, players and mobs from another plugin, with whether each is active and why not, and put them on items and take them off under the rules of Glintwork. Arrives in Glintwork 0.6.0.
 ---
 
 Glintwork has an API for other plugins, in the package `so.alaz.glintwork.api`. It reads the Glintwork
 enchantments an item stores, the enchantments a player or mob wears and holds with whether each is active and,
-when it is not, why, and each enchantment as its file defines it. It only reads: no method changes an item.
+when it is not, why, and each enchantment as its file defines it. It also asks whether an enchantment may go on an
+item, puts one on or sets its level under the rules that books and `/glintwork add` follow, and takes one off.
 
 <Callout type="info" title="Arrives in 0.6.0">
 The API on this page arrives in Glintwork 0.6.0. The `glintwork-api` versions published up to 0.5.0 hold only
@@ -100,9 +101,13 @@ getLogger().info("Found Glintwork " + glintwork.version());
 | `active(holder)` | `ActiveEnchantments`: the enchantments in the six slots of a player or mob, with whether each acts (see [What acts and why not](#what-acts-and-why-not)) |
 | `enchantment(id)` | `Optional<EnchantmentInfo>`: the enchantment as the files in effect define it, or empty when no file does |
 | `enchantments()` | `List<EnchantmentInfo>`: every enchantment the files in effect define, in the order of their ids |
+| `check(item, id, level, applicant)` | `Verdict`: what the rules say about `id` at `level` on `item` for `applicant` (see [Check, apply and remove](#check-apply-and-remove)) |
+| `apply(caller, item, id, level, applicant, bypass)` | `ChangeResult`: puts `id` at `level` on `item`, or sets that level, when the rules allow it |
+| `remove(caller, item, id)` | `ChangeResult`: takes `id` off `item` |
 
-While Glintwork stands by, no enchantment acts and no item is changed, and `active` gives every enchantment the
-reason `STANDBY`. Reads of items still work. See
+While Glintwork stands by, no enchantment acts and no item is changed: `active` gives every enchantment the
+reason `STANDBY`, and `apply` and `remove` end with the status `STANDBY` for an item that is not empty. Reads of
+items still work. See
 [Standby while CrazyEnchantments is installed](/docs/getting-started#standby-while-crazyenchantments-is-installed).
 
 Every collection the API returns is unmodifiable, and every value it returns is a snapshot that does not follow
@@ -244,17 +249,122 @@ glintwork.enchantment("lifesteal").ifPresent(info ->
 language file in effect then, in the language of the server. Every other method gives the value of the files
 when the info was read. See [Language](/docs/configuration/language).
 
+## Check, apply and remove
+
+`check` asks the rules without changing anything, `apply` puts an enchantment on an item or sets its level, and
+`remove` takes one off. `apply` and `remove` change the `ItemStack` they are given, every item of the stack, so a
+plugin that took the stack from an inventory sets it back, as `/glintwork add` does.
+
+```java
+import net.kyori.adventure.text.Component;
+import org.bukkit.inventory.ItemStack;
+import so.alaz.glintwork.api.ChangeResult;
+import so.alaz.glintwork.api.Verdict;
+
+ItemStack item = player.getInventory().getItemInMainHand();
+Verdict verdict = glintwork.check(item, "lifesteal", 2, player);
+if (!verdict.allowed()) {
+    player.sendMessage(Component.text("Lifesteal 2 does not fit: " + verdict.refusal() + " " + verdict.details()));
+    return;
+}
+ChangeResult result = glintwork.apply(plugin, item, "lifesteal", 2, player, false);
+if (result.changed()) {
+    player.getInventory().setItemInMainHand(item);
+}
+```
+
+### The rules
+
+`check` and `apply` follow the rules of `/glintwork add`: the enchantment must exist and be switched on, fit the
+item, conflict with nothing on it, be within its highest level and, when it is new on the item, find a free place
+under the item's limit. While `enchanting.require-permission` in `config.yml` is `true`, the applicant also needs
+`glintwork.enchant.<id>`. See [Admin commands](/docs/commands#enchant-and-give).
+
+The `applicant` is whose permissions the rules read: `glintwork.enchant.<id>`, and the limit permissions
+`glintwork.base-limit.<n>` and `glintwork.limit.<n>` (see [Limit permissions](/docs/shop/crystals#limit-permissions)).
+To follow the limit of the player who holds the item, pass that player.
+
+`check` gives the rules only. A book adds checks of its own on top: of a stacked book or item, of creative mode,
+and of a raise, which needs upgrades on and a book above the level the item holds. So an allowed verdict does not
+mean a book would apply. See [What a book refuses](/docs/shop/books#what-a-book-refuses).
+
+A `Verdict` holds:
+
+| Method | Returns |
+| --- | --- |
+| `allowed()` | `boolean`: whether the change may go ahead: no rule refuses it, or `bypassed()` set the rule aside |
+| `refusal()` | `@Nullable Refusal`: a rule that refuses the change, also when `bypassed()` set it aside, or `null` when none does |
+| `bypassed()` | `boolean`: whether the rules were set aside for an applicant who holds `glintwork.bypass.policy` |
+| `details()` | `Map<String, String>`: the values the rule names, by the placeholders of Glintwork's own messages; empty when no rule refuses |
+
+`Refusal` has seven constants. Every refusal but `UNKNOWN` gives the details `enchantment`, `level`, `item` (the
+id of the item, such as `diamond_sword`) and `max` (the highest level of the enchantment); `UNKNOWN` gives the
+first three:
+
+| Constant | Meaning | More details |
+| --- | --- | --- |
+| `UNKNOWN` | No file defines the enchantment. | |
+| `DISABLED` | Its file has `enabled: false`. | |
+| `ITEM` | The item is in none of the item groups of the enchantment. | `groups`: its item groups, separated by commas |
+| `CONFLICT` | An enchantment the item stores and this one cannot share an item. | `other`: the id of the enchantment on the item |
+| `LEVEL` | The level is below 1 or above the highest level of the enchantment. | |
+| `LIMIT` | The item stores as many enchantments as it may, and this one is new on it. | `limit`, `base_limit`, `item_slots` and `max_limit`, the numbers of `/glintwork limit` |
+| `PERMISSION` | The applicant lacks `glintwork.enchant.<id>` while `enchanting.require-permission` is `true`. | `permission`: the permission it lacks |
+
+### Apply and its status
+
+`apply(caller, item, id, level, applicant, bypass)` puts `id` at `level` on the item, or sets that level when the
+item stores `id`, lower or higher. `caller` is your plugin. A `ChangeResult` holds `status()`, `verdict()` and
+`changed()`, which is whether the status is `CHANGED`. `ChangeStatus` has six constants, checked in this order:
+
+| Constant | When |
+| --- | --- |
+| `NO_ITEM` | The item is empty. |
+| `STANDBY` | Glintwork stands by, see `standby()`. |
+| `NEWER_DATA` | The item holds data of a newer Glintwork, which this version never changes. |
+| `REFUSED` | A rule refuses the change, also for a level below 1 or above 255; `verdict().refusal()` names it. |
+| `UNCHANGED` | The item stores `id` at that level already. |
+| `CHANGED` | The item changed. An item in the CrazyEnchantments format is written as Glintwork data. |
+
+`verdict()` is `null` for `NO_ITEM`, `STANDBY` and `NEWER_DATA`, and holds what the rules said for the other three.
+To take an enchantment off, use `remove`: a level below 1 is refused.
+
+### Setting the rules aside
+
+With `bypass` `true`, an applicant who holds `glintwork.bypass.policy` passes every rule except two: the enchantment
+must exist, and the level must be from 1 to 255. The verdict is then allowed, `bypassed()` is `true`, and
+`refusal()` names the rule that was set aside. With `bypass` `false`, or an applicant without the permission, the
+rules hold for everyone, operators included. `check` never sets a rule aside.
+
+Each item changed past a rule is written to the console, with the name of your plugin and of the applicant:
+
+```text
+GlintworkDisenchanter for Alex bypassed the enchantment policy: viper 9 on diamond_sword, which the rule level refuses.
+```
+
+The console holds `glintwork.bypass.policy` always, so `bypass` `true` with the console as applicant sets the rules
+aside for every change. When a player asks for the change, pass that player as the applicant. See
+[Bypass permissions](/docs/commands#bypass-permissions).
+
+### Remove
+
+`remove(caller, item, id)` takes `id` off the item, as `/glintwork remove` does: no rule is asked and nothing is
+logged. It ends with `NO_ITEM`, `STANDBY` and `NEWER_DATA` as `apply` does, with `UNCHANGED` when the item does not
+store `id`, and with `CHANGED` otherwise. Its result has no verdict.
+
 ## Threads on Paper and Folia
 
 A method that reads an item runs on a thread that may read it: for an item in a world or an inventory, the
 thread that owns it, which is the main thread on Paper and the thread of its region on Folia; for a stack in no
-world and no inventory, any thread.
+world and no inventory, any thread. A method that changes an item runs on a server tick thread.
 
 | Method | Thread | Checked by Glintwork |
 | --- | --- | --- |
 | `version()`, `standby()`, `enchantment(id)`, `enchantments()` | Any thread | Nothing to check |
 | `stored(item)` | A thread that may read the item: the thread that owns it for an item in a world or an inventory, any thread for a stack in neither | No: the calling thread is not checked |
 | `active(holder)` | The thread that owns the holder: the main thread on Paper, the thread of the holder's region on Folia | Yes: any other thread gets an `IllegalStateException` |
+| `check(item, id, level, applicant)` | A thread that may read the item and the permissions of the applicant: for a player, the thread that owns the player | No: the calling thread is not checked |
+| `apply(...)`, `remove(...)` | A server tick thread that may read the item, and for `apply` the permissions of the applicant: the main thread on Paper; on Folia, the thread that owns the holder of the item and the applicant | Partly: a thread that is not a server tick thread gets an `IllegalStateException`; which tick thread is not checked |
 | `EnchantmentInfo.name()`, `EnchantmentInfo.description()` | Any thread | Nothing to check |
 
 From a command or another thread, run the read on the holder's own scheduler, which is the main thread on Paper
@@ -270,7 +380,8 @@ player.getScheduler().run(plugin, task -> {
 ## A complete consumer plugin
 
 GlintworkDisenchanter is a small plugin that uses the API. `/disenchant` lists the Glintwork enchantments of the
-item in the player's main hand, each with whether it acts and, when it does not, why. Its source is
+item in the player's main hand, each with whether it acts and, when it does not, why, and
+`/disenchant remove <id>` takes one off and pays its level back in experience levels. Its source is
 [glintwork-example](https://github.com/alazso/Glintwork/tree/main/glintwork-example) in the Glintwork repository,
 whose release builds it against the API it published.
 
@@ -280,7 +391,10 @@ package so.alaz.glintwork.example;
 import org.bukkit.plugin.java.JavaPlugin;
 import so.alaz.glintwork.api.Glintwork;
 
-/** An example of the Glintwork API: /disenchant lists the Glintwork enchantments of the held item. */
+/**
+ * An example of the Glintwork API: /disenchant lists the Glintwork enchantments of the held item and takes one off for
+ * experience levels.
+ */
 public final class DisenchanterPlugin extends JavaPlugin {
 
     @Override
@@ -305,13 +419,18 @@ import java.util.Locale;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
+import so.alaz.glintwork.api.ChangeResult;
 import so.alaz.glintwork.api.EnchantmentInfo;
 import so.alaz.glintwork.api.Glintwork;
 import so.alaz.glintwork.api.InactiveReason;
 import so.alaz.glintwork.api.SlotEnchantment;
 
-/** /disenchant: lists the Glintwork enchantments of the held item, each with whether it acts and why not. */
+/**
+ * {@code /disenchant} lists the Glintwork enchantments of the held item, each with whether it acts and why not, and
+ * {@code /disenchant remove <id>} takes one off and pays its level back in experience levels.
+ */
 final class DisenchantCommand implements BasicCommand {
 
     private final Plugin plugin;
@@ -340,8 +459,10 @@ final class DisenchantCommand implements BasicCommand {
     private void run(Player player, String[] args) {
         if (args.length == 0) {
             list(player);
+        } else if (args.length == 2 && args[0].equals("remove")) {
+            remove(player, args[1]);
         } else {
-            player.sendMessage(Component.text("/disenchant"));
+            player.sendMessage(Component.text("/disenchant [remove <id>]"));
         }
     }
 
@@ -359,6 +480,19 @@ final class DisenchantCommand implements BasicCommand {
             player.sendMessage(name.append(Component.text(" " + enchantment.level() + ", " + state)));
         }
     }
+
+    private void remove(Player player, String id) {
+        ItemStack item = player.getInventory().getItemInMainHand();
+        int level = glintwork.stored(item).level(id);
+        ChangeResult result = glintwork.remove(plugin, item, id);
+        if (!result.changed()) {
+            player.sendMessage(Component.text("Nothing was removed: " + result.status() + "."));
+            return;
+        }
+        player.getInventory().setItemInMainHand(item);
+        player.giveExpLevels(level);
+        player.sendMessage(Component.text("Removed " + id + " " + level + " for " + level + " levels."));
+    }
 }
 ```
 
@@ -366,7 +500,7 @@ final class DisenchantCommand implements BasicCommand {
 name: GlintworkDisenchanter
 version: "1.0.0"
 main: so.alaz.glintwork.example.DisenchanterPlugin
-description: An example of the Glintwork API that lists the enchantments of the held item.
+description: An example of the Glintwork API that lists and removes the enchantments of the held item.
 api-version: "26.1"
 folia-supported: true
 dependencies:
@@ -384,6 +518,11 @@ A player with `disenchanter.use`, operators by default, runs `/disenchant` with 
 line gives the name of an enchantment, its level, and `active` or the reason in lower case, such as
 `inactive: wrong_slot`. The example reads `active(player)` on the player's own scheduler, since that method
 checks the thread, and it falls back to the id when `info()` is `null`.
+
+`/disenchant remove lifesteal` takes Lifesteal off the held item with `remove`, sets the item back in the main
+hand and gives the player as many experience levels as the level it had. When nothing changed, the answer names
+the status, such as `Nothing was removed: UNCHANGED.` The command runs on the player's own scheduler, which is a
+server tick thread, as `remove` needs.
 
 ## Stability
 

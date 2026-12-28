@@ -363,7 +363,7 @@ The children of `glintwork.player.*` are the permissions listed under it: thirte
 
 | Permission | Default | What it allows |
 | --- | --- | --- |
-| `glintwork.bypass.policy` | op | Lets `/glintwork add` and `/glintwork give` put an enchantment on an item against the enchanting rules. Each use is written to the console. |
+| `glintwork.bypass.policy` | op | Lets `/glintwork add` and `/glintwork give` put an enchantment on an item against the enchanting rules, and from 0.6.0 other plugins that act for this player or the console, through the [Developer API](/docs/developers#setting-the-rules-aside). Each use is written to the console. |
 | `glintwork.bypass.aura` | nobody | Keeps the player out of reach of every aura, the effects `aura_potion` and `aura_fire`. |
 | `glintwork.bypass.wings` | nobody | Keeps the flight the effect `flight` gives when another player who is not a friend comes near. |
 | `glintwork.bypass.kit-cooldown` | nobody | Lets the player claim a kit while a wait for it runs. The claim starts a new wait, which replaces the running one. |
@@ -375,6 +375,10 @@ The children of `glintwork.player.*` are the permissions listed under it: thirte
 ```text
 Alex bypassed the enchantment policy: viper 9 on diamond_sword, which the rule level refuses.
 ```
+
+From 0.6.0, when another plugin makes the change through the Developer API, the line starts with the name of that
+plugin and of the player or console it acts for, as in `GlintworkDisenchanter for Alex bypassed the enchantment
+policy: ...`.
 
 `glintwork.bypass.aura` and `glintwork.bypass.wings` default to false for everyone, operators included. An operator is reached by auras and loses the flight of Wings to an enemy unless the permission is given. A permission plugin that resolves wildcards can give them without naming them: with LuckPerms, the players of a group with `*` or `glintwork.*` have both. To keep the wildcard without them, set both to false for that group:
 
