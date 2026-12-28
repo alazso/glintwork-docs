@@ -26,8 +26,10 @@ on the holder's own hits. This page covers sixteen shipped enchantments:
 | Rage | Sword | III | Each hit that lands makes the later hits stronger |
 
 Every number on this page is the shipped value of the file in `plugins/Glintwork/enchantments`. Edit the file and
-run `/glintwork reload` to change it. Who counts as a friend is set by `relations.scoreboard-teams` in `config.yml`,
-see [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends).
+run `/glintwork reload` to change it. Who counts as a friend is set by `relations.scoreboard-teams` in `config.yml` and,
+from 0.6.0, by the relation sources other plugins add through the
+[Developer API](/docs/developers#relation-sources), see
+[Protection plugins, friends and metrics](/docs/configuration/protection-and-friends).
 
 Five more enchantments act in a fight: Last Stand, Blood Pact, Frenzy, Blackout and Tremor. Six more arrive in
 Glintwork 0.6.0: [Ender Bane and Nether Bane](/docs/enchantments/originals#ender-bane-and-nether-bane), which make
@@ -180,16 +182,16 @@ of the hit, a sprinting hit included, and knockback resistance does not lessen i
   it adds once per hit, at its highest level.
 
 Only friends count: by default the players on the wearer's scoreboard team with friendly fire off (see
-[Protection plugins, friends and metrics](/docs/configuration/protection-and-friends)). For a player on no team
-Leadership adds nothing, and `/glintwork explain` says why. Players in spectator mode, players the wearer cannot
+[Protection plugins, friends and metrics](/docs/configuration/protection-and-friends)). For a player without
+friends, such as one on no team, Leadership adds nothing, and `/glintwork explain` says why. Players in spectator mode, players the wearer cannot
 see, players who cannot see the wearer and the victim of the hit never count. What Leadership adds is not multiplied
 by `damage_multiply` or `rage`, as with `damage_add`.
 
 Charge and Revenge count friends the same way, within 8 blocks of the killer or of where the holder fell, and give
 each friend the potion effects once, taking one of `engine.budget.targets` for each friend given one. Charge gives
 the killer Speed too, through `holder: true` in its file, without taking from the budget. A friend who already has
-as much of an effect keeps theirs. For a player on no team, Charge speeds up the killer alone and Revenge gives
-nothing. They never give to the player killed or to the killer of the holder, even a friend.
+as much of an effect keeps theirs. For a player without friends, such as one on no team, Charge speeds up the killer
+alone and Revenge gives nothing. They never give to the player killed or to the killer of the holder, even a friend.
 
 ## Hits on players
 
@@ -510,9 +512,10 @@ why a wearer has no friend nearby.
   between the holder and a player pushed.
 - The lightning bolt of Paralyze and StormCaller is only a look but still thunders for the players nearby, often in
   a busy fight or a mob farm. `look: none` in the file shows no bolt and plays no thunder.
-- Leadership, Charge and Revenge find friends only through scoreboard teams, and Glintwork reads no party, clan or
-  faction plugin. On a server where no team makes friends, Leadership and Revenge do nothing and Charge speeds up
-  the killer alone.
+- Leadership, Charge and Revenge find friends through scoreboard teams and, from 0.6.0, the relation sources other
+  plugins add through the [Developer API](/docs/developers#relation-sources). Glintwork reads no party, clan or
+  faction plugin by itself. On a server where neither a team nor a relation source makes friends, Leadership and
+  Revenge do nothing and Charge speeds up the killer alone.
 - On Folia, the entities and friends near a fight in a part of the world another thread runs are left out, and
   `/glintwork explain` says so.
 

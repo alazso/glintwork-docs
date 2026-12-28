@@ -148,20 +148,21 @@ Every web is removed after its time.
 
 ## Doctor and friends
 
-Who counts as a friend comes from `relations.scoreboard-teams` in `config.yml`:
+Who counts as a friend comes from `relations.scoreboard-teams` in `config.yml` and, from 0.6.0, from the relation sources other plugins add through the [Developer API](/docs/developers#relation-sources). The key sets which teams count:
 
 | Value | Effect on Doctor |
 | --- | --- |
 | `friendly-fire-off` (default) | Players on one scoreboard team with friendly fire off are friends. They cannot hit each other, so their arrows fly through each other. Doctor follows each of its arrows and heals every friend the arrow flies through |
 | `all` | Every scoreboard team makes its members friends. On a team with friendly fire on, arrows hit: a Doctor arrow that hits a friend heals them instead of hurting them |
-| `off` | No team is read, so no one is a friend and Doctor does nothing |
+| `off` | No team is read, so only the relation sources of other plugins make players friends. Without one no two players are friends and Doctor does nothing |
 
 Rules:
 
 - A friend is healed once per friend and shot, so the three arrows of Multishot and the extra arrows of MultiArrow heal a friend once between them.
 - Glintwork follows an arrow for its first 10 seconds, and at most 256 projectiles at once.
-- Only players heal players. A player on no team has no friends.
-- Rank, nametag and tab list plugins often put players on a shared team with friendly fire on. Under the default, those players have no friends and Doctor does nothing for them. `/glintwork explain` says so.
+- Only players heal players. A player on no team has no friends unless a relation source of another plugin makes them some.
+- Arrows hit a friend that a relation source makes when the two share no team with friendly fire off. A Doctor arrow that hits a friend heals them instead of hurting them.
+- Rank, nametag and tab list plugins often put players on a shared team with friendly fire on. Under the default, that team makes those players no friends, so Doctor does nothing for them unless a relation source of another plugin makes them friends. `/glintwork explain` says so.
 - A Doctor that is switched off or denied lets the arrow hit as it would without it.
 
 The trigger `projectile_friend` is open to your own files: an effect that helps, such as a potion of Regeneration on the victim, works there.

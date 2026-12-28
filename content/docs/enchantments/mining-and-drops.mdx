@@ -96,6 +96,7 @@ Protection decides on each block.
 - **Before any event.** Glintwork leaves a block without a message when WorldGuard denies building there for the player, when the block is under spawn protection, when the player is in a game mode that cannot build, or when the block lies outside the world border. Blast still breaks the rest of its area. A vein or a tree that runs into such a place stops there.
 - **Through the break event.** Every other block goes through the server's own break. The first extra block whose break a plugin cancels ends the run, so a claim border sends at most one message per mined block. A WorldGuard `block-break` deny flag works this way and shows WorldGuard's own message.
 - **A failed region check.** When a WorldGuard call fails, Glintwork denies the block.
+- **Through the Developer API.** From 0.6.0, another plugin can stop every extra block of one break before any of them breaks, through the [Developer API](/docs/developers#breaking-more-blocks). The mined block still breaks, and the tool does not wear for the others.
 
 Claims and regions keep other players from breaking a build with these enchantments. They do not stop the owner or the players the owner trusts.
 
@@ -274,6 +275,7 @@ It stopped so the tool keeps the durability to break the mined block.
 It stopped because the enchanted tool left the main hand, changed or broke.
 vein_break does not run on a break an enchantment caused.
 vein_break works only with the tool in the main hand.
+A plugin stopped the extra blocks of vein_break.
 The mined block stone is not in the block group ores, so nothing more broke.
 No log above the mined one has a natural canopy on top of it, so the logs are taken for a build and only the mined log broke.
 ```

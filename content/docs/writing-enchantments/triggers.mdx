@@ -212,6 +212,8 @@ For each trigger entry Glintwork checks, in this order:
 5. The `per` option allows this projectile. Otherwise `once`.
 6. The cooldown has run out. Otherwise `cooldown`.
 7. The chance roll succeeds. Otherwise `chance`.
+8. From 0.6.0, no other plugin stops the activation through the [Developer API](/docs/developers#activations).
+   Otherwise `cancelled`, with no cooldown started and the turn of `per` given back.
 
 Then the effects run, and the attempt ends `fired`, `unchanged` or `cancelled`.
 
@@ -233,6 +235,8 @@ Effects that report it:
 - `flight`, at a check where it neither gives a flight nor ends one.
 - `insta_break`, when it leaves the hit to dig as usual or the block breaks at the first hit already.
 - `double_catch`, when the catch stays as it is.
+- `area_break`, `vein_break`, `tree_break` and `crop_break`, from 0.6.0, when another plugin stops their extra
+  blocks through the [Developer API](/docs/developers#breaking-more-blocks).
 
 ### The damage a hit lands with
 

@@ -161,14 +161,17 @@ lines:
 
 The time of the last failure is in the time zone of the server with its offset from UTC, as in
 `2, last IllegalStateException at 2026-12-17 02:00:00 -08:00`. Before 0.4.0 it is in UTC. The
-`Scoreboard teams failures` line of the Relations section has the same form.
+`Scoreboard teams failures` line of the Relations section has the same form, and so has the failures line of each
+relation source another plugin added.
 
 See [Troubleshooting](/docs/troubleshooting) for the two commands.
 
 ## Friends
 
 Friends come from scoreboard teams. With the shipped setting, two players are friends when they are on one
-scoreboard team and that team has friendly fire off. No party, faction or claim plugin is read.
+scoreboard team and that team has friendly fire off. From 0.6.0, a party, faction or claim plugin can add its own
+friends through the [Developer API](/docs/developers#relation-sources), and a player it calls friendly counts as a
+teammate does.
 
 To make two players friends:
 
@@ -209,7 +212,7 @@ relations:
 | --- | --- |
 | `friendly-fire-off` | Players on one team count as friends only when the team has friendly fire off, as `/team modify <team> friendlyFire false` sets it. Nametag and tab list plugins often put the players of one rank on a team with friendly fire on, so such teams make no friends |
 | `all` | Every scoreboard team makes its members friends |
-| `off` | No team is read, so no one is a friend |
+| `off` | No team is read, so only the relation sources of other plugins make players friends, and without one no two players are friends. An ally a summon called is still a friend of its owner and of the other allies of that owner |
 
 `/glintwork reload` applies a change of this key.
 
@@ -225,11 +228,22 @@ Details:
 - For a player without friends, such as one on no team, the enchantments that count only friends do nothing, and
   `/glintwork explain` says why: the player is on no scoreboard team, the player is on no team of their own
   scoreboard (which a plugin set in place of the main one), or the team has friendly fire on while
-  `relations.scoreboard-teams` counts only teams with friendly fire off.
+  `relations.scoreboard-teams` counts only teams with friendly fire off. With relation sources of other plugins,
+  `/glintwork explain` gives such a reason only when every source that is on gives one and no source is `FAILED`,
+  and names each.
 
 The Relations section of the diagnostics file shows whether teams are read (`Source`), how many reads failed
 (`Scoreboard teams failures`) and how often each answer was given (`Relation calls`: friendly, neutral, hostile and
-unknown). The console logs a line for the relation source when the server starts.
+unknown). The console logs a line for scoreboard teams when the server starts.
+
+Each relation source another plugin added has its own two lines in that section, after those of scoreboard teams
+and in the order the sources registered: `Source`, such as `Chosen teams on. Registered by GlintworkDisenchanter.`,
+and `<name> failures`, such as `Chosen teams failures`. Glintwork asks scoreboard teams first and the added sources
+after them, and a source that fails makes the relation unknown, unless another source calls the pair friendly. The
+line of the start, `Relations: Scoreboard teams on.`, names scoreboard teams alone. The console logs one more line
+when a plugin adds a source and one when the source is removed, such as
+`Relation source Chosen teams of GlintworkDisenchanter is registered.` See
+[Relation sources](/docs/developers#relation-sources).
 
 ## Bedrock players
 
@@ -252,7 +266,7 @@ Glintwork sends pseudonymous usage statistics and error reports to FastStats, un
 | The number of enchantments, and how many of them are your own files | Items |
 | How many times enchantments ran and books were applied | The content of your files |
 | Whether messages follow each player's language | |
-| Errors Glintwork handled | |
+| Errors Glintwork handled | The failures of a relation source another plugin added |
 
 The count of enchantment runs holds only the attempts that did something. An attempt that `/glintwork explain`
 shows as `unchanged`, such as a heal on a player at full health, is not counted.

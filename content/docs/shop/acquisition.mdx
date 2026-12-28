@@ -94,6 +94,11 @@ the player, or drops at their feet when the inventory is full.
 An enchantment the table put on an item is a Glintwork enchantment like any other. It takes a place under the slot
 limit, and a grindstone removes it only while `enchanting.grindstone-removes` is on.
 
+Another plugin can stop the enchantment from going on the item, through the
+[Developer API](/docs/developers#item-events). The vanilla enchant then goes ahead without it, the player gets no
+book in its place and is told nothing, and the `Stopped by a plugin` line of the [diagnostics](#diagnostics) counts
+it.
+
 ## Chests
 
 Chests roll once for each container that fills from a loot table when a player opens it, and for each reward a
@@ -385,6 +390,7 @@ since the server started, and the line of a source stays at 0 while it is off.
 | `Librarian trades` | The rolls of librarians, then the trades that sell a Glintwork book, counted when the trade is made: `<n> rolls, <n> given: <n> books, <n> lost books` |
 | `Not rolled` | For every source together, what met the first rules of a source and did not roll: `<n> without the permission, <n> in a world left out, <n> idle anglers, <n> containers without a free slot, <n> containers that rolled before` |
 | `Nothing to give` | For every source together, the rolls that passed when no category had anything to give: `<n> passed rolls` |
+| `Stopped by a plugin` | For every source together, the enchantments of the table that another plugin stopped from going on an item through the [Developer API](/docs/developers#item-events): `<n> enchantments` |
 
 `idle anglers` counts the catches of players who had not turned the view within `turned-within`.
 `containers without a free slot` and `containers that rolled before` count the fills of chests. Trades never count

@@ -208,13 +208,13 @@ The placeholders used most:
 | `protection-crystal` | The protection crystal item and its messages |
 | `tinkerer` | The messages of the tinkerer and the lines of a payout |
 | `xp-bottle` | The bottle of experience the tinkerer pays |
-| `blacksmith` | The messages of the blacksmith |
+| `blacksmith` | The messages of the blacksmith. From 0.6.0 also `blacksmith.cancelled`, which tells a player that another plugin stopped a combination |
 | `kit` | The name and description of each kit, as `kit.<id>.name` and `kit.<id>.description`. A kit without a name shows its id in title case |
 | `kits` | What a player is told about a claim, and why a claim is refused, under `kits.refused` |
 | `exchange` | The messages for a purchase or payout that did not go through |
 | `shop` | What a buyer is told in chat |
 | `gui` | The menus: `gui.shop` (the shop, with one entry for each button), `gui.shop-items` (the pages of other items), `gui.scrambler`, `gui.tinkerer`, `gui.info`, `gui.blacksmith`, `gui.kits` (the kit menu) and `gui.kit-preview` (the preview of a kit), the shared `gui.footer` and `gui.common` buttons, `gui.prompt` (a question asked in chat) and `gui.error` |
-| `command` | The answers of `/glintwork` and its subcommands, with one entry for each subcommand. `command.kits` holds the answers of `/glintwork kits give`, `claim` and `reset` |
+| `command` | The answers of `/glintwork` and its subcommands, with one entry for each subcommand. `command.kits` holds the answers of `/glintwork kits give`, `claim` and `reset`. From 0.6.0 also `command.cancelled`, the answer of `/glintwork add` when another plugin stopped the change, with `<player>` the player who holds the item |
 | `combat` | What combat enchantments show: `combat.rage.bar` and `combat.rage.lost` |
 | `movement` | What movement enchantments show above the hotbar: `movement.flight.warning`, `movement.flight.ended` and `movement.flight.left` |
 | `enchant` | The enchantments: `enchant.<id>.name`, which item lore and books show, and `enchant.<id>.description`, which a book and the enchantment info show. An enchantment without a name shows its id |

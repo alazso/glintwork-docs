@@ -272,7 +272,7 @@ The full form is `/glintwork add <enchantment> [level] [player]`. Permission: `g
 | `once` | The `per` option of the trigger refused this projectile or hit. |
 | `cooldown` | The cooldown had not run out. |
 | `chance` | The chance roll failed. |
-| `cancelled` | Another plugin cancelled the event after the attempt fired. The effects that act on the world did not run and the cooldown is given back. |
+| `cancelled` | Another plugin cancelled the event after the attempt fired. The effects that act on the world did not run and the cooldown is given back. From 0.6.0 it also means that another plugin stopped the activation through the [Developer API](/docs/developers#activations) before any effect ran. The detail then says `a plugin cancelled the activation`, and no cooldown starts. |
 
 `/glintwork inspect [player]` lists the enchantments on held and worn items and says for each whether it is active, switched off, not in a slot it counts in, denied by permission or not defined by any file.
 

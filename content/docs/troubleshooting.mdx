@@ -91,7 +91,7 @@ An attempt is one enchantment answering one trigger once. A trigger that never h
 | `denied` | The player has `glintwork.deny.<id>` set to true. The line says `the deny permission is set`. | Remove the permission, or see [the wildcard case](#a-whole-group-gets-nothing-from-any-enchantment). |
 | `inactive` | The enchantment is switched off. The line says `the definition is disabled`. | Set `enabled: true` in its file and run `/glintwork reload`. |
 | `generated` | The event was caused by another enchantment, and this trigger does not answer such events, or the chain reached its deepest level. The line names the enchantment that caused the event. | This keeps two enchantments from setting each other off without end. Set `on-generated: true` on the trigger only if it should answer damage that enchantments cause. |
-| `cancelled` | The attempt fired, and then a plugin cancelled the hit, break or drop. The effects that act on the world did not run, and the cooldown was given back. | Find the plugin that cancels the event, often a protection or combat plugin. |
+| `cancelled` | The attempt fired, and then a plugin cancelled the hit, break or drop. The effects that act on the world did not run, and the cooldown was given back. From 0.6.0 it also means that another plugin stopped the activation through the [Developer API](/docs/developers#activations) before any effect ran; the line then says `a plugin cancelled the activation`, and no cooldown started. | Find the plugin that cancels the event, often a protection or combat plugin, or the plugin that stops the activation. |
 
 ### What the effects report
 
@@ -209,6 +209,8 @@ A book, the blacksmith, `/glintwork add` and `/glintwork give` all ask the same 
 `/glintwork limit [player]` breaks the limit of the held item into its parts: the base, with the `config.yml` key or the permission it came from, what slot crystals added and failed books took on this item, the maximum, and the limit with the places used and free.
 
 `The item holds data of a newer Glintwork and was not changed.` means the item was written by a newer version of the plugin than the one that runs. Update Glintwork.
+
+From 0.6.0, another plugin can stop the change through the [Developer API](/docs/developers#item-events) after every rule passed. A book is then not used up, the item does not change, and the player reads nothing. The blacksmith says `A plugin stopped the combination. Nothing was taken.`, and `/glintwork add` says `A plugin stopped the change of the item <player> holds.` `/glintwork give` fires no event, so no plugin stops it.
 
 ## Validate the files
 
@@ -346,9 +348,9 @@ The file starts with the plugin version and the time, then holds these parts in 
 | File errors | The errors of `groups.yml`, `categories.yml`, the enchantment files and the kit files, as `/glintwork validate` lists them, or `None`. |
 | Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. It also says whether the import is finalized, with the items converted since the start, the items left in CrazyEnchantments form and the slots searched since the start. |
 | Kits | The kits loaded, the kits switched off, the kits whose `bypass-policy` sets a rule aside, the state of the database `glintwork.db`, and the lines `Cooldowns loaded`, `Cooldowns in memory` and `Cooldowns not saved`. |
-| Acquisition | From 0.6.0. The rolls of the enchanting table, chests, fishing and librarian trades and what they gave, what did not roll for want of the permission, in a world left out, for an idle angler, for a container without a free slot or for a container that rolled before, and the rolls that passed with nothing to give. |
+| Acquisition | From 0.6.0. The rolls of the enchanting table, chests, fishing and librarian trades and what they gave, what did not roll for want of the permission, in a world left out, for an idle angler, for a container without a free slot or for a container that rolled before, the rolls that passed with nothing to give, and the enchantments of the table that another plugin stopped (`Stopped by a plugin`). |
 | Protection | Whether WorldGuard is hooked, failed region and relation checks, the `protection.unhooked-pvp-check` in use, the order of the damage listeners, the probe answers held, and for each kind of action how often it was allowed, denied or dealt nothing. |
-| Relations | Whether scoreboard teams are read, failed reads, and how often a relation was answered friendly, neutral, hostile or unknown. |
+| Relations | Whether scoreboard teams are read and, from 0.6.0, each relation source other plugins added through the [Developer API](/docs/developers#relation-sources), the failed reads of each, and how often a relation was answered friendly, neutral, hostile or unknown. |
 | Mining | The runs of the mining enchantments and the blocks they broke, refused and passed over. |
 | Drops | The furnace recipes known, and what the drop enchantments smelted, moved and added. |
 | Farming | Crops harvested, blocks tilled and planted, seeds taken, stages grown, and what was refused. |
@@ -371,7 +373,7 @@ melee_hit: 1204 attempts, 311 fired, 12 unchanged, 3 cancelled, 48 ms
 
 `attempts` counts every attempt of that trigger since the server started, `fired`, `unchanged` and `cancelled` those that ended that way, and the time is what the attempts took together. A trigger with many attempts and no `fired` points at a chance, a condition or a cooldown: use `/glintwork explain` on a player.
 
-The `Region check failures` line of the Protection section and the `Scoreboard teams failures` line of the Relations section end with the kind and the time of the last failure, once there is one. Until then they hold the number alone, and the `Relation check failures` line of the Protection section always does. That time is in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`, like the time at the head of the file. Before 0.4.0 it is in UTC.
+The `Region check failures` line of the Protection section, and the `Scoreboard teams failures` line and the failures line of each relation source another plugin added in the Relations section, end with the kind and the time of the last failure, once there is one. Until then they hold the number alone, and the `Relation check failures` line of the Protection section always does. That time is in the time zone of the server with its offset from UTC, as in `2026-12-23 09:26:47 -08:00`, like the time at the head of the file. Before 0.4.0 it is in UTC.
 
 <Callout type="warn" title="Read the file before you share it">
 The file holds your config files, `transactions.log` and recent console lines. Values under keys that look like secrets are hidden, and each file is cut after 256 KiB. It still shows your settings, so read it before you post it in public.
@@ -766,6 +768,7 @@ From 0.6.0 the enchanting table can give Glintwork enchantments and books (see [
 6. **The button and the cost.** Only the third button rolls, the one that costs three levels and three lapis, and only when it asks for `min-cost` levels or more, 30 as shipped. In vanilla that takes 15 bookshelves around the table. The first and the second button, and a third button that asks for less, roll nothing and are not counted.
 7. **The game mode.** Only players in survival or adventure mode roll. A player in creative or spectator mode never rolls.
 8. **The chance.** At the shipped `chance: 5`, 5 rolls in 100 pass, so many enchants can give nothing. The `Enchanting table` line counts the rolls and what they gave. For a test, set `chance` to `100`, run `/glintwork reload`, and set it back afterwards.
+9. **Another plugin.** A plugin can stop an enchantment from going on the item through the [Developer API](/docs/developers#item-events). The vanilla enchant then goes ahead without it and no book is given in its place. The `Stopped by a plugin` line of the Acquisition section counts these.
 
 While `shop.enchanting-table` is `true`, a right click opens the shop in place of the table: the player reaches the table by sneaking.
 
@@ -859,7 +862,7 @@ Operators have `glintwork.bypass.policy`, which lets `/glintwork add` and `/glin
 
 ### An effect does not reach other players
 
-`/glintwork explain` shows `Protection stopped ...` with the reason. Effects that reach an entity other than the one hit ask protection first, and they spare friends. Check `protection.unhooked-pvp-check` and `relations.scoreboard-teams` in `config.yml`. See [Protection plugins and friends](/docs/configuration/protection-and-friends).
+`/glintwork explain` shows `Protection stopped ...` with the reason. Effects that reach an entity other than the one hit ask protection first, and they spare friends. Check `protection.unhooked-pvp-check` and `relations.scoreboard-teams` in `config.yml`, and the Relations section of `/glintwork diagnostics`: a relation source another plugin added can make the players friends, and a source that fails makes the relation unknown, which stops the effect. See [Protection plugins and friends](/docs/configuration/protection-and-friends).
 
 ### Prices in money do not work
 

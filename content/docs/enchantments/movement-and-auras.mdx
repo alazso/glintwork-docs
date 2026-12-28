@@ -114,7 +114,7 @@ never runs out and its icon never blinks while they stay near, and it fades 11 t
 stronger or longer effect a friend already has, such as Haste II from a beacon, is kept and never sent again.
 
 They count friends as the `friends_potion` effect does (see [Combat enchantments](/docs/enchantments/combat)): the
-players that `relations.scoreboard-teams` makes friends, nearest first, never players in spectator mode, players the
+players that `relations.scoreboard-teams` and the relation sources of other plugins make friends, nearest first, never players in spectator mode, players the
 wearer cannot see or players who cannot see the wearer. Each friend given something takes one of
 `engine.budget.targets`. The wearer gets nothing, and a player without friends, such as one on no team, gives
 nothing: `/glintwork explain` shows that check as unchanged, with the reason. Neither needs the wearer to move, and
@@ -343,8 +343,9 @@ Protection stopped aura_potion on 1 of 2 players near the wearer; the first: <re
 **Commander and Angel**
 
 - Commander's Haste and Angel's Regeneration last up to 16 seconds after a friend walks away.
-- Commander and Angel find friends only through scoreboard teams, and Glintwork reads no party, clan or faction
-  plugin.
+- Commander and Angel find friends through scoreboard teams and, from 0.6.0, the relation sources other plugins add
+  through the [Developer API](/docs/developers#relation-sources). Glintwork reads no party, clan or faction plugin
+  by itself.
 
 **Folia and standby**
 

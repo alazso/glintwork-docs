@@ -116,6 +116,7 @@ Protection decides on each block, as for the [mining enchantments](/docs/enchant
 - **Through the server's events.** Harvester breaks each crop through the server's own break. Tiller and Planter fire the server's place event for each block. GreenThumb fires the grow event and the fertilize event. The first block whose event a plugin cancels ends the use, so a claim border sends at most one message.
 - **WorldGuard flags.** Where the player may build, a `block-break` deny flag stops Harvester and Tiller, and a `block-place` deny flag stops Tiller, Planter and GreenThumb, each at the first such block through WorldGuard's own listener, which shows its message. The `crop-growth` deny flag, or `dynamics.disable-crop-growth` in WorldGuard's world configuration, stops GreenThumb without a message for every player, region owners included.
 - **A failed region check.** When a WorldGuard call fails, Glintwork denies the block.
+- **Through the Developer API.** From 0.6.0, another plugin can stop every extra crop of one Harvester break before any of them breaks, through the [Developer API](/docs/developers#breaking-more-blocks). The mined crop still breaks.
 
 Claims and regions protect a farm from other players, never from its owner.
 
@@ -196,6 +197,7 @@ block-groups:
 crop_break broke 6 of 8 more blocks.
 Left in place: 2 not grown.
 The mined crop wheat is not grown, so nothing more broke.
+A plugin stopped the extra blocks of crop_break.
 soil_till tilled 5 of 8 more blocks.
 Left as they are: 2 with something on top, 1 with something hanging on a side.
 It stopped so the hoe keeps the durability to till the clicked block.

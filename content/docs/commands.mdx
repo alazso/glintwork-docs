@@ -66,6 +66,7 @@ Details that the table leaves out:
 - **Dust and scramblers without chances.** `/glintwork dust` and `/glintwork scrambler` still give their items while `books.chances` is `false`, though those items have no use then: a click with one on a book is refused and nothing is taken. See [Books without chances](/docs/shop/books#books-without-chances).
 - **`add`, `remove` and `limit` read the main hand.** An empty hand answers that the player holds no item.
 - **An item with data of a newer Glintwork** is not changed by `add`, and `limit` cannot read it. Both say so.
+- **Another plugin can stop `add`.** From 0.6.0, a plugin that cancels the change through the [Developer API](/docs/developers#item-events) leaves the item as it was, and the answer says that a plugin stopped the change of the item the player holds. `remove` and `give` cannot be stopped that way.
 
 More on each item: [books and lost books](/docs/shop/books), [dust](/docs/shop/dust), [scrolls and the scrambler](/docs/shop/scrolls), [crystals](/docs/shop/crystals).
 

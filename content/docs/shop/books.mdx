@@ -65,6 +65,11 @@ A click with a book does nothing special, and stays an ordinary click that swaps
 A book that adds or raises plays the level-up sound to the player. Any other book that is used up plays the sound
 of an item that breaks.
 
+From 0.6.0, another plugin can stop a book through the [Developer API](/docs/developers#item-events). A stopped add
+or raise leaves the book unused and the item as it was, with no chat line. A stopped loss uses up the book as a
+plain fail: the item keeps everything, its places and its white scroll included, and the chat line says that the
+book failed.
+
 ### What a book refuses
 
 A refused book is not used up and the item is not changed. The player gets a chat line that says why.

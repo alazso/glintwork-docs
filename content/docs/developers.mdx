@@ -1,12 +1,14 @@
 ---
 title: Developer API
-description: Read the Glintwork enchantments of items, players and mobs from another plugin, with whether each is active and why not, and put them on items and take them off under the rules of Glintwork. Arrives in Glintwork 0.6.0.
+description: Read the Glintwork enchantments of items, players and mobs from another plugin, with whether each is active and why not, put them on items and take them off under the rules of Glintwork, stop item changes and enchantment activations through events, and add your own friends through relation sources. Arrives in Glintwork 0.6.0.
 ---
 
 Glintwork has an API for other plugins, in the package `so.alaz.glintwork.api`. It reads the Glintwork
 enchantments an item stores, the enchantments a player or mob wears and holds with whether each is active and,
 when it is not, why, and each enchantment as its file defines it. It also asks whether an enchantment may go on an
 item, puts one on or sets its level under the rules that books and `/glintwork add` follow, and takes one off.
+Through events, a plugin stops an item change or an enchantment that is about to act, and through relation sources
+it adds its own friends, such as the members of a party, a faction or a claim.
 
 <Callout type="info" title="Arrives in 0.6.0">
 The API on this page arrives in Glintwork 0.6.0. The `glintwork-api` versions published up to 0.5.0 hold only
@@ -104,6 +106,7 @@ getLogger().info("Found Glintwork " + glintwork.version());
 | `check(item, id, level, applicant)` | `Verdict`: what the rules say about `id` at `level` on `item` for `applicant` (see [Check, apply and remove](#check-apply-and-remove)) |
 | `apply(caller, item, id, level, applicant, bypass)` | `ChangeResult`: puts `id` at `level` on `item`, or sets that level, when the rules allow it |
 | `remove(caller, item, id)` | `ChangeResult`: takes `id` off `item` |
+| `registerRelationSource(owner, source)` | `RelationRegistration`: adds a source that tells Glintwork who is friendly (see [Relation sources](#relation-sources)) |
 
 While Glintwork stands by, no enchantment acts and no item is changed: `active` gives every enchantment the
 reason `STANDBY`, and `apply` and `remove` end with the status `STANDBY` for an item that is not empty. Reads of
@@ -111,7 +114,8 @@ items still work. See
 [Standby while CrazyEnchantments is installed](/docs/getting-started#standby-while-crazyenchantments-is-installed).
 
 Every collection the API returns is unmodifiable, and every value it returns is a snapshot that does not follow
-later changes, except the name and description of an `EnchantmentInfo`, which are rendered when asked. No
+later changes, except the name and description of an `EnchantmentInfo`, which are rendered when asked, and the
+`RelationRegistration` that `registerRelationSource` returns, whose `isRegistered()` follows the source. No
 parameter or result is `null` unless it is marked `@Nullable` (JSpecify): the package is `@NullMarked`.
 
 ## What an item stores
@@ -315,7 +319,7 @@ first three:
 
 `apply(caller, item, id, level, applicant, bypass)` puts `id` at `level` on the item, or sets that level when the
 item stores `id`, lower or higher. `caller` is your plugin. A `ChangeResult` holds `status()`, `verdict()` and
-`changed()`, which is whether the status is `CHANGED`. `ChangeStatus` has six constants, checked in this order:
+`changed()`, which is whether the status is `CHANGED`. `ChangeStatus` has seven constants, checked in this order:
 
 | Constant | When |
 | --- | --- |
@@ -324,9 +328,10 @@ item stores `id`, lower or higher. `caller` is your plugin. A `ChangeResult` hol
 | `NEWER_DATA` | The item holds data of a newer Glintwork, which this version never changes. |
 | `REFUSED` | A rule refuses the change, also for a level below 1 or above 255; `verdict().refusal()` names it. |
 | `UNCHANGED` | The item stores `id` at that level already. |
+| `CANCELLED` | A listener cancelled the `EnchantmentApplyEvent`, or the `EnchantmentUpgradeEvent` for an item that stores `id`, which fires with the cause `PLUGIN` (see [Events](#events)). The item does not change. |
 | `CHANGED` | The item changed. An item in the CrazyEnchantments format is written as Glintwork data. |
 
-`verdict()` is `null` for `NO_ITEM`, `STANDBY` and `NEWER_DATA`, and holds what the rules said for the other three.
+`verdict()` is `null` for `NO_ITEM`, `STANDBY` and `NEWER_DATA`, and holds what the rules said for the other four.
 To take an enchantment off, use `remove`: a level below 1 is refused.
 
 ### Setting the rules aside
@@ -348,9 +353,417 @@ aside for every change. When a player asks for the change, pass that player as t
 
 ### Remove
 
-`remove(caller, item, id)` takes `id` off the item, as `/glintwork remove` does: no rule is asked and nothing is
-logged. It ends with `NO_ITEM`, `STANDBY` and `NEWER_DATA` as `apply` does, with `UNCHANGED` when the item does not
-store `id`, and with `CHANGED` otherwise. Its result has no verdict.
+`remove(caller, item, id)` takes `id` off the item, as `/glintwork remove` does: no rule is asked, no event fires
+and nothing is logged. It ends with `NO_ITEM`, `STANDBY` and `NEWER_DATA` as `apply` does, with `UNCHANGED` when
+the item does not store `id`, and with `CHANGED` otherwise. Its result has no verdict.
+
+## Events
+
+The events of the package `so.alaz.glintwork.api.event` let a plugin stop what Glintwork is about to do: put an
+enchantment on an item or change its level, take what a failed book costs, run an enchantment, and break more
+blocks around a mined one. Each event fires before anything changes and after any chance roll, so a listener sees
+the outcome Glintwork is about to carry out. Each is `Cancellable` and offers cancel only: no value of an event can
+be changed. Glintwork builds an event only while a listener is registered for it. A listener at `MONITOR` that sees
+an event not cancelled knows the change is about to happen, not that it did. The constructors are for Glintwork:
+an event another plugin fires changes nothing.
+
+| Event | Fires when | Thread | A cancel |
+| --- | --- | --- | --- |
+| `EnchantmentApplyEvent` | An enchantment the item does not store is about to go on it: by a book, the blacksmith, the enchanting table, `/glintwork add` or `apply` | The thread that owns the item | Keeps the item as it is, and does more by cause (see [Item events](#item-events)) |
+| `EnchantmentUpgradeEvent` | The level of an enchantment the item stores is about to change: a book or the blacksmith raises it, and `/glintwork add` and `apply` set the level they are given, which may be lower. The enchanting table only adds, so it never fires this event | The thread that owns the item | As for `EnchantmentApplyEvent` |
+| `EnchantmentDestroyEvent` | A failed book is about to cost the item something (see [The cost of a failed book](#the-cost-of-a-failed-book)) | The thread of the player who clicks the book | Keeps the item, its enchantments, its places and its white scroll. The book is still used up, as a plain fail |
+| `EnchantmentActivateEvent` | An enchantment is about to act for a trigger, such as a hit or a mined block: its conditions held, its cooldown had run out, its chance roll passed and none of its effects has run | The thread of the trigger's event, or the player's own thread for `interval`, which on Folia is the thread that owns the actor | No effect runs and no cooldown starts, and a projectile gets its turn back (see [Activations](#activations)) |
+| `EnchantmentMassBreakEvent` | An `area_break`, `vein_break`, `tree_break` or `crop_break` effect, such as that of Blast, VeinMiner, TreeFeller or Harvester, is about to break more blocks around one a player mined | The thread that owns the mined block | None of the extra blocks breaks, and the mined block breaks as the server decided (see [Breaking more blocks](#breaking-more-blocks)) |
+
+A listener stops a change by cancelling the event:
+
+```java
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import so.alaz.glintwork.api.event.ChangeCause;
+import so.alaz.glintwork.api.event.EnchantmentApplyEvent;
+
+final class NoTableLifesteal implements Listener {
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onApply(EnchantmentApplyEvent event) {
+        if (event.getCause() == ChangeCause.ENCHANTING_TABLE && event.getEnchantment().equals("lifesteal")) {
+            event.setCancelled(true);
+        }
+    }
+}
+```
+
+Register it in `onEnable` as any listener, with
+`getServer().getPluginManager().registerEvents(new NoTableLifesteal(), this)`. The events follow the rules of every
+Bukkit event: `priority` orders the listeners of all plugins, and with `ignoreCancelled = true` a listener does not
+see an event a listener before it cancelled. The listeners of the example plugin are in
+[A complete consumer plugin](#a-complete-consumer-plugin).
+
+### Item events
+
+`EnchantmentApplyEvent`, `EnchantmentUpgradeEvent` and `EnchantmentDestroyEvent` extend `EnchantmentItemEvent`.
+Each fires on the thread that owns the item, after the rules allowed the change and after any chance roll, before
+anything changes. Listen to one of the three: `EnchantmentItemEvent` has no handler list.
+
+The three have:
+
+| Method | Returns |
+| --- | --- |
+| `getCause()` | `ChangeCause`: what changes the item |
+| `getPlayer()` | `@Nullable Player`: the player whose item changes: the one who uses the book, the blacksmith or the enchanting table, or whose held item `/glintwork add` changes. For `PLUGIN`, the applicant when it is a player, else `null` |
+| `getApplicant()` | `CommandSender`: whose permissions the rules read: that player, the sender of the command, or the applicant of the plugin. For `COMMAND`, the rules read `glintwork.enchant.<id>` and `glintwork.bypass.policy` of the sender and the limit permissions of the player who holds the item, the one `getPlayer()` gives |
+| `getPlugin()` | `@Nullable Plugin`: the plugin that asks, for `PLUGIN`; `null` for every other cause |
+| `getItem()` | `ItemStack`: a copy of the item before the change; changing the copy changes nothing |
+| `getEnchantment()` | `String`: the id of the enchantment, such as `lifesteal` |
+| `isBypassed()` | `boolean`: whether the change passes a rule only because the applicant holds `glintwork.bypass.policy`. Only `COMMAND` and `PLUGIN` set rules aside (see [Setting the rules aside](#setting-the-rules-aside)) |
+
+`EnchantmentApplyEvent` adds:
+
+| Method | Returns |
+| --- | --- |
+| `getLevel()` | `int`: the level the enchantment is about to have |
+
+`EnchantmentUpgradeEvent` adds:
+
+| Method | Returns |
+| --- | --- |
+| `getPreviousLevel()` | `int`: the level the item stores now |
+| `getLevel()` | `int`: the level the enchantment is about to have |
+
+`ChangeCause` has five constants. Besides keeping the item as it is, a cancel of `EnchantmentApplyEvent` or
+`EnchantmentUpgradeEvent` does what the cause says:
+
+| Constant | What changes the item | A cancel |
+| --- | --- | --- |
+| `BOOK` | A player clicked an enchantment book onto the item | The book is not used up, and Glintwork says nothing |
+| `BLACKSMITH` | A player combined two items at the [blacksmith](/docs/shop/blacksmith) | The combination takes nothing, and the player reads `blacksmith.cancelled`: "A plugin stopped the combination. Nothing was taken." |
+| `ENCHANTING_TABLE` | The enchanting table added a Glintwork enchantment to a vanilla enchant | The vanilla enchant goes ahead without it, no book is given in its place, and the `Stopped by a plugin` line of the [Acquisition section](/docs/shop/acquisition#diagnostics) counts it |
+| `COMMAND` | `/glintwork add` | The item does not change, and the sender reads `command.cancelled`: "A plugin stopped the change of the item `<player>` holds." |
+| `PLUGIN` | A plugin, through `apply` | `apply` ends with `CANCELLED` |
+
+The blacksmith fires one event for each enchantment the first item gains or raises, in the order of the
+combination, at the confirm and before the payment. The first cancel stops the whole combination, and the events
+after it do not fire. An enum may gain constants in a minor release, so a `switch` over `ChangeCause` needs a
+default branch.
+
+### The cost of a failed book
+
+`EnchantmentDestroyEvent` fires for `BOOK` only, when a failed book is about to cost the item something. A failed
+book that costs the item nothing fires nothing. Its `getPlugin()` is `null` and its
+`isBypassed()` is `false`. It adds:
+
+| Method | Returns |
+| --- | --- |
+| `getLoss()` | `DestroyLoss`: what the failure is about to cost |
+| `getProtectedLoss()` | `@Nullable DestroyLoss`: for `WHITE_SCROLL`, what the scroll protects the item from, `ITEM` or `ENCHANTMENT`; `null` for every other loss |
+| `getLevel()` | `int`: the level of the book |
+
+`DestroyLoss` has four constants, the four things a failed book can take:
+
+| Constant | What the item is about to lose |
+| --- | --- |
+| `ITEM` | The item itself: a fail that destroys, on an item without a white scroll, except a raise while `books.upgrade-destroy` is `enchantment` |
+| `ENCHANTMENT` | The enchantment the book was to raise: a fail that destroys a raise while `books.upgrade-destroy` is `enchantment`, on an item without a white scroll |
+| `SLOT` | One place of its enchantment limit: a fail that does not destroy, for a book of an enchantment the item does not store, while `books.fail-takes-slot` is on |
+| `WHITE_SCROLL` | Its white scroll, which is used up in place of `ITEM` or `ENCHANTMENT` |
+
+A white scroll protects the item from a fail that destroys: `getProtectedLoss()` is `ENCHANTMENT` for a raise while
+`books.upgrade-destroy` is `enchantment`, and `ITEM` otherwise. It does not protect a place of the limit, so a
+`SLOT` loss fires as `SLOT` on an item with a white scroll too.
+
+A cancel keeps the item, its enchantments, its places and its white scroll. The book is still used up, as a plain
+fail: the player hears the sound of an item that breaks and reads `book.failed`, "The book failed and is used
+up." See [What happens](/docs/shop/books#what-happens).
+
+### Activations
+
+`EnchantmentActivateEvent` fires once an enchantment is about to act for a trigger: its conditions held, its
+cooldown had run out and its chance roll passed, and none of its effects has run. It fires once for each trigger
+entry that gets that far.
+
+It fires on the thread of the trigger's event, or the player's own thread for `interval`, which on Folia is always
+the thread that owns the actor. On the triggers whose server event other plugins can still cancel, listed in
+[When effects run](/docs/writing-enchantments/triggers#when-effects-run), it fires while that event is still being
+handled: an activation no listener cancels still ends `cancelled`, without its waiting effects, when a plugin
+cancels that server event later. On Folia, a `kill` whose killer another thread owns fires on the killer's thread
+once the death stands.
+
+| Method | Returns |
+| --- | --- |
+| `getActor()` | `LivingEntity`: the entity whose item holds the enchantment, or who shot the projectile that carries it |
+| `getEnchantment()` | `String`: the id of the enchantment, such as `lifesteal` |
+| `getLevel()` | `int`: the level it acts at: the highest the actor's items hold, or, for the enchantments a projectile carries, the level the projectile carries from its launch |
+| `getTrigger()` | `String`: the trigger as definition files name it, such as `melee_hit`, `block_mined` or `interval` (see [Triggers](/docs/writing-enchantments/triggers)) |
+| `getSlot()` | `@Nullable EquipmentSlot`: the slot of the item that holds it, or `null` for the enchantments a projectile carries when it hits or reaches a friend |
+| `getCause()` | `@Nullable Event`: the server event the trigger answers, such as the `EntityDamageByEntityEvent` of `melee_hit`, or `null` for a trigger without one, such as `interval` and `projectile_friend`, and for a `kill` on Folia whose killer another thread owns |
+| `isGenerated()` | `boolean`: whether an event another enchantment caused set it off, such as the damage of an aura |
+
+A cancel keeps every effect from running, starts no cooldown and gives back the turn of a projectile that the
+[per option](/docs/writing-enchantments/triggers#the-per-option) took. Under `projectile_friend` the friend still
+counts as reached by that shot, so no other projectile of the shot reaches that friend, as after a failed chance
+roll. An arrow or trident that struck that friend still deals no damage, so the friend is neither hurt nor healed.
+`/glintwork explain` shows the attempt as `cancelled`, with the detail `a plugin cancelled the activation`:
+
+```text
+4s ago melee_hit level 3 cancelled a plugin cancelled the activation
+```
+
+The trigger line of the Engine section of `/glintwork diagnostics` counts it under `cancelled`. See
+[The outcomes](/docs/troubleshooting#the-outcomes).
+
+What a listener of `EnchantmentActivateEvent` or `EnchantmentMassBreakEvent` sets off, such as damage it deals,
+counts as caused by the enchantment, as the damage of an effect does: an enchantment answers it only through a
+trigger entry with `on-generated: true` or a `damage_taken` entry whose every effect changes the hit or is a `heal`
+on `self`, and nothing answers it when the activation itself answered an event an enchantment caused. See
+[Events Glintwork caused](/docs/writing-enchantments/triggers#events-glintwork-caused).
+
+While the event is asked, a trigger entry with a cooldown counts as cooling down, so an attempt of the same entry
+that a listener sets off, and that the entry lets through, ends `cooldown`. A cancel takes that cooldown away
+again, so the entry starts none.
+
+### Breaking more blocks
+
+`EnchantmentMassBreakEvent` fires when an enchantment is about to break more blocks around one a player mined: the
+effects `area_break`, `vein_break`, `tree_break` and `crop_break`, which the shipped Blast, VeinMiner, TreeFeller and
+Harvester use. It fires each time one of these effects acts on a mined block, with every block the effect planned,
+on the thread that owns the mined block. A plan with no extra block fires nothing. The `EnchantmentActivateEvent` of the activation fires first,
+and a cancel there plans nothing.
+
+| Method | Returns |
+| --- | --- |
+| `getPlayer()` | `Player`: the player who mined the block |
+| `getBlock()` | `Block`: the block the player mined; its own break goes ahead whatever the listener does |
+| `getEnchantment()` | `String`: the id of the enchantment, such as `veinminer` |
+| `getLevel()` | `int`: the level it acts at |
+| `getEffect()` | `String`: the effect as definition files name it, such as `vein_break` |
+| `getBlocks()` | `List<Block>`: the blocks it is about to break, in the order it breaks them, without the mined block. A block of the list may still not break: protection may refuse it, it may have changed, the tool may wear out, or the limits of the server may be reached first |
+
+The event is all or nothing. A cancel breaks none of the blocks: the mined block breaks as the server decided, the
+tool does not wear for the others, and when no other effect of the activation changed anything its cooldown is
+given back. `/glintwork explain` then shows the attempt as `unchanged`, with
+`A plugin stopped the extra blocks of vein_break.`, and for a trigger entry with a cooldown
+`The cooldown was given back.`
+
+Single blocks stay with the server's `BlockBreakEvent`: each block that does break fires it as any break does, and
+a cancel of one ends the run at that block.
+
+| Build | Listener | What happens |
+| --- | --- | --- |
+| An ore vein that runs under a player's house | A claim plugin that cancels the event when a block of `getBlocks()` is in another claim | The mined ore breaks, nothing else |
+| A treehouse of logs players placed | A plugin that cancels the event when a block of `getBlocks()` is a log a player placed | Only the mined log breaks |
+| A wheat farm | The example plugin, which cancels the event while the player sneaks | Harvester breaks one crop at a time |
+| A claim where a plugin cancels the `BlockBreakEvent` | A plugin that does not listen to this event | The run ends at the first block whose break is cancelled |
+
+### What fires no event
+
+- **New items and removals.** Kits and `/glintwork give` make new items and fire nothing. `remove` and
+  `/glintwork remove` take an enchantment off without an event.
+- **Other items and stations.** Scrolls, the grindstone and two books the blacksmith makes into one fire nothing,
+  and neither do the books that the enchanting table, chests, fishing and librarian trades hand out.
+- **Worn effects.** Effects that act while an item is worn, such as a potion effect, and the flight Wings keeps
+  between its checks fire no `EnchantmentActivateEvent`. A check of an `interval` enchantment fires one for each
+  trigger entry whose conditions, cooldown and chance pass, and each check of Wings, whose entry takes none, fires
+  one. A cancel of a Wings check gives no flight and ends none: a player Wings lets fly keeps flying, and the enemy
+  rule does not end the flight at that check.
+- **Single blocks.** The `insta_break` of Glass Breaker breaks one block and fires no `EnchantmentMassBreakEvent`;
+  the server's `BlockBreakEvent` decides on it.
+- **Farm effects.** `soil_till` and `seed_plant`, which Tiller and Planter use, change the blocks around the one the
+  player uses and fire no `EnchantmentMassBreakEvent`: the server's place event decides on each block, as
+  [Farming](/docs/enchantments/farming#protection) says.
+
+## Relation sources
+
+A relation source tells Glintwork who is friendly, such as the members of a party, a faction or a claim. A party,
+faction or claim plugin adds one, and its friends then count as the members of a scoreboard team do: a harmful
+effect spares a friend and an ally effect reaches one. See
+[What friends change](/docs/configuration/protection-and-friends#what-friends-change). The types are in the package
+`so.alaz.glintwork.api.relation`.
+
+### Writing a source
+
+A plugin implements `RelationSource`:
+
+| Method | Returns |
+| --- | --- |
+| `name()` | `String`: the name in `/glintwork diagnostics` and the log, such as `Parties`. Read once, at registration |
+| `state()` | `SourceState`: whether Glintwork asks the source now. The default is `ON`. Glintwork calls it often and from any thread, so it reads a field |
+| `relation(actor, other)` | `Relation`: how `actor` stands to `other`. A source with no view of the pair answers `NEUTRAL` |
+| `friendlessReason(actor)` | `@Nullable String`: why `actor` has no friend from this source, as a short clause such as `Steve is in no party`, or `null` when `actor` may have one. The default, `null`, is always correct |
+
+A method added to `RelationSource` in a later release has a default.
+
+`Relation` has three constants:
+
+| Constant | Meaning |
+| --- | --- |
+| `FRIENDLY` | On the same side: a harmful effect spares the other, and an ally effect reaches it. |
+| `NEUTRAL` | Neither friend nor foe, or the source has no view of the pair. |
+| `HOSTILE` | On opposing sides. The effects of Glintwork treat a hostile pair as a neutral one; `Relation calls` in diagnostics counts it apart. |
+
+`SourceState` has three constants:
+
+| Constant | Meaning |
+| --- | --- |
+| `ON` | Glintwork asks the source. |
+| `OFF` | Glintwork does not ask the source, and it changes nothing, as when its feature is switched off. |
+| `FAILED` | The source cannot answer, as when the data behind it failed to load: every relation that no source calls friendly is unknown, so a harmful effect stops and no ally effect reaches, as when scoreboard teams cannot be read. A `null` state counts as `FAILED`. |
+
+A source whose feature can be switched off answers from a field:
+
+```java
+private volatile SourceState state = SourceState.ON;
+
+@Override
+public SourceState state() {
+    return state;
+}
+```
+
+`relation(actor, other)` runs on the thread that owns both entities, on paths that run for many entities each
+tick, so it must not block or load data: it reads what the plugin holds in memory, such as a map that is safe
+across threads. `friendlessReason(actor)` runs on the thread that owns `actor`. When every source that is on gives
+a reason and no source is `FAILED`, Glintwork skips the search for friends of `actor`, and `/glintwork explain`
+shows the reasons joined by `; `, as in `No friend was found: the player is on no scoreboard team; Steve chose no team.`
+When no source is on, the reason is `no relation source is on`.
+
+The source of the example plugin, without its `choose` method, which `/disenchant team` calls to put a player on a
+team:
+
+```java
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+import so.alaz.glintwork.api.relation.Relation;
+import so.alaz.glintwork.api.relation.RelationSource;
+
+final class ChosenTeams implements RelationSource {
+
+    private final Map<UUID, String> teams = new ConcurrentHashMap<>();
+
+    @Override
+    public String name() {
+        return "Chosen teams";
+    }
+
+    @Override
+    public Relation relation(LivingEntity actor, LivingEntity other) {
+        String team = teams.get(actor.getUniqueId());
+        return team != null && team.equals(teams.get(other.getUniqueId())) ? Relation.FRIENDLY : Relation.NEUTRAL;
+    }
+
+    @Override
+    public @Nullable String friendlessReason(LivingEntity actor) {
+        return teams.containsKey(actor.getUniqueId()) ? null : actor.getName() + " chose no team";
+    }
+}
+```
+
+### Registering a source
+
+`registerRelationSource(owner, source)` adds the source after scoreboard teams and the sources added before it,
+from any thread, and logs one line:
+
+```java
+import so.alaz.glintwork.api.relation.RelationRegistration;
+
+RelationRegistration registration = glintwork.registerRelationSource(this, teams);
+```
+
+```text
+Relation source Chosen teams of GlintworkDisenchanter is registered.
+```
+
+It refuses:
+
+| Exception | When |
+| --- | --- |
+| `IllegalStateException` | `owner` is not enabled, or Glintwork is disabled |
+| `IllegalArgumentException` | The name of the source is blank, or equals, ignoring case, `Scoreboard teams` or the name of a source that is registered |
+
+The `RelationRegistration` it returns holds:
+
+| Method | Returns |
+| --- | --- |
+| `source()` | `RelationSource`: the source |
+| `isRegistered()` | `boolean`: whether Glintwork still asks it: it was not unregistered, and neither its plugin nor Glintwork disabled |
+| `unregister()` | Removes the source and logs one line; does nothing when it is no longer registered. Any thread |
+
+### How the answers combine
+
+Glintwork asks scoreboard teams first, then the sources in the order they registered, and combines their answers
+for each pair:
+
+1. An entity and itself are neutral. No source is asked.
+2. A source that answers `FRIENDLY` makes the pair friendly, whatever the others answer, and the sources after it
+   are not asked.
+3. Otherwise, a source that is `FAILED`, throws or answers `null` makes the relation unknown: a harmful effect stops
+   and no ally effect reaches.
+4. Otherwise, a source that answers `HOSTILE` makes the pair hostile.
+5. Otherwise the pair is neutral, also when no source is on.
+
+An ally that the `summon` effect called, as for Tamer, Guards, Infestation, Necromancer and BeeKeeper, stands as its
+owner, the player it fights for. An ally and its owner, and two allies of one owner, are friends, and no source is
+asked. For any other pair with an ally in it, the sources are asked with the owner in place of the ally, so
+`relation` never gets such an ally. When that owner is not on the server the pair is neutral, and when another
+thread owns the owner or the other entity of the pair the relation is unknown. No source is asked in either case.
+
+A source that is `OFF` is not asked and changes nothing. Scoreboard teams follow `relations.scoreboard-teams` of
+`config.yml`, and with `off` they are not asked either (see
+[relations.scoreboard-teams](/docs/configuration/protection-and-friends#relationsscoreboard-teams)).
+
+### When a source goes
+
+A source stays until one of these:
+
+- **`unregister()`.** The registration removes the source and logs one line.
+- **Its plugin disables.** Glintwork removes the sources of a plugin at its `PluginDisableEvent`, while the plugin
+  is still enabled, and once more on a later tick, which removes a source the plugin registered from another
+  thread in between. No call of `unregister()` is needed.
+- **Glintwork disables.** Every source is removed.
+
+Each removal logs one line:
+
+```text
+Relation source Chosen teams of GlintworkDisenchanter is removed.
+```
+
+### Failures and diagnostics
+
+A throw of `relation` or `state()`, and a `null` answer of `relation`, count as a failure of the source and make
+the relation of that pair unknown. A throw of `friendlessReason` counts as a failure too, and the search for friends
+goes on. A `VirtualMachineError`, such as `OutOfMemoryError`, is not caught; every other throwable counts as a
+failure. The first throw and the first `null` answer of each source are logged as a warning that names the source
+and its plugin, with the failure:
+
+```text
+Relation source Chosen teams of GlintworkDisenchanter failed (relations.chosen-teams); the pairs it was asked about are unknown.
+```
+
+These warnings are never sent to Glintwork's error tracking. A `FAILED` state is not counted as a failure: it shows
+in the `Source` line of the source.
+
+The Relations section of `/glintwork diagnostics` holds two lines for each source, scoreboard teams first and then
+the sources in the order they registered, and ends with `Relation calls`:
+
+```text
+Source: Scoreboard teams on. Teams with friendly fire off make friends
+Scoreboard teams failures: 0
+Source: Chosen teams on. Registered by GlintworkDisenchanter.
+Chosen teams failures: 0
+Relation calls: friendly 12, neutral 840, hostile 0, unknown 0
+```
+
+The `Source` line of a source that is `OFF` reads `Chosen teams switched off. Registered by GlintworkDisenchanter.`,
+of one that is `FAILED` `Chosen teams 1.0.0 could not be hooked. Registered by GlintworkDisenchanter.`, with the
+version of its plugin, and of one whose `state()` throws
+`Chosen teams unknown could not be hooked. Its status could not be read`, which counts as a failure each time
+diagnostics reads it. Once a source failed, its failures line ends with the kind and the time of the last failure,
+as in `Chosen teams failures: 2, last IllegalStateException at 2026-12-28 09:26:47 -08:00`, and
+`last an unknown answer at ...` for a `null` answer.
 
 ## Threads on Paper and Folia
 
@@ -366,6 +779,14 @@ world and no inventory, any thread. A method that changes an item runs on a serv
 | `check(item, id, level, applicant)` | A thread that may read the item and the permissions of the applicant: for a player, the thread that owns the player | No: the calling thread is not checked |
 | `apply(...)`, `remove(...)` | A server tick thread that may read the item, and for `apply` the permissions of the applicant: the main thread on Paper; on Folia, the thread that owns the holder of the item and the applicant | Partly: a thread that is not a server tick thread gets an `IllegalStateException`; which tick thread is not checked |
 | `EnchantmentInfo.name()`, `EnchantmentInfo.description()` | Any thread | Nothing to check |
+| `registerRelationSource(owner, source)`, and `source()`, `isRegistered()` and `unregister()` of a `RelationRegistration` | Any thread | Nothing to check |
+| `EnchantmentApplyEvent`, `EnchantmentUpgradeEvent`, `EnchantmentDestroyEvent` | Glintwork fires them on the thread that owns the item: the thread of the player for a book, the blacksmith and the enchanting table, the thread of the player whose held item `/glintwork add` changes, and for `apply` the thread that calls it | Nothing to check |
+| `EnchantmentActivateEvent` | Glintwork fires it on the thread of the trigger's event, or the player's own thread for `interval`: the main thread on Paper; on Folia, the thread that owns the actor | Nothing to check |
+| `EnchantmentMassBreakEvent` | Glintwork fires it on the thread that owns the mined block: the main thread on Paper, the thread of the block's region on Folia | Nothing to check |
+| `RelationSource.name()` | Glintwork calls it once, on the thread that calls `registerRelationSource` | Not checked |
+| `RelationSource.state()` | Glintwork calls it often, from any thread | Not checked: it reads a field |
+| `RelationSource.relation(actor, other)` | Glintwork calls it on the thread that owns both entities, on paths that run for many entities each tick | Not checked: it must not block or load data |
+| `RelationSource.friendlessReason(actor)` | Glintwork calls it on the thread that owns `actor` | Not checked |
 
 From a command or another thread, run the read on the holder's own scheduler, which is the main thread on Paper
 and the holder's region on Folia:
@@ -380,8 +801,12 @@ player.getScheduler().run(plugin, task -> {
 ## A complete consumer plugin
 
 GlintworkDisenchanter is a small plugin that uses the API. `/disenchant` lists the Glintwork enchantments of the
-item in the player's main hand, each with whether it acts and, when it does not, why, and
-`/disenchant remove <id>` takes one off and pays its level back in experience levels. Its source is
+item in the player's main hand, each with whether it acts and, when it does not, why, `/disenchant remove <id>`
+takes one off and pays its level back in experience levels, `/disenchant toggle <id>` switches an enchantment off
+for the player, or on again, and `/disenchant team [name]` puts the player on a team whose members are friends, or
+on none. Small listeners show the events: a failed book never costs the item of a player with `disenchanter.keep`,
+a sneaking player breaks one block at a time, and the triggers of a switched off enchantment run no effect. Its
+source is
 [glintwork-example](https://github.com/alazso/Glintwork/tree/main/glintwork-example) in the Glintwork repository,
 whose release builds it against the API it published.
 
@@ -393,7 +818,11 @@ import so.alaz.glintwork.api.Glintwork;
 
 /**
  * An example of the Glintwork API: /disenchant lists the Glintwork enchantments of the held item and takes one off for
- * experience levels.
+ * experience levels, /disenchant toggle switches one off for its player, and /disenchant team puts its player on a
+ * team. Small listeners show the events: a failed book never costs the item of a player with disenchanter.keep, a
+ * sneaking player breaks one block at a time, and a switched off enchantment does not act. The chosen teams are a
+ * relation source: two players on the same team are friends, whom a harmful enchantment spares and an ally
+ * enchantment reaches.
  */
 public final class DisenchanterPlugin extends JavaPlugin {
 
@@ -404,7 +833,13 @@ public final class DisenchanterPlugin extends JavaPlugin {
             getLogger().warning("Glintwork is not enabled, so the example does nothing.");
             return;
         }
-        registerCommand("disenchant", new DisenchantCommand(this, glintwork));
+        Switches switches = new Switches();
+        ChosenTeams teams = new ChosenTeams();
+        registerCommand("disenchant", new DisenchantCommand(this, glintwork, switches, teams));
+        getServer().getPluginManager().registerEvents(new KeepOnFail(), this);
+        getServer().getPluginManager().registerEvents(new SneakOneBlock(), this);
+        getServer().getPluginManager().registerEvents(switches, this);
+        glintwork.registerRelationSource(this, teams);
     }
 }
 ```
@@ -421,6 +856,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
+import org.jspecify.annotations.Nullable;
 import so.alaz.glintwork.api.ChangeResult;
 import so.alaz.glintwork.api.EnchantmentInfo;
 import so.alaz.glintwork.api.Glintwork;
@@ -428,17 +864,23 @@ import so.alaz.glintwork.api.InactiveReason;
 import so.alaz.glintwork.api.SlotEnchantment;
 
 /**
- * {@code /disenchant} lists the Glintwork enchantments of the held item, each with whether it acts and why not, and
- * {@code /disenchant remove <id>} takes one off and pays its level back in experience levels.
+ * {@code /disenchant} lists the Glintwork enchantments of the held item, each with whether it acts and why not,
+ * {@code /disenchant remove <id>} takes one off and pays its level back in experience levels,
+ * {@code /disenchant toggle <id>} switches an enchantment off for the player, or on again, and
+ * {@code /disenchant team [name]} puts the player on a team whose members are friends, or on none.
  */
 final class DisenchantCommand implements BasicCommand {
 
     private final Plugin plugin;
     private final Glintwork glintwork;
+    private final Switches switches;
+    private final ChosenTeams teams;
 
-    DisenchantCommand(Plugin plugin, Glintwork glintwork) {
+    DisenchantCommand(Plugin plugin, Glintwork glintwork, Switches switches, ChosenTeams teams) {
         this.plugin = plugin;
         this.glintwork = glintwork;
+        this.switches = switches;
+        this.teams = teams;
     }
 
     @Override
@@ -461,8 +903,15 @@ final class DisenchantCommand implements BasicCommand {
             list(player);
         } else if (args.length == 2 && args[0].equals("remove")) {
             remove(player, args[1]);
+        } else if (args.length == 2 && args[0].equals("toggle")) {
+            boolean off = switches.toggle(player.getUniqueId(), args[1]);
+            player.sendMessage(Component.text(args[1] + (off ? " is off for you." : " is on for you.")));
+        } else if (args.length <= 2 && args[0].equals("team")) {
+            @Nullable String team = args.length == 2 ? args[1] : null;
+            teams.choose(player.getUniqueId(), team);
+            player.sendMessage(Component.text(team == null ? "You left your team." : "You are on team " + team + "."));
         } else {
-            player.sendMessage(Component.text("/disenchant [remove <id>]"));
+            player.sendMessage(Component.text("/disenchant [remove <id> | toggle <id> | team [name]]"));
         }
     }
 
@@ -496,11 +945,136 @@ final class DisenchantCommand implements BasicCommand {
 }
 ```
 
+```java title="KeepOnFail.java"
+package so.alaz.glintwork.example;
+
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import so.alaz.glintwork.api.event.EnchantmentDestroyEvent;
+
+/**
+ * A failed book never destroys, strips, unprotects or takes a place of the limit of the item of a player with
+ * disenchanter.keep.
+ */
+final class KeepOnFail implements Listener {
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDestroy(EnchantmentDestroyEvent event) {
+        Player player = event.getPlayer();
+        if (player != null && player.hasPermission("disenchanter.keep")) {
+            event.setCancelled(true);
+        }
+    }
+}
+```
+
+```java title="SneakOneBlock.java"
+package so.alaz.glintwork.example;
+
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import so.alaz.glintwork.api.event.EnchantmentMassBreakEvent;
+
+/** A sneaking player breaks one block at a time: Blast, VeinMiner, TreeFeller and Harvester take no more. */
+final class SneakOneBlock implements Listener {
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMassBreak(EnchantmentMassBreakEvent event) {
+        if (event.getPlayer().isSneaking()) {
+            event.setCancelled(true);
+        }
+    }
+}
+```
+
+```java title="Switches.java"
+package so.alaz.glintwork.example;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import so.alaz.glintwork.api.event.EnchantmentActivateEvent;
+
+/** The enchantments each player switched off with /disenchant toggle; they do not act for that player. */
+final class Switches implements Listener {
+
+    private final Map<UUID, Set<String>> off = new ConcurrentHashMap<>();
+
+    /** Switches {@code id} off for {@code player}, or on when it is off, and answers whether it is off now. */
+    boolean toggle(UUID player, String id) {
+        Set<String> ids = off.computeIfAbsent(player, key -> ConcurrentHashMap.newKeySet());
+        if (ids.remove(id)) {
+            return false;
+        }
+        ids.add(id);
+        return true;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onActivate(EnchantmentActivateEvent event) {
+        Set<String> ids = off.get(event.getActor().getUniqueId());
+        if (ids != null && ids.contains(event.getEnchantment())) {
+            event.setCancelled(true);
+        }
+    }
+}
+```
+
+```java title="ChosenTeams.java"
+package so.alaz.glintwork.example;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+import so.alaz.glintwork.api.relation.Relation;
+import so.alaz.glintwork.api.relation.RelationSource;
+
+/**
+ * Teams the players choose with /disenchant team: two players on the same team are friends. It reads a map and
+ * blocks nothing, and the map is safe across threads.
+ */
+final class ChosenTeams implements RelationSource {
+
+    private final Map<UUID, String> teams = new ConcurrentHashMap<>();
+
+    /** Puts {@code player} on {@code team}, or on no team when it is {@code null}. */
+    void choose(UUID player, @Nullable String team) {
+        if (team == null) {
+            teams.remove(player);
+        } else {
+            teams.put(player, team);
+        }
+    }
+
+    @Override
+    public String name() {
+        return "Chosen teams";
+    }
+
+    @Override
+    public Relation relation(LivingEntity actor, LivingEntity other) {
+        String team = teams.get(actor.getUniqueId());
+        return team != null && team.equals(teams.get(other.getUniqueId())) ? Relation.FRIENDLY : Relation.NEUTRAL;
+    }
+
+    @Override
+    public @Nullable String friendlessReason(LivingEntity actor) {
+        return teams.containsKey(actor.getUniqueId()) ? null : actor.getName() + " chose no team";
+    }
+}
+```
+
 ```yaml title="paper-plugin.yml"
 name: GlintworkDisenchanter
 version: "1.0.0"
 main: so.alaz.glintwork.example.DisenchanterPlugin
-description: An example of the Glintwork API that lists and removes the enchantments of the held item.
+description: An example of the Glintwork API that lists and removes the enchantments of the held item, switches enchantments off for a player, and makes friends of the players on a team they choose.
 api-version: "26.1"
 folia-supported: true
 dependencies:
@@ -512,6 +1086,9 @@ permissions:
   disenchanter.use:
     description: Lets a player use /disenchant.
     default: op
+  disenchanter.keep:
+    description: A failed book never destroys, strips or takes a place of the limit of the player's item.
+    default: false
 ```
 
 A player with `disenchanter.use`, operators by default, runs `/disenchant` with an item in the main hand. Each
@@ -524,11 +1101,35 @@ hand and gives the player as many experience levels as the level it had. When no
 the status, such as `Nothing was removed: UNCHANGED.` The command runs on the player's own scheduler, which is a
 server tick thread, as `remove` needs.
 
+`/disenchant toggle lifesteal` switches Lifesteal off for the player and answers `lifesteal is off for you.`, and
+the same command switches it on again with `lifesteal is on for you.` `Switches` cancels the
+`EnchantmentActivateEvent` of each enchantment its actor switched off, so its trigger entries run no effect for
+that player and start no cooldown, and `/glintwork explain` shows each attempt that reached the event as
+`cancelled`. What a `passive` entry gives while the item is worn, such as the Jump Boost of AntiGravity, fires no
+event and stays, and a flight Wings gave before the switch goes on, as a cancelled check ends none (see
+[What fires no event](#what-fires-no-event)). `/disenchant` still lists a switched off enchantment as `active`,
+since `active(player)` does not ask the listeners of the event. The switches are kept in memory, so a restart
+clears them.
+
+`/disenchant team red` puts the player on the team `red` and answers `You are on team red.`, and
+`/disenchant team` takes the player off it with `You left your team.` `ChosenTeams` is the relation source
+`Chosen teams`, which the plugin registers when it enables: two players on one team are friends, whom a harmful
+enchantment spares and an ally enchantment reaches. For a player on no team it gives the reason
+`<name> chose no team`. The console logs `Relation source Chosen teams of GlintworkDisenchanter is registered.`, and
+the source is removed when the plugin disables.
+
+`KeepOnFail` cancels the `EnchantmentDestroyEvent` of a player with `disenchanter.keep`, which no player has by
+default: a failed book is then used up as a plain fail, and the item keeps everything, its white scroll included.
+`SneakOneBlock` cancels the `EnchantmentMassBreakEvent` of a sneaking player, so Blast, VeinMiner, TreeFeller and
+Harvester break the mined block alone. The three listeners use `ignoreCancelled = true`, so an event another
+listener cancelled already is left as it is.
+
 ## Stability
 
 - From 1.0.0, the types of `so.alaz.glintwork.api` and its subpackages keep source and binary compatibility
   within a major version.
 - Before 1.0.0, a minor release may change them, and the [changelog](/docs/changelog) says how.
 - An enum may gain constants in a minor release, so a `switch` over one needs a default branch.
-- Glintwork implements every interface of the API. A plugin calls them and does not implement them, so a release
-  may add methods to them.
+- Glintwork implements every interface of the API except `RelationSource`, which a plugin implements and whose
+  new methods have a default. A plugin calls the others and does not implement them, so a release may add methods
+  to them.
