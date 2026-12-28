@@ -349,8 +349,11 @@ All default to every player.
 | `glintwork.player.blacksmith` | everyone | Opening the blacksmith with `/glintwork blacksmith` or the shop, and combining items in it |
 | `glintwork.player.kits` | everyone | Opening the kit menu with `/glintwork kits`, and claiming from it. Each kit also needs `glintwork.kit.<id>` (see [Kit permissions](#kit-permissions)) |
 | `glintwork.player.acquisition.enchanting-table` | everyone | From 0.6.0, getting Glintwork enchantments and books from an enchanting table while `acquisition.enchanting-table` is on in `config.yml` (see [Books from the world](/docs/shop/acquisition)) |
+| `glintwork.player.acquisition.loot` | everyone | From 0.6.0, finding Glintwork books in loot chests, barrels, chest minecarts and trial chamber vaults while `acquisition.loot` is on (see [Chests](/docs/shop/acquisition#chests)) |
+| `glintwork.player.acquisition.fishing` | everyone | From 0.6.0, fishing up Glintwork books while `acquisition.fishing` is on (see [Fishing](/docs/shop/acquisition#fishing)) |
+| `glintwork.player.acquisition.trades` | everyone | From 0.6.0, buying a Glintwork book or lost book from a villager trade. It is checked at each purchase, whether `acquisition.trades` is on or not, so taking it away also closes trades made earlier (see [Librarian trades](/docs/shop/acquisition#librarian-trades)) |
 
-The children of `glintwork.player.*` are the permissions listed under it: thirteen, and fourteen from 0.6.0, which adds `glintwork.player.acquisition.enchanting-table`. To take one away, set that permission to false for the player or group, for example with LuckPerms:
+The children of `glintwork.player.*` are the permissions listed under it: thirteen, and seventeen from 0.6.0, which adds `glintwork.player.acquisition.enchanting-table`, `glintwork.player.acquisition.loot`, `glintwork.player.acquisition.fishing` and `glintwork.player.acquisition.trades`. To take one away, set that permission to false for the player or group, for example with LuckPerms:
 
 ```text
 /lp group default permission set glintwork.player.tinkerer false

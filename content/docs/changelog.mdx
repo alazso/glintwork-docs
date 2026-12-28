@@ -86,6 +86,18 @@ See [config.yml: enchantment options](/docs/migrating-from-crazyenchantments#con
 
 See [Books from the world](/docs/shop/acquisition) and [config.yml](/docs/configuration/config-yml#acquisition).
 
+### Chests, fishing and librarian trades as sources of books
+
+- Glintwork books can come from loot chests and fishing, off by default. With `acquisition.loot.enabled: true`, a chest, barrel or chest minecart that fills from a loot table when a player opens it, and a trial chamber vault that rewards a player, may hold one book more: 5% for the tables under `minecraft:chests/`, 0% for village chests and the jungle temple dispenser, and each line of `tables` can set its own chance.
+- A fill without a player, such as by a hopper or by breaking the chest, a fill a plugin runs itself through the loot table API, and a container without a free slot give nothing. Each container rolls once: with `refills: true` it rolls again when it fills anew, by Paper's auto-replenish or after a plugin puts its loot table back.
+- With `acquisition.fishing.enabled: true`, a cod, salmon, pufferfish or tropical fish reeled in from open water has a 0.5% chance to come up as a book. A player who has not turned the view for 5 minutes, as at an AFK fish farm, does not roll, `turned-within: 0s` turns that check off, and Double Catch never doubles the book.
+- Librarians can sell Glintwork lost books, off by default. With `acquisition.trades.enabled: true`, a librarian of level 2 or more that gets a new enchanted book trade has a 10% chance to sell a lost book in its place, for the price of the vanilla trade and 4 times before it restocks. `gives: book` sells an enchantment book instead, and `min-level` and `max-uses` set the lowest level and the uses.
+- At the default `min-level: 2`, novice trades never change, so a lectern reroll gives nothing, and curing or Hero of the Village does not lower the price while `discounts` is false. Trades from before stay as they are.
+- The permissions are `glintwork.player.acquisition.loot`, `glintwork.player.acquisition.fishing` and `glintwork.player.acquisition.trades`, which every player has. A player without the trades permission cannot take a Glintwork book from a villager trade, also from one made earlier.
+- `/glintwork validate` warns about an item of `replaces` the server does not know, and `/glintwork diagnostics` counts the rolls of each source, the idle anglers, the full containers and the containers that rolled before. New texts in `lang/en.yml` are added to an existing file.
+
+See [Chests](/docs/shop/acquisition#chests), [Fishing](/docs/shop/acquisition#fishing), [Librarian trades](/docs/shop/acquisition#librarian-trades) and [config.yml](/docs/configuration/config-yml#acquisition).
+
 ### Changed
 
 - `/glintwork info` and the info menu name the trigger `damage_taken` "taking damage" instead of "being hit", which also fits a burn or a fall. An existing `lang/en.yml` keeps its text; deleting its line `damage_taken: "being hit"` brings the new one at the next start.

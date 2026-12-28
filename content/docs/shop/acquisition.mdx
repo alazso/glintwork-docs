@@ -1,30 +1,50 @@
 ---
 title: Books from the world
-description: How the enchanting table can give Glintwork enchantments and books, which enchants roll, what a roll gives, how the weights of the categories work, the warnings and diagnostics, and how to turn it on.
+description: How the enchanting table, loot chests, fishing and librarian trades can give Glintwork enchantments and books, when each source rolls, what a roll gives, how the weights of the categories work, the warnings and diagnostics, and how to turn a source on.
 ---
 
-The enchanting table as a source of Glintwork enchantments and books arrives in Glintwork 0.6.0. It is off until
-you turn it on in `config.yml`, so a server that leaves it off sees no change. Players then get books from the
-[shop](/docs/shop) and the other ways on [Enchantment books and lost books](/docs/shop/books).
+Four vanilla sources of Glintwork enchantments and books arrive in Glintwork 0.6.0: the enchanting table, chests,
+fishing and librarian trades. Each is off until you turn it on in `config.yml`, so a server that leaves them off
+sees no change. Players then get books from the [shop](/docs/shop) and the other ways on
+[Enchantment books and lost books](/docs/shop/books).
 
-Once it is on, an enchant with the third button of an enchanting table may also put one Glintwork enchantment on
-the item, or give the player an enchantment book. The table works as always: the vanilla enchantments, the levels
-and the lapis are those of the table, and the roll costs nothing more.
+Once a source is on:
+
+- **The enchanting table.** An enchant with the third button may also put one Glintwork enchantment on the item, or
+  give the player an enchantment book.
+- **Chests.** A loot chest, barrel or chest minecart that fills when a player opens it, and the reward a trial
+  chamber vault gives a player, may hold one Glintwork book more.
+- **Fishing.** A fish a player reels in may come up as a Glintwork book.
+- **Librarian trades.** A new enchanted book trade of a librarian may sell a Glintwork lost book in place of the
+  vanilla book, for the same price.
+
+Each source works as the game does and costs nothing more. The table takes its levels and lapis, a chest keeps all
+of its vanilla loot, and a catch or a trade whose roll does not pass stays as it was.
 
 ## The defaults
 
-As shipped, the enchanting table:
+| Source | Section | Rolls when | Chance | Gives | Permission |
+| --- | --- | --- | --- | --- | --- |
+| The enchanting table | `acquisition.enchanting-table` | A survival or adventure player enchants with the third button at 30 levels or more | `5` | `enchantment` | `glintwork.player.acquisition.enchanting-table` |
+| Chests | `acquisition.loot` | A player's opening fills a container from a loot table, or a vault rewards a player | `5` for `minecraft:chests/*`, `0` for village chests and the jungle temple dispenser | `book` | `glintwork.player.acquisition.loot` |
+| Fishing | `acquisition.fishing` | A player reels in a plain cod, salmon, pufferfish or tropical fish from open water | `0.5` | `book` | `glintwork.player.acquisition.fishing` |
+| Librarian trades | `acquisition.trades` | A librarian of level 2 or more gets a new enchanted book trade | `10` | `lost-book` | `glintwork.player.acquisition.trades`, asked at each purchase |
 
-- is off: `enabled: false`.
-- rolls for an enchant with the third button that asks for 30 levels or more: `min-cost: 30`.
-- passes 5 rolls in 100: `chance: 5`.
-- puts one Glintwork enchantment on the item: `gives: enchantment`.
-- works in every world: `worlds: ["*"]`.
-- draws the category common 60 times in 100, rare 25, legendary 9, glintwork 5 and mythical once: `weights`.
+As shipped, every source is off (`enabled: false`), works in every world (`worlds: ["*"]`) and draws the category
+common 60 times in 100, rare 25, legendary 9, glintwork 5 and mythical once (`weights`). Each permission is one of
+`glintwork.player.*`, so every player has it unless you take it away. See
+[Player permissions](/docs/commands#player-permissions).
 
-Every key is on [config.yml](/docs/configuration/config-yml#acquisition).
+`chance` is a percent from 0 to 100 with at most two decimals: `5` passes 5 rolls in 100, and `0.5` one in 200.
+There is no cap and no wait: each roll costs what the game costs for it, and Luck of the Sea, the luck of a player
+and Looting change no chance. Every key is on [config.yml](/docs/configuration/config-yml#acquisition).
 
-## Which enchants roll
+## The enchanting table
+
+The table rolls once for an enchant at its third button, and by default puts one Glintwork enchantment on the item
+beside the vanilla ones.
+
+### Which enchants roll
 
 One roll is made for each enchant that meets all of these:
 
@@ -32,31 +52,29 @@ One roll is made for each enchant that meets all of these:
   Glintwork refuses, such as one with a Glintwork book in the table, rolls nothing.
 - **The third button.** The player clicks the third button, the one that costs three levels and three lapis. The
   first and the second button never roll.
-- **The cost.** That button asks for `min-cost` levels or more, 30 as shipped. In vanilla the third button asks
-  for 30 levels only with 15 bookshelves around the table, so a table with fewer bookshelves rolls nothing at the
+- **The cost.** That button asks for `min-cost` levels or more, 30 as shipped. In vanilla the third button asks for
+  30 levels only with 15 bookshelves around the table, so a table with fewer bookshelves rolls nothing at the
   shipped value.
 - **The game mode.** The player is in survival or adventure mode. A player in creative mode never rolls.
 - **The world.** The table is in a world that `worlds` names.
-- **The permission.** The player has `glintwork.player.acquisition.enchanting-table`. Every player has it unless
-  you take it away: it is one of the permissions of `glintwork.player.*`. See
-  [Player permissions](/docs/commands#player-permissions).
+- **The permission.** The player has `glintwork.player.acquisition.enchanting-table`.
 - **No standby.** Glintwork does not stand by because CrazyEnchantments is on the server.
 
-`chance` then decides whether the roll passes: `5` passes 5 rolls in 100, and `0.5` one in 200. A player may
-enchant again and roll again: there is no cap and no wait, and each roll costs what the table costs.
+`chance` then decides whether the roll passes. A player may enchant again and roll again, and each roll costs what
+the table costs.
 
 While `shop.enchanting-table` is `true`, a right click on an enchanting table opens the shop in its place, so a
 player reaches the table, and the roll, by sneaking. See [Opening the shop](/docs/shop#opening-the-shop).
 
-## What a roll gives
+### What the table gives
 
 A roll that passes first draws a category by the [weights](#weights). What it gives then depends on `gives`.
 
 With `gives: enchantment`, the shipped value:
 
 - **An item that is not a book** gets one enchantment of the drawn category beside the vanilla ones the table just
-  put on it. It is drawn among the enabled enchantments of the category that fit the item and that it does not
-  hold yet. The rules of a book decide what fits: the item group, the slot limit, the conflicts, and while
+  put on it. It is drawn among the enabled enchantments of the category that fit the item and that it does not hold
+  yet. The rules of a book decide what fits: the item group, the slot limit, the conflicts, and while
   `enchanting.require-permission` is on the enchantment permissions of the player (see
   [What a book refuses](/docs/shop/books#what-a-book-refuses)). The enchantments the table adds count under the
   limit as vanilla enchantments do, by `enchanting.count-vanilla`. The level is drawn from the `levels` range of
@@ -64,120 +82,425 @@ With `gives: enchantment`, the shipped value:
 - **An enchantment the item holds is never drawn**, at any level, so the enchantments and levels the item holds
   never change. An item that held Glintwork enchantments, was ground at a grindstone and is enchanted again keeps
   them as they were: a passed roll adds a new enchantment or gives a book.
-- **When no enchantment of the drawn category fits the item**, the player gets an enchantment book of that
-  category instead, so each category comes as often whatever the item is.
+- **When no enchantment of the drawn category fits the item**, the player gets an enchantment book of that category
+  instead, so each category comes as often whatever the item is.
 - **A book** at the table gets its vanilla enchantments only, and the player gets a separate enchantment book of
   the drawn category.
 
 With `gives: book`, every roll that passes gives an enchantment book of the drawn category, and with
-`gives: lost-book` a lost book of it, whatever item is enchanted.
-
-An enchantment book is drawn as the shop draws one: an enabled enchantment of the category, with a level, a success
-percent and a destroy percent from the ranges of the category, or with no percent while `books.chances` is
-`false`. A book or a lost book goes in the inventory of the player, or drops at their feet when the inventory is
-full.
+`gives: lost-book` a lost book of it, whatever item is enchanted. A book or a lost book goes in the inventory of
+the player, or drops at their feet when the inventory is full.
 
 An enchantment the table put on an item is a Glintwork enchantment like any other. It takes a place under the slot
 limit, and a grindstone removes it only while `enchanting.grindstone-removes` is on.
 
-### Messages
+## Chests
 
-The player is told in chat what the roll gave, in their own language:
+Chests roll once for each container that fills from a loot table when a player opens it, and for each reward a
+trial chamber vault gives a player. A passed roll adds one book to the loot, so the player finds it in the
+container beside the vanilla items, or among the items the vault ejects.
 
-| What the roll gave | Key in `lang/en.yml` | Shipped text |
-| --- | --- | --- |
-| An enchantment on the item | `book.found.enchantment` | `The enchanting table also put <enchantment> <level> on the item.` |
-| An enchantment book | `book.found.book` | `You found an enchantment book: <enchantment> <level>.` |
-| A lost book | `book.found.lost-book` | `You found a lost <category> book.` |
+### Which fills roll
 
-`<category>` is the name of the category as `category.<id>.name` gives it, or its id where the language has no
-name. An existing `lang/en.yml` gets the three texts at the next start, at the end of the file. See
-[Language](/docs/configuration/language).
+One roll is made for each fill that meets all of these:
+
+- **A player's opening.** The container fills from its loot table because a player opens it, which in vanilla is
+  the first time anyone opens it. A fill without a player gives nothing: a hopper or hopper minecart that pulls
+  from it, a comparator that reads it, a copper golem that opens it, and breaking the chest or the chest minecart
+  before anyone opened it, an explosion included.
+- **The containers.** A chest, barrel or chest minecart, and any other container that fills from a loot table at an
+  opening, such as the dispenser of a jungle temple. A trial chamber vault or an ominous vault rolls when it gives
+  a player its reward.
+- **The world.** The container is in a world that `worlds` names.
+- **The table.** A line of `tables` gives the loot table a chance above 0 (see
+  [The tables lines](#the-tables-lines)). A table no line matches, and a line at `0`, roll nothing.
+- **Not rolled before.** The container has not rolled at an earlier fill, or `refills` is `true` (see
+  [Refills and plugins](#refills-and-plugins)).
+- **The permission.** The player who opens it has `glintwork.player.acquisition.loot`.
+- **A free slot.** The container has more empty slots than the loot has stacks, so the book fits beside every
+  vanilla item. A container without one rolls nothing and loses no vanilla item. An unopened loot container is
+  empty in vanilla, so this matters at a refill, such as of a chest a player filled to the last slot.
+- **No standby.** Glintwork does not stand by because CrazyEnchantments is on the server.
+
+The `chance` of the line then decides whether the roll passes. A roll that passes draws a category by the
+[weights](#weights), and gives an enchantment book of it with `gives: book`, the shipped value, or a lost book with
+`gives: lost-book`. `enchantment` is not a value chests take.
+
+Each half of a double chest fills from its own loot table, so each half rolls on its own, keeps its own mark and
+needs a free slot of its own. A chest minecart keeps its mark itself, so it is kept wherever the minecart goes.
+
+A vault rewards each player once in vanilla, so each player who unlocks a vault rolls once there. The vault keeps
+no mark and needs no free slot: it ejects the book with the rest of the reward.
+
+### The tables lines
+
+`tables` sets the chance of each loot table, one line each:
+
+```yaml title="plugins/Glintwork/config.yml"
+    tables:
+      - {table: "minecraft:chests/village/*", chance: 0}
+      - {table: "minecraft:chests/jungle_temple_dispenser", chance: 0}
+      - {table: "minecraft:chests/*", chance: 5}
+```
+
+- `table` is a loot table, such as `minecraft:chests/simple_dungeon`, where `*` stands for any run of characters.
+  It matches the whole name of the table, without regard to case, and a `table` without a namespace gets
+  `minecraft:` in front.
+- `chance` is the percent chance of a roll for that table, 0 to 100 with at most two decimals.
+- The first line whose `table` matches sets the chance, so a line for one table goes above a line with `*` that
+  also matches it.
+
+The shipped lines give village chests and the jungle temple dispenser nothing, and every other table under
+`minecraft:chests/` 5 in 100. That takes in the tables of dungeons, mineshafts, temples, strongholds, bastions,
+ancient cities, end cities and trial chambers, the vault rewards `minecraft:chests/trial_chambers/reward` and
+`minecraft:chests/trial_chambers/reward_ominous` too. A loot table of another namespace, such as one a datapack
+adds, matches no shipped line and gives nothing until you add a line for it.
+
+To make end city chests give more, add a line above the last:
+
+```yaml title="plugins/Glintwork/config.yml"
+    tables:
+      - {table: "minecraft:chests/village/*", chance: 0}
+      - {table: "minecraft:chests/jungle_temple_dispenser", chance: 0}
+      - {table: "minecraft:chests/end_city_treasure", chance: 20}
+      - {table: "minecraft:chests/*", chance: 5}
+```
+
+A line without `table` or `chance`, or with a `table` that is no pattern, is a mistake, as for every key of
+`config.yml`: `/glintwork reload` keeps the last working `config.yml` in effect, and at a start Glintwork disables
+itself until the line is fixed. `/glintwork validate` names the line. See
+[A file with a mistake](/docs/configuration#a-file-with-a-mistake). A key in a line other than `table` and `chance`
+is left out with a warning.
+
+### Refills and plugins
+
+Each container rolls once. When it rolls, it gets the mark `glintwork:loot_rolled` in its own data, whether the
+roll passes or not, and while `refills` is `false`, the shipped value, a container with the mark never rolls again.
+`/glintwork diagnostics` counts these fills as `containers that rolled before`. A container that did not roll, such
+as for a player without the permission or for want of a free slot, gets no mark, and its next fill can roll.
+
+A container fills again from a loot table when Paper's `lootables.auto-replenish` is on in the Paper world config,
+or when a plugin puts its loot table back. With `refills: true`, each such fill that a player opens is one more
+roll. The mark is written while `refills` is `true` too, so setting it back to `false` also stops the containers
+that rolled meanwhile.
+
+`plugin-fills` concerns a fill that a plugin runs itself through the loot table API, such as a plugin that fills a
+crate or a menu with loot. Such a fill rolls only while `plugin-fills` is `true`, and then only when the plugin
+fills it for a player. A plugin that puts the loot table of a container back runs no such fill: the container fills
+as in vanilla when a player next opens it, and `refills` decides.
+
+## Fishing
+
+Fishing rolls once for a fish a player reels in, and a roll that passes puts the book in its place.
+
+### Which catches roll
+
+One roll is made for each catch that meets all of these:
+
+- **A catch from the water.** The player reels in a fish the hook caught in the water. An item the hook pulls off
+  the ground rolls nothing.
+- **A plain catch of `replaces`.** The catch is an item that `replaces` names, `cod`, `salmon`, `pufferfish` and
+  `tropical_fish` as shipped, with no data on it: no name, no enchantment and no data of another plugin. Treasure
+  and junk are not in the shipped list, and a fish another plugin marked stays as it is. Items are named as in
+  `/give`, with or without `minecraft:`.
+- **Open water.** While `open-water-only` is `true`, the shipped value, the bobber is in open water as vanilla asks
+  for treasure: water, air and lily pads in a 5 by 4 by 5 area around it. A fish farm in a small hole of water
+  rolls nothing.
+- **Once per cast.** A cast rolls at most once, also when another plugin cancels the reel and the same hook reels
+  again.
+- **The view turned.** The player turned the view within `turned-within`, 5 minutes as shipped. Glintwork compares
+  the view at each fishing action of the player, such as a cast, a bite and a reel, and a change of half a degree
+  or more counts as a turn. A player at an AFK fish farm, whose view does not turn, stops rolling after 5 minutes.
+  The first fishing action after joining counts as a turn. `turned-within: 0s` turns this check off.
+- **The world.** The player is in a world that `worlds` names.
+- **The permission.** The player has `glintwork.player.acquisition.fishing`.
+- **No standby.** Glintwork does not stand by because CrazyEnchantments is on the server.
+
+`chance` then decides whether the roll passes. A roll that passes draws a category by the [weights](#weights) and
+puts one enchantment book of it, with `gives: book`, the shipped value, or one lost book with `gives: lost-book`,
+on the hook in place of the fish. `enchantment` is not a value fishing takes. The experience of the catch stays as
+it was, and the fishing enchantments of the rod still act on the reel.
+
+- **Double Catch never doubles the book.** It doubles plain fish only, and the book is an item with data. See
+  [Double Catch](/docs/enchantments/originals#double-catch).
+- **A cancelled reel** gives nothing: the player gets neither the fish nor the book, is told nothing, and the book
+  is not counted as given.
+- **A catch another plugin replaces** after Glintwork, such as by a fishing plugin with its own loot, gives the
+  item of that plugin. The player is told nothing, and the book is not counted as given.
+
+## Librarian trades
+
+Librarian trades roll once for each new enchanted book trade a librarian gets, and a roll that passes makes the
+trade sell a Glintwork lost book, by default, in place of the vanilla book.
+
+### Which trades roll
+
+One roll is made for each trade that meets all of these:
+
+- **A librarian.** The villager has the librarian profession, and the trade sells an enchanted book. Wandering
+  traders, the other professions and the other trades of a librarian never roll.
+- **A new trade.** The librarian gets the trade now: its first trades when it takes the profession at a lectern,
+  and the new ones at each level it reaches by trading. A trade it already holds never rolls, so turning the source
+  on changes no trade from before.
+- **The level.** The librarian is at level `min-level` or higher, from 1, novice, to 5, master. At the shipped
+  `min-level: 2` novice trades never change, so breaking and placing a lectern to reroll a novice librarian never
+  brings a Glintwork trade. At `min-level: 1` a reroll can.
+- **The world.** The librarian is in a world that `worlds` names.
+- **No standby.** Glintwork does not stand by because CrazyEnchantments is on the server.
+
+No player takes part when a librarian gets a trade, so the roll asks for no permission: the permission is asked at
+each purchase (see [Buying from a librarian](#buying-from-a-librarian)).
+
+`chance` then decides whether the roll passes. A roll that passes draws a category by the [weights](#weights), and
+the trade sells a lost book of it with `gives: lost-book`, the shipped value, or an enchantment book with
+`gives: book`. `enchantment` is not a value trades take. Each use of the trade sells the same item: a book trade
+sells the same enchantment at the same level and percents each time, and each lost book opens into a book of its
+own.
+
+The trade keeps the rest of the vanilla trade:
+
+- **The price.** The emeralds and the book of the vanilla trade it replaces, so the price follows the level of the
+  vanilla book that would have been sold. Demand raises it as for any trade.
+- **The uses.** It sells `max-uses` times, 4 as shipped, and then the librarian restocks it at its lectern as it
+  restocks its other trades.
+- **The discounts.** While `discounts` is `false`, the shipped value, curing a zombie villager and Hero of the
+  Village do not lower its price. With `discounts: true` they lower it as for a vanilla trade.
+- **The experience.** The player and the librarian get the experience of the vanilla trade.
+
+Trades from before stay as they are, and a trade that sells a Glintwork book keeps selling it after the source is
+turned off.
+
+### Buying from a librarian
+
+A player without `glintwork.player.acquisition.trades` cannot take a Glintwork book or lost book from a villager or
+wandering trader trade. This is checked at each purchase, whether `acquisition.trades` is on or not and also while
+Glintwork stands by, so taking the permission away also closes the trades made while the source was on. The
+emeralds and the book stay in the slots of the trade, and the player is told `book.trade-refused`.
 
 ## Weights
 
-`weights` sets how often each category is drawn. Each number, a whole number from 0 to 1000000, is a share of the
-sum of the numbers. The shipped numbers add up to 100, so common comes 60 times in 100, rare 25, legendary 9,
-glintwork 5 and mythical once.
+`weights` sets how often each category is drawn, for each source on its own. Each number, a whole number from 0 to
+1000000, is a share of the sum of the numbers. The shipped numbers add up to 100, so common comes 60 times in 100,
+rare 25, legendary 9, glintwork 5 and mythical once.
 
 - A category that `weights` does not list, or lists with `0`, is never given.
 - A category with no enabled enchantment is never given, and the others keep their shares. Without an enabled
   enchantment in `glintwork`, the other four share 95, so common comes 60 times in 95.
 - When no category is left, a roll that passes gives nothing, and the log warns.
 - The `rarity` of a category in `categories.yml` plays no part, and neither does its `lost-book.enabled`, which
-  keeps its lost book out of the shop only. With `gives: lost-book`, a roll gives the lost book of `glintwork`
+  keeps its lost book out of the shop only. With `gives: lost-book`, a source gives the lost book of `glintwork`
   too, though the shop sells none.
 
-To keep the Glintwork originals out of the table, such as on a server that moved from CrazyEnchantments, set
-`glintwork: 0`.
+To keep the Glintwork originals out of a source, such as on a server that moved from CrazyEnchantments, set
+`glintwork: 0` under its `weights`.
 
-A category you add to `categories.yml`, such as one the import from CrazyEnchantments adds, has no weight until
-you list it under `weights`, such as `ultimate: 5`. Until then the table never gives it, and no line warns about it.
+A category you add to `categories.yml`, such as one the import from CrazyEnchantments adds, has no weight until you
+list it under the `weights` of a source, such as `ultimate: 5`. Until then that source never gives it, and no line
+warns about it.
+
+An enchantment book is drawn as the shop draws one: an enabled enchantment of the category, with a level, a success
+percent and a destroy percent from the ranges of the category, or with no percent while `books.chances` is `false`.
+
+## Messages
+
+The enchanting table and fishing tell the player in chat what they gave, in the player's own language:
+
+| What the roll gave | Key in `lang/en.yml` | Shipped text |
+| --- | --- | --- |
+| An enchantment on the item, at the table | `book.found.enchantment` | `The enchanting table also put <enchantment> <level> on the item.` |
+| An enchantment book, at the table or on the hook | `book.found.book` | `You found an enchantment book: <enchantment> <level>.` |
+| A lost book, at the table or on the hook | `book.found.lost-book` | `You found a lost <category> book.` |
+
+Fishing tells the player only when the reel goes through and the book is still the catch. Chests and librarian
+trades tell nothing when they give: the book shows itself in the container or in the trade.
+
+A player without `glintwork.player.acquisition.trades` who takes a Glintwork book from a villager trade is told
+`book.trade-refused`, `You may not buy Glintwork books from villagers.` as shipped.
+
+`<category>` is the name of the category as `category.<id>.name` gives it, or its id where the language has no
+name. An existing `lang/en.yml` gets the four texts at the next start, at the end of the file. See
+[Language](/docs/configuration/language).
 
 ## While CrazyEnchantments is on the server
 
-Nothing is given while Glintwork stands by because CrazyEnchantments is on the server: the table works as in
-vanilla and nothing rolls. See [Status and standby](/docs/troubleshooting#status-and-standby).
+Nothing is given while Glintwork stands by because CrazyEnchantments is on the server: the enchanting table,
+chests, fishing and librarians work as in vanilla and nothing rolls. A player without
+`glintwork.player.acquisition.trades` still cannot take a Glintwork book from a villager trade. See
+[Status and standby](/docs/troubleshooting#status-and-standby).
 
 ## Warnings
 
-While the enchanting table is on, the console warns at each start and at each `/glintwork reload` about weights
-that give nothing, and `/glintwork validate` lists the same lines from the files as they are on disk:
+While a source is on, the console warns at each start and at each `/glintwork reload` about weights that give
+nothing, and `/glintwork validate` lists the same lines from the files as they are on disk. The line names the
+source in its path:
 
 ```text
 config.yml: acquisition.enchanting-table.weights.legendry names no category of categories.yml, so it is left out; rename it to legendary, or remove it.
-config.yml: acquisition.enchanting-table.weights.mythical names a category with no enabled enchantment, so it is left out and the others keep their shares; enable an enchantment of mythical, or set its weight to 0.
-config.yml: acquisition.enchanting-table.weights leaves no category with a weight above 0 and an enabled enchantment, so enchanting-table gives nothing; give such a category a weight above 0.
+config.yml: acquisition.loot.weights.mythical names a category with no enabled enchantment, so it is left out and the others keep their shares; enable an enchantment of mythical, or set its weight to 0.
+config.yml: acquisition.fishing.weights leaves no category with a weight above 0 and an enabled enchantment, so fishing gives nothing; give such a category a weight above 0.
 ```
 
-The first names a category that `categories.yml` does not have, and suggests the closest one when there is one.
-The second names a category with a weight above 0 and no enabled enchantment. The third shows when no category is
-left, and then the table gives nothing. A source that is off gets none of these lines.
+The first names a category that `categories.yml` does not have, and suggests the closest one when there is one. The
+second names a category with a weight above 0 and no enabled enchantment. The third shows when no category is left,
+and then the source gives nothing. A source that is off gets none of these lines.
+
+While fishing is on, the same places warn about an item of `replaces` that the server does not know, which never
+matches a catch:
+
+```text
+config.yml: acquisition.fishing.replaces names salmom, which is no item, so it never matches; rename it to salmon, or remove it.
+```
 
 `config.yml` itself also warns, and the file is still applied, when:
 
-- `chance` is `0` while `enabled` is `true`: the table never gives anything.
-- `chance` has more than two decimals: it counts as rounded to two, so `0.125` counts as `0.13`.
-- A key under `acquisition.enchanting-table` is not one of its keys, or a key under `acquisition` is not a source.
-  It is left out, and the line suggests the closest name when one is close, or says to remove it.
+- `chance` is `0` while `enabled` is `true`, for the enchanting table, fishing or trades: the source never gives
+  anything.
+- Every line of `acquisition.loot.tables` has a chance of `0` while `acquisition.loot.enabled` is `true`, and an
+  empty `tables` too: chests never give anything (see the line below).
+- A chance has more than two decimals: it counts as rounded to two, so `0.125` counts as `0.13`.
+- A key under a source is not one of its keys, a key in a line of `tables` is not `table` or `chance`, or a key
+  under `acquisition` is not a source. It is left out, and the line suggests the closest name when one is close, or
+  says to remove it.
 
-A value a key does not accept is a mistake, as for every key of `config.yml`: a `chance` outside 0 to 100, a
-`min-cost` outside 1 to 1000, a `gives` that is not `enchantment`, `book` or `lost-book`, an empty `worlds`, a
-weight outside 0 to 1000000, or a `weights` that is not a section.
+```text
+config.yml: acquisition.loot.tables gives every loot table a chance of 0 while enabled is true, so loot never gives anything; give a line a chance above 0, or set enabled to false.
+```
+
+A value a key does not accept is a mistake, as for every key of `config.yml`: a chance outside 0 to 100, a
+`min-cost` outside 1 to 1000, a `min-level` outside 1 to 5, a `max-uses` outside 1 to 64, a `turned-within` outside
+`0s` to `1h`, a `gives` the source does not take, an empty `worlds`, a weight outside 0 to 1000000, a `weights`
+that is not a section, a `tables` that is not a list, and a line of `tables` without `table` or `chance` or with a
+`table` that is no pattern.
 
 ## Diagnostics
 
 `/glintwork diagnostics` has an Acquisition section after the Kits section, with these lines in order. They count
-since the server started, and stay at 0 while the table is off.
+since the server started, and the line of a source stays at 0 while it is off.
 
 | Line | What it counts |
 | --- | --- |
-| `Enchanting table` | The rolls, then what they gave: `<n> rolls, <n> given: <n> enchantments, <n> books, <n> lost books` |
-| `Not rolled` | The enchants that met the button, the cost and the game mode and did not roll: `<n> without the permission, <n> in a world left out` |
-| `Nothing to give` | The rolls that passed when no category had anything to give: `<n> passed rolls` |
+| `Enchanting table` | The rolls of the table, then what they gave: `<n> rolls, <n> given: <n> enchantments, <n> books, <n> lost books` |
+| `Chests` | The rolls of chests and vaults, then what they gave: `<n> rolls, <n> given: <n> books, <n> lost books` |
+| `Fishing` | The rolls of fishing, then the books that reached a player: `<n> rolls, <n> given: <n> books, <n> lost books` |
+| `Librarian trades` | The rolls of librarians, then the trades that sell a Glintwork book, counted when the trade is made: `<n> rolls, <n> given: <n> books, <n> lost books` |
+| `Not rolled` | For every source together, what met the first rules of a source and did not roll: `<n> without the permission, <n> in a world left out, <n> idle anglers, <n> containers without a free slot, <n> containers that rolled before` |
+| `Nothing to give` | For every source together, the rolls that passed when no category had anything to give: `<n> passed rolls` |
 
-Many rolls and nothing given points at a low `chance`. A count under `Nothing to give` points at the weights: see
+`idle anglers` counts the catches of players who had not turned the view within `turned-within`.
+`containers without a free slot` and `containers that rolled before` count the fills of chests. Trades never count
+as `without the permission`, since a librarian rolls with no player.
+
+What a source never takes is not counted at all: the first and the second button of the table, a fill without a
+player and a loot table at a chance of 0 in a world that `worlds` names, a catch that is not a plain fish of
+`replaces` or not from open water, and a trade below `min-level` or of another villager. In a world that `worlds`
+leaves out, every fill at a player's opening and every vault reward counts as `in a world left out`, whatever its
+loot table.
+
+Many rolls and nothing given points at a low chance. A count under `Nothing to give` points at the weights: see
 [Warnings](#warnings).
 
 ## Turning it on
 
 A new install has the section in its `config.yml`. A `config.yml` kept from 0.5.0 or earlier does not, and an
-update does not add it. Without the section every source is off. Copy it from the shipped file into your
-`config.yml`, and set `enabled` to `true`:
+update does not add it. Without the section every source is off. This is the section as shipped:
 
 ```yaml title="plugins/Glintwork/config.yml"
+# Vanilla ways to find Glintwork books: the enchanting table, chests, fishing and librarian trades. Every source
+# is off until you set its enabled to true, and a config.yml without this section has every source off. Each
+# source asks for its own permission, glintwork.player.acquisition.<source> with the name of the source below,
+# which every player has unless you take it away. No source gives anything while CrazyEnchantments is on the
+# server. The keys the sources share:
+#   chance:  the percent chance of one roll, 0 to 100 with at most two decimals; 0.5 is one roll in 200
+#   gives:   book, an enchantment book whose level, success and destroy are drawn as the shop draws them, or
+#            lost-book, a lost book of the category
+#   worlds:  the worlds where the source works, by name; * stands for any run of characters, so "*" is all
+#   weights: how often each category is given, as shares of the sum of the numbers. The numbers here give common
+#            60 times in 100, rare 25, legendary 9, glintwork 5 and mythical once. A category that is not listed,
+#            has 0, or has no enabled enchantment is never given, and the others keep their shares.
+# This is read again at /glintwork reload.
 acquisition:
+  # The enchanting table: one roll each time a survival or adventure player enchants with the third button, the
+  # one that costs three levels and three lapis, when it asks for min-cost levels or more. While
+  # shop.enchanting-table is on, a player reaches the table by sneaking. gives can also be enchantment: one
+  # Glintwork enchantment that fits the item and that it does not hold yet goes on it beside the vanilla ones,
+  # under the limit and the other rules of enchanting, and the levels it holds never change. An item that no
+  # enchantment of the drawn category fits, and a book, get a book of that category in the player's inventory
+  # instead.
   enchanting-table:
-    enabled: true
+    enabled: false
     chance: 5
     min-cost: 30
     gives: enchantment
     worlds: ["*"]
     weights: {common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}
+  # Chests: one roll when a player opens a chest, barrel or chest minecart that fills from a loot table, and when
+  # a trial chamber vault gives a player its reward. The first line of tables whose table matches the loot table
+  # sets the chance, where * stands for any run of characters; a table no line matches gives nothing. A fill
+  # without a player, such as by a hopper or by breaking the chest, gives nothing, and neither does a container
+  # without a free slot for the book. Each container rolls once. refills: whether it rolls again when it fills
+  # anew for a player, as Paper's lootables.auto-replenish and a plugin that puts its loot table back make it.
+  # plugin-fills: whether a fill that a plugin runs itself, through the loot table API, rolls too.
+  loot:
+    enabled: false
+    gives: book
+    refills: false
+    plugin-fills: false
+    worlds: ["*"]
+    tables:
+      - {table: "minecraft:chests/village/*", chance: 0}
+      - {table: "minecraft:chests/jungle_temple_dispenser", chance: 0}
+      - {table: "minecraft:chests/*", chance: 5}
+    weights: {common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}
+  # Fishing: one roll for a fish a player reels in, and a book comes up in its place. Only a plain catch of an
+  # item in replaces rolls, so treasure, junk and a fish with a name or other data stay as they are. Each cast
+  # rolls once. open-water-only: whether only a catch from open water rolls, as vanilla needs for treasure.
+  # turned-within: a player who has not turned the view for longer, such as at an AFK fish farm, does not roll;
+  # 0s turns that check off. Double Catch never doubles the book.
+  fishing:
+    enabled: false
+    chance: 0.5
+    gives: book
+    open-water-only: true
+    turned-within: 5m
+    replaces: [cod, salmon, pufferfish, tropical_fish]
+    worlds: ["*"]
+    weights: {common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}
+  # Librarian trades: one roll each time a librarian of level min-level or higher (1 novice to 5 master) gets a
+  # new enchanted book trade, and the trade then sells what gives names in place of the vanilla book, for the
+  # same price. Novice trades, the ones a new lectern rerolls, never change at min-level 2. max-uses: how many times
+  # the trade sells before the librarian restocks at its lectern. discounts: whether curing a zombie villager and
+  # Hero of the Village lower its price. Trades from before stay as they are. A player without the permission
+  # cannot take a Glintwork book from a villager trade, also from one made while this was on.
+  trades:
+    enabled: false
+    chance: 10
+    min-level: 2
+    gives: lost-book
+    max-uses: 4
+    discounts: false
+    worlds: ["*"]
+    weights: {common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}
+```
+
+Copy it into your `config.yml` and set `enabled` to `true` for each source you want. A source or a key you leave
+out has its shipped value, so a section that holds only the sources you turn on works as well:
+
+```yaml title="plugins/Glintwork/config.yml"
+acquisition:
+  fishing:
+    enabled: true
 ```
 
 Then run `/glintwork validate` and `/glintwork reload`. The reload applies the section at once, with no restart.
 
-To see it work, set `chance` to `100` for a test, enchant at the third button of a table with 15 bookshelves in
-survival mode, and set it back afterwards. To turn the table off again, set `enabled` to `false` and run
-`/glintwork reload`.
+To see a source work, set its chance to `100` for a test, and set it back afterwards:
+
+- **The enchanting table.** Enchant at the third button of a table with 15 bookshelves, in survival mode.
+- **Chests.** Set the `minecraft:chests/*` line to `100`, and open a loot chest no one opened yet, such as one
+  placed with `/setblock ~ ~ ~ chest{LootTable:"minecraft:chests/simple_dungeon"}`.
+- **Fishing.** Fish up a cod in open water, such as a lake or the sea.
+- **Librarian trades.** Trade with a novice librarian until it reaches level 2, and look at its new trades. A new
+  level does not always bring an enchanted book trade, since the librarian gets two of the trades of that level at
+  random, so level another librarian, or the same one again, until an enchanted book trade appears.
+
+To turn a source off again, set its `enabled` to `false` and run `/glintwork reload`.

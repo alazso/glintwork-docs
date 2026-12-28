@@ -291,34 +291,38 @@ Three cases under `shop.items` are warnings, not mistakes, so the file is still 
 
 The section `acquisition` arrives in Glintwork 0.6.0.
 
-Vanilla ways to find Glintwork books: the enchanting table. Every source is off until you set its `enabled` to
-`true`. A `config.yml` without the section, such as one kept from 0.5.0 or earlier, has every source off, and an
-update does not add it: copy the section from the shipped file to turn a source on. No source gives anything
-while Glintwork stands by because CrazyEnchantments is on the server. `/glintwork reload` applies the section. See
+Vanilla ways to find Glintwork books: the enchanting table, chests, fishing and librarian trades. Every source is
+off until you set its `enabled` to `true`. A `config.yml` without the section, such as one kept from 0.5.0 or
+earlier, has every source off, and an update does not add it: copy the section from the shipped file to turn a
+source on. A source or a key the section leaves out has its shipped value. No source gives anything while Glintwork
+stands by because CrazyEnchantments is on the server. `/glintwork reload` applies the section. See
 [Books from the world](/docs/shop/acquisition).
 
-The keys every source has:
+Each source asks for its own permission, `glintwork.player.acquisition.<source>` with the name of the source, which
+every player has unless you take it away. See [Player permissions](/docs/commands#player-permissions).
+
+The keys the sources share:
 
 | Key | What it does |
 | --- | --- |
 | `enabled` | Whether the source rolls |
-| `chance` | The percent chance of one roll, 0 to 100 with at most two decimals. `0.5` is one roll in 200. A number with more decimals counts as rounded to two, with a warning, and `0` while `enabled` is `true` gives a warning that the source never gives anything |
-| `gives` | What a roll that passes gives: `book`, an enchantment book whose level, success and destroy are drawn as the shop draws them, or `lost-book`, a lost book of the category |
+| `chance` | The percent chance of one roll, 0 to 100 with at most two decimals. `0.5` is one roll in 200. A number with more decimals counts as rounded to two, with a warning, and `0` while `enabled` is `true` gives a warning that the source never gives anything. Chests have no `chance` of their own: each line of `tables` has one |
+| `gives` | What a roll that passes gives: `book`, an enchantment book whose level, success and destroy are drawn as the shop draws them, or `lost-book`, a lost book of the category. The enchanting table also takes `enchantment` |
 | `worlds` | The worlds where the source works, by name. `*` stands for any run of characters, so `"*"` is every world. An empty list is a mistake |
 | `weights` | How often each category is given, as shares of the sum of the numbers, each a whole number from 0 to 1000000. A category that is not listed, has `0`, or has no enabled enchantment is never given, and the others keep their shares |
 
 A key under `acquisition` that is not a source, and a key under a source that is not one of its keys, is left out
 with a warning that suggests the closest name when there is one, or says to remove it. While a source is on, the
 console and `/glintwork validate` also warn about a weight for a category that `categories.yml` does not have, a
-weight above 0 for a category with no enabled enchantment, and weights that leave no category. See
-[Warnings](/docs/shop/acquisition#warnings).
+weight above 0 for a category with no enabled enchantment, and weights that leave no category, and while fishing is
+on about an item of `replaces` the server does not know. See [Warnings](/docs/shop/acquisition#warnings).
 
 ### acquisition.enchanting-table
 
 One roll each time a survival or adventure player enchants with the third button, the one that costs three levels
 and three lapis, when it asks for `min-cost` levels or more. The player needs the permission
-`glintwork.player.acquisition.enchanting-table`, which every player has unless you take it away. While
-`shop.enchanting-table` is on, a player reaches the table by sneaking.
+`glintwork.player.acquisition.enchanting-table`. While `shop.enchanting-table` is on, a player reaches the table by
+sneaking. See [The enchanting table](/docs/shop/acquisition#the-enchanting-table).
 
 | Key | Default | What it does |
 | --- | --- | --- |
@@ -336,6 +340,112 @@ acquisition:
     chance: 5
     min-cost: 30
     gives: enchantment
+    worlds: ["*"]
+    weights: {common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}
+```
+
+### acquisition.loot
+
+One roll when a player opens a chest, barrel or chest minecart that fills from a loot table, and when a trial
+chamber vault gives a player its reward. The first line of `tables` whose `table` matches the loot table sets the
+chance, and a table no line matches gives nothing. A fill without a player, such as by a hopper, a copper golem or
+breaking the chest, gives nothing, and neither does a container without a free slot for the book. Each container
+rolls once, and gets the mark `glintwork:loot_rolled` in its own data when it does. The player needs the permission
+`glintwork.player.acquisition.loot`. Chests tell the player nothing: the book is in the container. See
+[Chests](/docs/shop/acquisition#chests).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `acquisition.loot.enabled` | `false` | Whether chests and vaults roll |
+| `acquisition.loot.gives` | `book` | `book` or `lost-book`, added to the loot |
+| `acquisition.loot.refills` | `false` | Whether a container that rolled rolls again when it fills anew for a player, as Paper's `lootables.auto-replenish` and a plugin that puts its loot table back make it. The mark is written either way, so setting it back to `false` also stops the containers that rolled meanwhile |
+| `acquisition.loot.plugin-fills` | `false` | Whether a fill that a plugin runs itself, through the loot table API, rolls too. Such a fill rolls only when the plugin fills for a player |
+| `acquisition.loot.worlds` | `["*"]` | The worlds where chests and vaults roll |
+| `acquisition.loot.tables` | See below | One `{table, chance}` line for each loot table, in order. `table` is a loot table such as `minecraft:chests/simple_dungeon`, where `*` stands for any run of characters, matched against the whole name without regard to case, with `minecraft:` in front when it has no namespace. `chance` is the percent chance of a roll, 0 to 100 with at most two decimals. A line without `table` or `chance`, or with a `table` that is no pattern, is a mistake, as for every key of `config.yml`: `/glintwork reload` keeps the last working `config.yml` in effect, and at a start Glintwork disables itself until the line is fixed. `/glintwork validate` names the line. See [A file with a mistake](/docs/configuration#a-file-with-a-mistake) |
+| `acquisition.loot.weights` | `{common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}` | Common 60 times in 100, rare 25, legendary 9, glintwork 5 and mythical once |
+
+The shipped lines give village chests and the jungle temple dispenser `0`, and every other table under
+`minecraft:chests/` `5`, the vault rewards `minecraft:chests/trial_chambers/reward` and
+`minecraft:chests/trial_chambers/reward_ominous` included. When every line has `0` while `enabled` is `true`, a
+warning says that chests never give anything.
+
+```yaml title="plugins/Glintwork/config.yml"
+acquisition:
+  loot:
+    enabled: false
+    gives: book
+    refills: false
+    plugin-fills: false
+    worlds: ["*"]
+    tables:
+      - {table: "minecraft:chests/village/*", chance: 0}
+      - {table: "minecraft:chests/jungle_temple_dispenser", chance: 0}
+      - {table: "minecraft:chests/*", chance: 5}
+    weights: {common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}
+```
+
+### acquisition.fishing
+
+One roll for a fish a player reels in, and a book comes up in its place. Only a plain catch of an item in
+`replaces` rolls, so treasure, junk and a fish with a name or other data stay as they are. Each cast rolls once.
+The player needs the permission `glintwork.player.acquisition.fishing`. Double Catch never doubles the book. The
+player is told `book.found.book` or `book.found.lost-book` when the reel goes through, and nothing when another
+plugin cancels the reel or replaces the catch. See [Fishing](/docs/shop/acquisition#fishing).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `acquisition.fishing.enabled` | `false` | Whether fishing rolls |
+| `acquisition.fishing.chance` | `0.5` | The percent chance of one roll: one catch in 200 |
+| `acquisition.fishing.gives` | `book` | `book` or `lost-book`, in place of the fish |
+| `acquisition.fishing.open-water-only` | `true` | Whether only a catch from open water rolls, as vanilla asks for treasure, so a fish farm in a small hole of water rolls nothing |
+| `acquisition.fishing.turned-within` | `5m` | How recently the player must have turned the view, from `0s` to `1h`. A player who has not turned it for longer, such as at an AFK fish farm, does not roll. `0s` turns the check off |
+| `acquisition.fishing.replaces` | `[cod, salmon, pufferfish, tropical_fish]` | The items whose plain catch rolls, named as in `/give`, with or without `minecraft:`. While fishing is on, an item the server does not know gives a warning |
+| `acquisition.fishing.worlds` | `["*"]` | The worlds where fishing rolls |
+| `acquisition.fishing.weights` | `{common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}` | Common 60 times in 100, rare 25, legendary 9, glintwork 5 and mythical once |
+
+```yaml title="plugins/Glintwork/config.yml"
+acquisition:
+  fishing:
+    enabled: false
+    chance: 0.5
+    gives: book
+    open-water-only: true
+    turned-within: 5m
+    replaces: [cod, salmon, pufferfish, tropical_fish]
+    worlds: ["*"]
+    weights: {common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}
+```
+
+### acquisition.trades
+
+One roll each time a librarian of level `min-level` or higher gets a new enchanted book trade, and the trade then
+sells what `gives` names in place of the vanilla book, for the same price. Novice trades, the ones a new lectern
+rerolls, never change at `min-level: 2`. Trades from before stay as they are. The roll asks for no permission,
+since no player takes part. A player without `glintwork.player.acquisition.trades` cannot take a Glintwork book or
+lost book from a villager trade, whether the source is on or off, so taking the permission away also closes trades
+made earlier, and is told `book.trade-refused`. Trades tell the player nothing when they roll: the book shows in
+the trade. See [Librarian trades](/docs/shop/acquisition#librarian-trades).
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `acquisition.trades.enabled` | `false` | Whether librarians roll |
+| `acquisition.trades.chance` | `10` | The percent chance of one roll |
+| `acquisition.trades.min-level` | `2` | The lowest level of the librarian, from 1, novice, to 5, master. At `1` a lectern reroll can bring a Glintwork trade |
+| `acquisition.trades.gives` | `lost-book` | `lost-book` or `book`. A `book` trade sells the same enchantment, level and percents at each use |
+| `acquisition.trades.max-uses` | `4` | How many times the trade sells, 1 to 64, before the librarian restocks at its lectern |
+| `acquisition.trades.discounts` | `false` | Whether curing a zombie villager and Hero of the Village lower its price |
+| `acquisition.trades.worlds` | `["*"]` | The worlds where librarians roll |
+| `acquisition.trades.weights` | `{common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}` | Common 60 times in 100, rare 25, legendary 9, glintwork 5 and mythical once |
+
+```yaml title="plugins/Glintwork/config.yml"
+acquisition:
+  trades:
+    enabled: false
+    chance: 10
+    min-level: 2
+    gives: lost-book
+    max-uses: 4
+    discounts: false
     worlds: ["*"]
     weights: {common: 60, rare: 25, legendary: 9, mythical: 1, glintwork: 5}
 ```

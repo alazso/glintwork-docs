@@ -218,7 +218,7 @@ A book, the blacksmith, `/glintwork add` and `/glintwork give` all ask the same 
 
 It reads the files as a reload would and puts nothing in effect, so it is safe on a live server. It checks:
 
-- `config.yml`, and from 0.6.0 the `weights` of the enchanting table while it is on, against `categories.yml` and the enchantment files as the files now hold them
+- `config.yml`, and from 0.6.0 the `weights` of each source under `acquisition` that is on, against `categories.yml` and the enchantment files as the files now hold them, and the items of `acquisition.fishing.replaces` while fishing is on
 - `groups.yml` and `categories.yml`
 - every file in `enchantments`, against the groups and categories as the files now hold them
 - `menus/shop.yml` and `menus/info.yml`
@@ -346,7 +346,7 @@ The file starts with the plugin version and the time, then holds these parts in 
 | File errors | The errors of `groups.yml`, `categories.yml`, the enchantment files and the kit files, as `/glintwork validate` lists them, or `None`. |
 | Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. It also says whether the import is finalized, with the items converted since the start, the items left in CrazyEnchantments form and the slots searched since the start. |
 | Kits | The kits loaded, the kits switched off, the kits whose `bypass-policy` sets a rule aside, the state of the database `glintwork.db`, and the lines `Cooldowns loaded`, `Cooldowns in memory` and `Cooldowns not saved`. |
-| Acquisition | From 0.6.0. The rolls of the enchanting table and what they gave, the enchants that did not roll for want of the permission or in a world left out, and the rolls that passed with nothing to give. |
+| Acquisition | From 0.6.0. The rolls of the enchanting table, chests, fishing and librarian trades and what they gave, what did not roll for want of the permission, in a world left out, for an idle angler, for a container without a free slot or for a container that rolled before, and the rolls that passed with nothing to give. |
 | Protection | Whether WorldGuard is hooked, failed region and relation checks, the `protection.unhooked-pvp-check` in use, the order of the damage listeners, the probe answers held, and for each kind of action how often it was allowed, denied or dealt nothing. |
 | Relations | Whether scoreboard teams are read, failed reads, and how often a relation was answered friendly, neutral, hostile or unknown. |
 | Mining | The runs of the mining enchantments and the blocks they broke, refused and passed over. |
@@ -400,7 +400,7 @@ The count is the number of enchantments in effect, the switched-off ones include
 Glintwork stands by when it finds the plugin CrazyEnchantments on the server, at its own start or when that plugin is enabled later. Both plugins would otherwise act on the same items. On standby:
 
 - No enchantment runs: no trigger, no worn effect, no check each second. Allies are dismissed.
-- No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why. From 0.6.0 the enchanting table gives no Glintwork enchantment or book. The kit menu does not open, and `/glintwork kits give` and `claim` are refused. `/glintwork kits reset` still works.
+- No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why. From 0.6.0 the enchanting table, chests, fishing and librarians give no Glintwork enchantment or book. The kit menu does not open, and `/glintwork kits give` and `claim` are refused. `/glintwork kits reset` still works.
 - Reading still works: `/glintwork inspect`, `/glintwork explain`, `/glintwork info`, `/glintwork list` and `/glintwork limit`. The info menu opens on the item groups, not on the held item.
 - The console warns once, with the same reason.
 - `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is refused, and `/ce` and the other command names of CrazyEnchantments stay with CrazyEnchantments.
@@ -768,6 +768,54 @@ From 0.6.0 the enchanting table can give Glintwork enchantments and books (see [
 8. **The chance.** At the shipped `chance: 5`, 5 rolls in 100 pass, so many enchants can give nothing. The `Enchanting table` line counts the rolls and what they gave. For a test, set `chance` to `100`, run `/glintwork reload`, and set it back afterwards.
 
 While `shop.enchanting-table` is `true`, a right click opens the shop in place of the table: the player reaches the table by sneaking.
+
+### Chests give no Glintwork book
+
+From 0.6.0 loot chests, barrels, chest minecarts and trial chamber vaults can give Glintwork books (see [Chests](/docs/shop/acquisition#chests)). When they give none, check in this order:
+
+1. **It is off.** It ships off, and a `config.yml` kept from 0.5.0 or earlier has no `acquisition` section. Copy the section from the shipped file, set `acquisition.loot.enabled` to `true` and run `/glintwork reload`. See [Turning it on](/docs/shop/acquisition#turning-it-on).
+2. **No player opened it.** Only a fill at a player's opening rolls. A hopper or hopper minecart that pulled the loot out, a comparator that read it, a copper golem that opened it, and breaking the chest or the chest minecart before anyone opened it, fill it with no player and give nothing. Each of these unpacks the loot, so the container has nothing left to roll for until it fills again. Such fills are not counted.
+3. **The container rolled before.** Each container rolls once, and keeps the mark `glintwork:loot_rolled` in its own data. A chest that Paper's `lootables.auto-replenish` or a refill plugin fills again rolls again only while `acquisition.loot.refills` is `true`. The `Not rolled` line of the Acquisition section of `/glintwork diagnostics` counts these fills as `containers that rolled before`.
+4. **The tables.** The first line of `tables` that matches the loot table sets the chance. Village chests and the jungle temple dispenser have `0` as shipped, and a table that no line matches, such as one a datapack adds under its own namespace, gives nothing. A line for one table must stand above the `minecraft:chests/*` line, or that line matches first. A line without `table` or `chance`, or with a `table` that is no pattern, is a mistake, as for every key of `config.yml`: `/glintwork reload` keeps the last working `config.yml` in effect, and at a start Glintwork disables itself until the line is fixed. `/glintwork validate` names it. See [A file with a mistake](/docs/configuration#a-file-with-a-mistake). These fills are not counted, unless the world is left out: in a world that `worlds` leaves out, every fill counts as `in a world left out`.
+5. **The permission.** The player who opens it needs `glintwork.player.acquisition.loot`. The `Not rolled` line counts these fills as `without the permission`, and such a container keeps no mark, so it can still roll when it fills again.
+6. **A full container.** The book goes in only when the container has more empty slots than the loot has stacks. The `Not rolled` line counts the others as `containers without a free slot`.
+7. **The world.** The container must be in a world that `worlds` names. The `Not rolled` line counts the others as `in a world left out`.
+8. **A plugin fill.** A fill that a plugin runs itself through the loot table API rolls only while `acquisition.loot.plugin-fills` is `true`, and only when it fills for a player. A plugin that puts the loot table of a container back is not such a fill: `refills` decides.
+9. **Standby and the weights.** Nothing is given while CrazyEnchantments is on the server, and the console and `/glintwork validate` warn about weights that leave no category, as for the enchanting table above.
+10. **The chance.** At the shipped `chance: 5` of `minecraft:chests/*`, 5 rolls in 100 pass. The `Chests` line counts the rolls and what they gave. For a test, set that line to `100`, run `/glintwork reload`, and open a chest no one opened yet.
+
+### Fishing gives no Glintwork book
+
+From 0.6.0 fishing can give Glintwork books (see [Fishing](/docs/shop/acquisition#fishing)). When it gives none, check in this order:
+
+1. **It is off.** It ships off. Set `acquisition.fishing.enabled` to `true`, with the section copied from the shipped file when your `config.yml` has none, and run `/glintwork reload`.
+2. **The catch.** Only a plain catch of an item in `replaces` rolls: cod, salmon, pufferfish and tropical fish as shipped. Treasure, junk, a fish with a name or the data of another plugin, and an item the hook pulls off the ground roll nothing. `/glintwork validate` warns about an item of `replaces` the server does not know, such as `config.yml: acquisition.fishing.replaces names salmom, which is no item, so it never matches; rename it to salmon, or remove it.`
+3. **Open water.** While `open-water-only` is `true`, the shipped value, the bobber must be in open water, as vanilla asks for treasure. A fish farm in a small hole of water rolls nothing. Set it to `false` to let such catches roll.
+4. **An idle player.** A player who has not turned the view within `turned-within`, 5 minutes as shipped, does not roll, which stops AFK fish farms. The `Not rolled` line counts these catches as `idle anglers`. `turned-within: 0s` turns the check off.
+5. **The permission and the world.** The player needs `glintwork.player.acquisition.fishing` and must be in a world that `worlds` names. The `Not rolled` line counts the others as `without the permission` and `in a world left out`.
+6. **Another fishing plugin.** A plugin that cancels the reel, or replaces the catch after Glintwork, takes the book away. The player is told nothing, and the `Fishing` line counts the roll but not the book.
+7. **Standby and the weights.** As for the enchanting table above.
+8. **The chance.** At the shipped `chance: 0.5`, one catch in 200 gives a book. For a test, set `chance` to `100`, run `/glintwork reload`, and set it back afterwards.
+
+Double Catch never doubles a found book: it comes up as one item.
+
+### Librarians sell no Glintwork book
+
+From 0.6.0 librarians can sell Glintwork lost books and books (see [Librarian trades](/docs/shop/acquisition#librarian-trades)). When none does, check in this order:
+
+1. **It is off.** It ships off. Set `acquisition.trades.enabled` to `true`, with the section copied from the shipped file when your `config.yml` has none, and run `/glintwork reload`.
+2. **Old trades.** Only a trade a librarian gets after the source is on rolls. The trades a librarian held before stay as they are. Trade with it until it reaches its next level to see a new trade. A new level does not always bring an enchanted book trade, since the librarian gets two of the trades of that level at random, so level another librarian, or the same one again, until an enchanted book trade appears.
+3. **The level.** Only a librarian of `min-level` or higher rolls, 2 as shipped, so the novice trades a lectern reroll brings never change. These trades are not counted.
+4. **The trade.** Only the enchanted book trades of a librarian roll. Wandering traders and the other professions never roll.
+5. **The world.** The librarian must be in a world that `worlds` names. The `Not rolled` line counts the others as `in a world left out`.
+6. **Standby and the weights.** As for the enchanting table above.
+7. **The chance.** At the shipped `chance: 10`, one new enchanted book trade in 10 changes. The `Librarian trades` line counts the rolls, and the trades that sell a Glintwork book when they are made.
+
+### A player cannot buy a Glintwork book from a villager
+
+From 0.6.0 a player without `glintwork.player.acquisition.trades` cannot take a Glintwork book or lost book from a villager trade (see [Buying from a librarian](/docs/shop/acquisition#buying-from-a-librarian)), and is told `You may not buy Glintwork books from villagers.` (`book.trade-refused`). The emeralds and the book stay in the slots of the trade. This is checked at each purchase, whether `acquisition.trades` is on or not and while Glintwork stands by, so it also closes the trades made while the source was on. Give the player or the group the permission back, or leave `glintwork.player.*` as it is, which holds it.
+
+A trade that sells a Glintwork book keeps its price as the vanilla trade had it. While `acquisition.trades.discounts` is `false`, the shipped value, curing a zombie villager and Hero of the Village do not lower it.
 
 ### Dust and the scrambler are refused
 
