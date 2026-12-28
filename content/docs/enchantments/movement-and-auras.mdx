@@ -21,7 +21,7 @@ wears or holds one of them.
 | SandStorm | Armor | I | May give nearby players who are not friends Blindness |
 | Radiant | Armor | III | Sets nearby players who are not friends on fire |
 
-Wings answers the same trigger and has its own page: [Wings](/docs/enchantments/wings). From 0.6.0 so do
+Wings answers the same trigger and has its own page: [Wings](/docs/enchantments/wings). So do
 [Iron Stance](/docs/enchantments/originals#iron-stance), which heals a hurt wearer who crouches, and
 [Cure](/docs/enchantments/originals#cure), which may clear Poison and Blindness from the wearer: they are
 enchantments of Glintwork's own, described on [Glintwork originals](/docs/enchantments/originals), and the rules of
@@ -51,13 +51,12 @@ A check skips a player who is dead or in spectator mode. Mobs, armor stands and 
 also with `engine.mobs` on.
 
 Each trigger entry of an enchantment makes one attempt a check, at its highest level, as on every trigger: one
-chance roll, one cooldown and one run. Iron Stance, from 0.6.0, has two `interval` entries. A `cooldown` counts
+chance roll, one cooldown and one run. Iron Stance has two `interval` entries. A `cooldown` counts
 for each wearer apart. When every effect of an attempt changed nothing, such as an aura that reached no one or
 Commander with no friend near, its cooldown is not used.
 
-`interval` takes no options. It fires outside any event, so `on-generated` changes nothing under it. The condition
-`moving`, from 0.6.0 the condition [crouching](/docs/writing-enchantments/conditions#crouching), and the effect
-`repair` load under `interval` only: a file that uses them under another trigger is not loaded, and the console
+`interval` takes no options. It fires outside any event, so `on-generated` changes nothing under it. The conditions
+`moving` and [crouching](/docs/writing-enchantments/conditions#crouching) and the effect `repair` load under `interval` only: a file that uses them under another trigger is not loaded, and the console
 says to move them under `trigger: interval`.
 
 ## Moving
@@ -343,7 +342,7 @@ Protection stopped aura_potion on 1 of 2 players near the wearer; the first: <re
 **Commander and Angel**
 
 - Commander's Haste and Angel's Regeneration last up to 16 seconds after a friend walks away.
-- Commander and Angel find friends through scoreboard teams and, from 0.6.0, the relation sources other plugins add
+- Commander and Angel find friends through scoreboard teams and the relation sources other plugins add
   through the [Developer API](/docs/developers#relation-sources). Glintwork reads no party, clan or faction plugin
   by itself.
 

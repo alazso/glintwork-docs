@@ -54,8 +54,8 @@ below `min`.
   levels are still drawn from `levels`. See [Books without chances](/docs/shop/books#books-without-chances).
 - **Color.** The color of the category name and, while `lore.color-by-category` is on, of the lore line of its
   enchantments.
-- **Books from the world.** From 0.6.0, how often the enchanting table, chests, fishing and librarian trades give
-  a category is set by the `weights` of each source under `acquisition` in `config.yml`, not by `rarity`.
+- **Books from the world.** How often the enchanting table, chests, fishing and librarian trades give a category
+  is set by the `weights` of each source under `acquisition` in `config.yml`, not by `rarity`.
   `lost-book.enabled` concerns the shop only, so a source may give the lost book of a category whose lost book the
   shop does not sell. Their books, and the level of an enchantment the table puts on an item, are drawn from the
   ranges of the category, as for a bought book. See [Books from the world](/docs/shop/acquisition#weights).
@@ -129,16 +129,15 @@ categories:
 ## The glintwork category
 
 `glintwork` is the category of the enchantments that are Glintwork's own, which CrazyEnchantments does
-not have: eight, and seventeen from 0.6.0, which adds Glass Breaker, Double Catch, Ender Bane, Nether Bane,
-Allure, Iron Stance, Cure, Extinguish and Nightfall (see [Glintwork originals](/docs/enchantments/originals)). Its
+not have, seventeen of them (see [Glintwork originals](/docs/enchantments/originals)). Its
 books cost what `legendary` books cost and have the same success and destroy ranges, with levels 1 to 3. Its name
 is `category.glintwork.name` in the language file, `Glintwork` as shipped.
 
 It differs from the other shipped categories in three ways:
 
 - **It sells no lost book.** The shipped block has `lost-book: {enabled: false}`, which keeps its lost book off the
-  lost books page of the shop. From 0.6.0 the enchanting table, chests, fishing and librarian trades can still
-  give one, with `gives: lost-book`.
+  lost books page of the shop. The enchanting table, chests, fishing and librarian trades can still give one,
+  with `gives: lost-book`.
 - **A server from before 0.4.0 gets the plugin's numbers.** An update does not write to `categories.yml`, so the
   file of such a server has no `glintwork` block. While the file holds at least one category and none named
   `glintwork`, the category is in effect with the shipped numbers above, placed after the categories of the file.

@@ -3,7 +3,7 @@ title: Conditions
 description: Every condition type a Glintwork enchantment file can use under a trigger, with its options, defaults and the triggers it works under.
 ---
 
-A condition is a test that must hold before the effects of a trigger entry run. An entry may list any number of conditions under `conditions`, and every one must hold. Glintwork has 15 condition types, and 19 from 0.6.0, which adds `entity_group`, `crouching`, `has_potion` and `out_of_fire`.
+A condition is a test that must hold before the effects of a trigger entry run. An entry may list any number of conditions under `conditions`, and every one must hold. Glintwork has 19 condition types.
 
 ```yaml title="plugins/Glintwork/enchantments/example.yml"
 conditions:
@@ -19,7 +19,7 @@ Each condition has a `type` and the options of that type. An option the type doe
 - They are tested before the `per` option, the cooldown and the chance. A failed condition uses no cooldown and rolls no chance.
 - They are tested before any waiting effect of the same event acts on the world. A condition sees the damage that `damage_reduce` and the other effects which change the hit left. It does not see a heal, a mark or a potion effect another enchantment gives on the same hit.
 - An enchantment on several worn items is tested once, on the item that holds its highest level.
-- There is no "or" and no "not". To act in either of two cases, write two trigger entries, each with its own conditions. TreeFeller does this with one entry for `tree_logs` and one for `fungus_stems`. Only `entity_group`, from 0.6.0, has a "not" of its own: its option `outside`.
+- There is no "or" and no "not". To act in either of two cases, write two trigger entries, each with its own conditions. TreeFeller does this with one entry for `tree_logs` and one for `fungus_stems`. Only `entity_group` has a "not" of its own: its option `outside`.
 
 Several conditions take a `target` option, which is `self`, `victim` or `attacker`. See [targets](/docs/writing-enchantments/effects#targets). A condition whose target the trigger does not carry does not hold.
 
@@ -33,13 +33,13 @@ Several conditions take a `target` option, which is `self`, `victim` or `attacke
 | `fallen` | The target has fallen at least a number of blocks since it last stood on the ground. | any |
 | `lethal` | The hit, as it stands, would take the last health of the wearer. | any, useful under `damage_taken` |
 | `sneaking` | The target is sneaking. | any |
-| `crouching` | The wearer crouches on their own feet and turned the view within a time. From 0.6.0. | `interval` only |
+| `crouching` | The wearer crouches on their own feet and turned the view within a time. | `interval` only |
 | `food_below` | The wearer is a player whose food level is under a number. | any |
-| `has_potion` | The target has one of the listed potion effects. From 0.6.0. | any |
+| `has_potion` | The target has one of the listed potion effects. | any |
 | `target_type` | The target is one of the listed entity types. | any |
-| `entity_group` | The target is of an entity type in one of the listed entity groups, or in none of them. From 0.6.0. | any |
+| `entity_group` | The target is of an entity type in one of the listed entity groups, or in none of them. | any |
 | `world` | The wearer is in one of the listed worlds. | any |
-| `out_of_fire` | No fire, soul fire, lava or lava cauldron touches the target. From 0.6.0. | any |
+| `out_of_fire` | No fire, soul fire, lava or lava cauldron touches the target. | any |
 | `item_group` | The enchanted item belongs to one of the listed item groups. | any |
 | `block_group` | The block of the trigger belongs to one of the listed block groups. | any, useful under the block triggers |
 | `friendly` | The target is a friend of the wearer. | any |
@@ -79,7 +79,7 @@ conditions:
   - {type: health_below, percent: 100}
 ```
 
-From 0.6.0 a target at full health is at 100% also when its maximum health is not a whole number, such as 20.3 from an attribute modifier, so `percent: 100` does not hold for it. Glintwork 0.5.0 can read such a target as just under 100%, as with 20.3, so there Nursery may try to heal a player at full health.
+A target at full health is at 100% also when its maximum health is not a whole number, such as 20.3 from an attribute modifier, so `percent: 100` does not hold for it.
 
 ### health_at_most
 
@@ -109,7 +109,7 @@ Holds when the wearer is a player whose food level is under a number. It never h
 
 ### has_potion
 
-Holds when the target has one of the listed potion effects, at any level and for any time left. It arrives in Glintwork 0.6.0.
+Holds when the target has one of the listed potion effects, at any level and for any time left.
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -136,11 +136,11 @@ Holds while the target is sneaking.
 | --- | --- | --- |
 | `target` | `self` | Who is tested. |
 
-For a player it reads the sneak key alone, so it also holds while the key is down during a glide or in creative flight. To test a crouch on the wearer's own feet, use `crouching`, from 0.6.0.
+For a player it reads the sneak key alone, so it also holds while the key is down during a glide or in creative flight. To test a crouch on the wearer's own feet, use `crouching`.
 
 ### crouching
 
-Holds while the wearer crouches on their own feet: they hold the sneak key, are in the crouching pose and ride nothing, and they turned the view within `turned-within`. It arrives in Glintwork 0.6.0 and loads under `interval` only: a file that uses it under another trigger is not loaded, and the console says to move it under `trigger: interval`.
+Holds while the wearer crouches on their own feet: they hold the sneak key, are in the crouching pose and ride nothing, and they turned the view within `turned-within`. It loads under `interval` only: a file that uses it under another trigger is not loaded, and the console says to move it under `trigger: interval`.
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ conditions:
 
 ### entity_group
 
-Holds when the target is of an entity type in one of the listed entity groups of `groups.yml`, or in none of them with `outside: true`. It arrives in Glintwork 0.6.0.
+Holds when the target is of an entity type in one of the listed entity groups of `groups.yml`, or in none of them with `outside: true`.
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -206,7 +206,7 @@ The entity groups are defined in [groups.yml](/docs/configuration/groups-yml#shi
 
 ### friendly
 
-Holds when the target is a friend of the wearer, such as a player on a scoreboard team with them. It never holds for the wearer themselves. Who counts as a friend is set under `relations` in `config.yml`, and from 0.6.0 also by the relation sources other plugins add through the [Developer API](/docs/developers#relation-sources). See [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends).
+Holds when the target is a friend of the wearer, such as a player on a scoreboard team with them. It never holds for the wearer themselves. Who counts as a friend is set under `relations` in `config.yml`, and also by the relation sources other plugins add through the [Developer API](/docs/developers#relation-sources). See [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends).
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -224,7 +224,7 @@ Holds when the wearer is in one of the listed worlds.
 
 ### out_of_fire
 
-Holds when no fire, soul fire, lava or lava cauldron touches the target, so a fire put out on it is not lit again at once. It arrives in Glintwork 0.6.0.
+Holds when no fire, soul fire, lava or lava cauldron touches the target, so a fire put out on it is not lit again at once.
 
 | Option | Default | What it does |
 | --- | --- | --- |

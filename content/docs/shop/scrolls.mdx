@@ -25,7 +25,7 @@ destroy").
 The protection works once. The next book that fails and whose fail would destroy the item, or would take off the
 enchantment it raises (see `books.upgrade-destroy` in [config.yml](/docs/configuration/config-yml)), takes the
 protection and its line away instead, and the item stays as it was. The book is still used up. A book that succeeds,
-or fails without destroying, leaves the protection in place. From 0.6.0, another plugin can stop that loss through
+or fails without destroying, leaves the protection in place. Another plugin can stop that loss through
 the [Developer API](/docs/developers#the-cost-of-a-failed-book): the book is then used up as a plain fail, and the
 item keeps the protection and its line.
 

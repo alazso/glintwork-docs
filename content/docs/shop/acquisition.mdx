@@ -3,8 +3,8 @@ title: Books from the world
 description: How the enchanting table, loot chests, fishing and librarian trades can give Glintwork enchantments and books, when each source rolls, what a roll gives, how the weights of the categories work, the warnings and diagnostics, and how to turn a source on.
 ---
 
-Four vanilla sources of Glintwork enchantments and books arrive in Glintwork 0.6.0: the enchanting table, chests,
-fishing and librarian trades. Each is off until you turn it on in `config.yml`, so a server that leaves them off
+Four vanilla sources give Glintwork enchantments and books: the enchanting table, chests, fishing and librarian
+trades. Each is off until you turn it on in `config.yml`, so a server that leaves them off
 sees no change. Players then get books from the [shop](/docs/shop) and the other ways on
 [Enchantment books and lost books](/docs/shop/books).
 
@@ -27,7 +27,7 @@ of its vanilla loot, and a catch or a trade whose roll does not pass stays as it
 | --- | --- | --- | --- | --- | --- |
 | The enchanting table | `acquisition.enchanting-table` | A survival or adventure player enchants with the third button at 30 levels or more | `5` | `enchantment` | `glintwork.player.acquisition.enchanting-table` |
 | Chests | `acquisition.loot` | A player's opening fills a container from a loot table, or a vault rewards a player | `5` for `minecraft:chests/*`, `0` for village chests and the jungle temple dispenser | `book` | `glintwork.player.acquisition.loot` |
-| Fishing | `acquisition.fishing` | A player reels in a plain cod, salmon, pufferfish or tropical fish from open water | `0.5` | `book` | `glintwork.player.acquisition.fishing` |
+| Fishing | `acquisition.fishing` | A player reels in a plain cod, salmon, pufferfish or tropical fish from open water, or from any water with `open-water-only: false` | `0.5` | `book` | `glintwork.player.acquisition.fishing` |
 | Librarian trades | `acquisition.trades` | A librarian of level 2 or more gets a new enchanted book trade | `10` | `lost-book` | `glintwork.player.acquisition.trades`, asked at each purchase |
 
 As shipped, every source is off (`enabled: false`), works in every world (`worlds: ["*"]`) and draws the category
@@ -112,7 +112,8 @@ One roll is made for each fill that meets all of these:
 - **A player's opening.** The container fills from its loot table because a player opens it, which in vanilla is
   the first time anyone opens it. A fill without a player gives nothing: a hopper or hopper minecart that pulls
   from it, a comparator that reads it, a copper golem that opens it, and breaking the chest or the chest minecart
-  before anyone opened it, an explosion included.
+  before anyone opened it, an explosion included. A fill that a plugin runs itself through the loot table API rolls
+  only with `plugin-fills: true` (see [Refills and plugins](#refills-and-plugins)).
 - **The containers.** A chest, barrel or chest minecart, and any other container that fills from a loot table at an
   opening, such as the dispenser of a jungle temple. A trial chamber vault or an ominous vault rolls when it gives
   a player its reward.
@@ -397,10 +398,11 @@ since the server started, and the line of a source stays at 0 while it is off.
 as `without the permission`, since a librarian rolls with no player.
 
 What a source never takes is not counted at all: the first and the second button of the table, a fill without a
-player and a loot table at a chance of 0 in a world that `worlds` names, a catch that is not a plain fish of
-`replaces` or not from open water, and a trade below `min-level` or of another villager. In a world that `worlds`
-leaves out, every fill at a player's opening and every vault reward counts as `in a world left out`, whatever its
-loot table.
+player, a fill a plugin runs itself through the loot table API while `plugin-fills` is `false`, a loot table at a
+chance of 0 in a world that `worlds` names, a catch that is not a plain fish of `replaces` or, while
+`open-water-only` is `true`, not from open water, and a trade below `min-level` or of another villager. In a world
+that `worlds` leaves out, every fill at a player's opening and every vault reward counts as `in a world left out`,
+whatever its loot table.
 
 Many rolls and nothing given points at a low chance. A count under `Nothing to give` points at the weights: see
 [Warnings](#warnings).

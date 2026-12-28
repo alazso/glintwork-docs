@@ -4,9 +4,9 @@ description: How an enchantment book is applied, what its success and destroy pe
 ---
 
 An enchantment book holds one enchantment, a level, a success percent and a destroy percent. Players get books from
-the [shop](/docs/shop), from lost books, from a black scroll, from the blacksmith or from an admin command. From
-0.6.0 the enchanting table, loot chests, fishing and librarian trades can also give books and lost books, and the
-table Glintwork enchantments, once you turn them on: see [Books from the world](/docs/shop/acquisition). A lost
+the [shop](/docs/shop), from lost books, from a black scroll, from the blacksmith or from an admin command. The
+enchanting table, loot chests, fishing and librarian trades can also give books and lost books, and the table
+Glintwork enchantments, once you turn them on: see [Books from the world](/docs/shop/acquisition). A lost
 book names a category and opens into one random book of it.
 
 ## What a book holds
@@ -65,8 +65,7 @@ A click with a book does nothing special, and stays an ordinary click that swaps
 A book that adds or raises plays the level-up sound to the player. Any other book that is used up plays the sound
 of an item that breaks.
 
-From 0.6.0, another plugin can stop a book through the [Developer API](/docs/developers#item-events). A stopped add
-or raise leaves the book unused and the item as it was, with no chat line. A stopped loss uses up the book as a
+Another plugin can stop a book through the [Developer API](/docs/developers#item-events). A stopped add or raise leaves the book unused and the item as it was, with no chat line. A stopped loss uses up the book as a
 plain fail: the item keeps everything, its places and its white scroll included, and the chat line says that the
 book failed.
 
@@ -144,8 +143,8 @@ success percent and a destroy percent drawn from the ranges of the category, exa
 Opening costs nothing and needs no permission.
 
 The shop sells lost books on its lost books page; the price is the `lost-book` key of the category in
-`categories.yml`, or the price of the book of the category without that key. See [The shop](/docs/shop). From
-0.6.0 the enchanting table, chests and fishing give lost books with `gives: lost-book`, and librarians sell them as
+`categories.yml`, or the price of the book of the category without that key. See [The shop](/docs/shop). The
+enchanting table, chests and fishing give lost books with `gives: lost-book`, and librarians sell them as
 shipped: see [Books from the world](/docs/shop/acquisition).
 
 | What happens | What the player gets |

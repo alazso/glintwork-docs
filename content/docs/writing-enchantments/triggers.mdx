@@ -3,7 +3,7 @@ title: Triggers
 description: Every trigger a Glintwork enchantment file can use, its options, what it carries for conditions and effects, and the order in which effects run.
 ---
 
-A trigger is the event an entry of `triggers` answers. Glintwork has 17 triggers, and 18 from 0.6.0, which adds `block_damage`. Each entry names one with `trigger:` and may add `chance`, `cooldown`, `on-generated`, `conditions` and `effects`, as [Writing an enchantment](/docs/writing-enchantments) describes.
+A trigger is the event an entry of `triggers` answers. Glintwork has 18 triggers. Each entry names one with `trigger:` and may add `chance`, `cooldown`, `on-generated`, `conditions` and `effects`, as [Writing an enchantment](/docs/writing-enchantments) describes.
 
 ```yaml title="plugins/Glintwork/enchantments/viper.yml"
 triggers:
@@ -29,14 +29,14 @@ The holder or wearer is the entity that carries the enchanted item in a slot whe
 | `block_mined` | The holder digs a block and no plugin cancelled the break. | The block and the face the player dug |
 | `interact` | The holder uses the item on a block or in the air. | The block, when the click was on one |
 | `block_use` | The holder right-clicks a block with the item, including a block that answers the click such as a chest or a door, and no plugin denied the use. | The block and the clicked face |
-| `block_damage` | The holder starts to dig a block with the item in the main hand, and no plugin cancelled the hit. A player in creative mode, and a hit in adventure or spectator mode on a block the item may not break, start nothing. From 0.6.0. | The block |
+| `block_damage` | The holder starts to dig a block with the item in the main hand, and no plugin cancelled the hit. A player in creative mode, and a hit in adventure or spectator mode on a block the item may not break, start nothing. | The block |
 | `kill` | A player holder kills a living entity other than an armor stand or a mannequin. | `victim` |
 | `death` | The wearer dies. An armor stand or a mannequin starts nothing. | `attacker`, when a player killed the wearer |
 | `equip_change` | The item enters or leaves a slot it is active in. | Nothing more |
 | `sneak` | The wearer starts or stops sneaking. | Nothing more |
 | `move_block` | The wearer moves from one block to another. | The block moved to |
-| `fish` | The holder reels in a fishing rod, or misses a bite. | `victim`, when the hook caught an entity. From 0.6.0 also the caught item, for a catch from the water |
-| `interval` | Once a second while a player wears or holds the item in a slot where it is active. Mobs, armor stands and mannequins start nothing. | How the wearer moved, for the `moving` condition and, from 0.6.0, the `crouching` condition |
+| `fish` | The holder reels in a fishing rod, or misses a bite. | `victim`, when the hook caught an entity, and the caught item, for a catch from the water |
+| `interval` | Once a second while a player wears or holds the item in a slot where it is active. Mobs, armor stands and mannequins start nothing. | How the wearer moved, for the `moving` and `crouching` conditions |
 
 An effect or a condition that asks for a target the trigger does not carry does nothing. `heal` with `target: attacker` under `damage_taken` does nothing when a fall hurts the wearer, and `/glintwork explain` says that the trigger has no attacker.
 
@@ -68,7 +68,7 @@ Some plugins fire a break event of their own class, a subclass of the server's b
 
 `interact` also acts on a click in the air.
 
-`block_damage` arrives in Glintwork 0.6.0. It fires at the first hit of a player on a block, when the player starts to dig it, and only for the item in the main hand. The item is the one the server digs with, also when the player picked another hotbar slot during the swing. A hit that a plugin cancelled before Glintwork saw it starts nothing, and neither does a hit event of a plugin's own class, a subclass of the server's, which some plugins fire to test a dig. In creative mode the server breaks a block without that hit, so `block_damage` never fires there. In adventure mode it fires only on a block the `can_break` of the item lets it break. The blocks an enchantment breaks, such as the extra blocks of Blast, are not hit, so they never start `block_damage`. `insta_break` is allowed under `block_damage` only.
+`block_damage` fires at the first hit of a player on a block, when the player starts to dig it, and only for the item in the main hand. The item is the one the server digs with, also when the player picked another hotbar slot during the swing. A hit that a plugin cancelled before Glintwork saw it starts nothing, and neither does a hit event of a plugin's own class, a subclass of the server's, which some plugins fire to test a dig. In creative mode the server breaks a block without that hit, so `block_damage` never fires there. In adventure mode it fires only on a block the `can_break` of the item lets it break. The blocks an enchantment breaks, such as the extra blocks of Blast, are not hit, so they never start `block_damage`. `insta_break` is allowed under `block_damage` only.
 
 ### Melee hits
 
@@ -86,7 +86,7 @@ An armor stand, a mannequin or an ally that a `summon` effect called starts neit
 
 `fish` fires when the line is reeled in, with a catch, a hooked entity, the bobber in the ground or nothing, and when a bite is missed. It does not fire when the line is cast or when a fish bites.
 
-From 0.6.0 a catch from the water carries its caught item, which `double_catch` can make come up as two. A hooked mob, player or item, the bobber in the ground, an empty reel and a missed bite carry none. The item grows when the trigger fires, before the server adds it to the world, so a reel that a plugin cancels later brings up neither the item nor the second fish. An item on the ground that the hook pulls in is never a catch from the water.
+A catch from the water carries its caught item, which `double_catch` can make come up as two. A hooked mob, player or item, the bobber in the ground, an empty reel and a missed bite carry none. The item grows when the trigger fires, before the server adds it to the world, so a reel that a plugin cancels later brings up neither the item nor the second fish. An item on the ground that the hook pulls in is never a catch from the water.
 
 An enchantment on a rod in the off hand answers `fish` only when its file lists `off_hand` under `slots`. With `slots: [main_hand, off_hand]` a rod counts in either hand, whichever of two rods is cast.
 
@@ -98,10 +98,10 @@ An enchantment on a rod in the off hand answers `fish` only when its file lists 
 - The first check comes 1 to 2 seconds after the item goes on, so the checks of many players spread over the ticks of a second.
 - A check skips a player who is dead or in spectator mode.
 - Mobs, armor stands and mannequins never run `interval`, also with `engine.mobs` on.
-- Each trigger entry of an enchantment makes one attempt a check, at its highest level: one chance roll, one cooldown and one run. Iron Stance, from 0.6.0, has two `interval` entries.
+- Each trigger entry of an enchantment makes one attempt a check, at its highest level: one chance roll, one cooldown and one run. Iron Stance has two `interval` entries.
 - `interval` fires outside any event, so `on-generated` changes nothing under it.
 
-The `moving` condition, from 0.6.0 the `crouching` condition, and the `repair` and `flight` effects load under `interval` only. A file that uses them under another trigger is not loaded, and the console says to move them under `trigger: interval`.
+The `moving` and `crouching` conditions and the `repair` and `flight` effects load under `interval` only. A file that uses them under another trigger is not loaded, and the console says to move them under `trigger: interval`.
 
 ```yaml title="plugins/Glintwork/enchantments/hellforged.yml"
 triggers:
@@ -212,7 +212,7 @@ For each trigger entry Glintwork checks, in this order:
 5. The `per` option allows this projectile. Otherwise `once`.
 6. The cooldown has run out. Otherwise `cooldown`.
 7. The chance roll succeeds. Otherwise `chance`.
-8. From 0.6.0, no other plugin stops the activation through the [Developer API](/docs/developers#activations).
+8. No other plugin stops the activation through the [Developer API](/docs/developers#activations).
    Otherwise `cancelled`, with no cooldown started and the turn of `per` given back.
 
 Then the effects run, and the attempt ends `fired`, `unchanged` or `cancelled`.
@@ -235,7 +235,7 @@ Effects that report it:
 - `flight`, at a check where it neither gives a flight nor ends one.
 - `insta_break`, when it leaves the hit to dig as usual or the block breaks at the first hit already.
 - `double_catch`, when the catch stays as it is.
-- `area_break`, `vein_break`, `tree_break` and `crop_break`, from 0.6.0, when another plugin stops their extra
+- `area_break`, `vein_break`, `tree_break` and `crop_break`, when another plugin stops their extra
   blocks through the [Developer API](/docs/developers#breaking-more-blocks).
 
 ### The damage a hit lands with

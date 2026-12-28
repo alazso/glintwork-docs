@@ -66,7 +66,7 @@ Details that the table leaves out:
 - **Dust and scramblers without chances.** `/glintwork dust` and `/glintwork scrambler` still give their items while `books.chances` is `false`, though those items have no use then: a click with one on a book is refused and nothing is taken. See [Books without chances](/docs/shop/books#books-without-chances).
 - **`add`, `remove` and `limit` read the main hand.** An empty hand answers that the player holds no item.
 - **An item with data of a newer Glintwork** is not changed by `add`, and `limit` cannot read it. Both say so.
-- **Another plugin can stop `add`.** From 0.6.0, a plugin that cancels the change through the [Developer API](/docs/developers#item-events) leaves the item as it was, and the answer says that a plugin stopped the change of the item the player holds. `remove` and `give` cannot be stopped that way.
+- **Another plugin can stop `add`.** A plugin that cancels the change through the [Developer API](/docs/developers#item-events) leaves the item as it was, and the sender reads `command.cancelled`: `A plugin stopped the change of the item <player> holds.` `remove` and `give` cannot be stopped that way.
 
 More on each item: [books and lost books](/docs/shop/books), [dust](/docs/shop/dust), [scrolls and the scrambler](/docs/shop/scrolls), [crystals](/docs/shop/crystals).
 
@@ -349,12 +349,12 @@ All default to every player.
 | `glintwork.player.limit` | everyone | `/glintwork limit` for the item you hold. Also the base, item and maximum line of the held button in the enchantment info |
 | `glintwork.player.blacksmith` | everyone | Opening the blacksmith with `/glintwork blacksmith` or the shop, and combining items in it |
 | `glintwork.player.kits` | everyone | Opening the kit menu with `/glintwork kits`, and claiming from it. Each kit also needs `glintwork.kit.<id>` (see [Kit permissions](#kit-permissions)) |
-| `glintwork.player.acquisition.enchanting-table` | everyone | From 0.6.0, getting Glintwork enchantments and books from an enchanting table while `acquisition.enchanting-table` is on in `config.yml` (see [Books from the world](/docs/shop/acquisition)) |
-| `glintwork.player.acquisition.loot` | everyone | From 0.6.0, finding Glintwork books in loot chests, barrels, chest minecarts and trial chamber vaults while `acquisition.loot` is on (see [Chests](/docs/shop/acquisition#chests)) |
-| `glintwork.player.acquisition.fishing` | everyone | From 0.6.0, fishing up Glintwork books while `acquisition.fishing` is on (see [Fishing](/docs/shop/acquisition#fishing)) |
-| `glintwork.player.acquisition.trades` | everyone | From 0.6.0, buying a Glintwork book or lost book from a villager trade. It is checked at each purchase, whether `acquisition.trades` is on or not, so taking it away also closes trades made earlier (see [Librarian trades](/docs/shop/acquisition#librarian-trades)) |
+| `glintwork.player.acquisition.enchanting-table` | everyone | Getting Glintwork enchantments and books from an enchanting table while `acquisition.enchanting-table` is on in `config.yml` (see [Books from the world](/docs/shop/acquisition)) |
+| `glintwork.player.acquisition.loot` | everyone | Finding Glintwork books in loot chests, barrels, chest minecarts and trial chamber vaults while `acquisition.loot` is on (see [Chests](/docs/shop/acquisition#chests)) |
+| `glintwork.player.acquisition.fishing` | everyone | Fishing up Glintwork books while `acquisition.fishing` is on (see [Fishing](/docs/shop/acquisition#fishing)) |
+| `glintwork.player.acquisition.trades` | everyone | Buying a Glintwork book or lost book from a villager trade. It is checked at each purchase, whether `acquisition.trades` is on or not, so taking it away also closes trades made earlier (see [Librarian trades](/docs/shop/acquisition#librarian-trades)) |
 
-The children of `glintwork.player.*` are the permissions listed under it: thirteen, and seventeen from 0.6.0, which adds `glintwork.player.acquisition.enchanting-table`, `glintwork.player.acquisition.loot`, `glintwork.player.acquisition.fishing` and `glintwork.player.acquisition.trades`. To take one away, set that permission to false for the player or group, for example with LuckPerms:
+The children of `glintwork.player.*` are the seventeen permissions listed under it. To take one away, set that permission to false for the player or group, for example with LuckPerms:
 
 ```text
 /lp group default permission set glintwork.player.tinkerer false
@@ -364,7 +364,7 @@ The children of `glintwork.player.*` are the permissions listed under it: thirte
 
 | Permission | Default | What it allows |
 | --- | --- | --- |
-| `glintwork.bypass.policy` | op | Lets `/glintwork add` and `/glintwork give` put an enchantment on an item against the enchanting rules, and from 0.6.0 other plugins that act for this player or the console, through the [Developer API](/docs/developers#setting-the-rules-aside). Each use is written to the console. |
+| `glintwork.bypass.policy` | op | Lets `/glintwork add` and `/glintwork give` put an enchantment on an item against the enchanting rules, and other plugins that act for this player or the console, through the [Developer API](/docs/developers#setting-the-rules-aside). Each use is written to the console. |
 | `glintwork.bypass.aura` | nobody | Keeps the player out of reach of every aura, the effects `aura_potion` and `aura_fire`. |
 | `glintwork.bypass.wings` | nobody | Keeps the flight the effect `flight` gives when another player who is not a friend comes near. |
 | `glintwork.bypass.kit-cooldown` | nobody | Lets the player claim a kit while a wait for it runs. The claim starts a new wait, which replaces the running one. |
@@ -377,7 +377,7 @@ The children of `glintwork.player.*` are the permissions listed under it: thirte
 Alex bypassed the enchantment policy: viper 9 on diamond_sword, which the rule level refuses.
 ```
 
-From 0.6.0, when another plugin makes the change through the Developer API, the line starts with the name of that
+When another plugin makes the change through the Developer API, the line starts with the name of that
 plugin and of the player or console it acts for, as in `GlintworkDisenchanter for Alex bypassed the enchantment
 policy: ...`.
 

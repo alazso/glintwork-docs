@@ -32,17 +32,7 @@ const categoryOrder = Object.keys(readYaml(join(resources, 'categories.yml')).ca
 
 // The enchantments of the definition files that the public release does not have yet, by id, with the version that
 // brings them, which marks their rows. Empty when the public release has every one.
-const arrivals = {
-  allure: '0.6.0',
-  cure: '0.6.0',
-  double_catch: '0.6.0',
-  ender_bane: '0.6.0',
-  extinguish: '0.6.0',
-  glass_breaker: '0.6.0',
-  iron_stance: '0.6.0',
-  nether_bane: '0.6.0',
-  nightfall: '0.6.0',
-};
+const arrivals = {};
 
 const problems = [];
 

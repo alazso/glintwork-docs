@@ -103,7 +103,7 @@ changed this way:
 | --- | --- |
 | `policy.limit` | Names the limit, the base, the item value and the maximum, with `<limit>`, `<base_limit>`, `<item_slots>` and `<max_limit>` |
 | `info.trigger.block_drop` | `breaking a block` |
-| `info.trigger.damage_taken` | From 0.6.0, `taking damage`, the name of `damage_taken` in a chance line of the enchantment info. A file kept from 0.5.0 or earlier keeps `being hit` |
+| `info.trigger.damage_taken` | `taking damage`, the name of `damage_taken` in a chance line of the enchantment info. A file kept from 0.5.0 or earlier keeps `being hit` |
 | `gui.shop.info.lore` | The lore of the Enchantment info button of the shop: `What goes on the item in your`, `hand, and every enchantment with`, `its levels and chances.`, an empty line and `<yellow>Click to open.` A file kept from 0.4.0 keeps `Every enchantment, what it does,` and `its levels and its chances.` above the last two lines |
 | `command.describe.info` | The line `/glintwork help` shows for `info`: `Opens the enchantment info, on the item in your hand when it has a list, or shows one enchantment in chat.` A file kept from 0.4.0 keeps `Opens the enchantment info, or shows one enchantment in chat.` |
 
@@ -199,7 +199,7 @@ The placeholders used most:
 | `group` | The name of each item group of `groups.yml`, as `group.<id>.name`. A group without a name shows its id |
 | `info` | What `/glintwork info`, `/glintwork list` and the info menu tell of an enchantment, the name of each trigger under `info.trigger`, and the line a right click with a book shows |
 | `policy` | Why an enchantment cannot go on an item, such as a full slot limit or a conflict |
-| `book` | The name and lore of an enchantment book and the messages of applying one. From 0.6.0 also `book.found`, which tells a player what the enchanting table or a catch gave: `found.enchantment`, `found.book` and `found.lost-book`, and `book.trade-refused`, which tells a player without `glintwork.player.acquisition.trades` that a villager trade of a Glintwork book is refused |
+| `book` | The name and lore of an enchantment book, the messages of applying one, `book.found`, which tells a player what the enchanting table or a catch gave: `found.enchantment`, `found.book` and `found.lost-book`, and `book.trade-refused`, which tells a player without `glintwork.player.acquisition.trades` that a villager trade of a Glintwork book is refused |
 | `lost-book` | The lost book item and the messages of opening one |
 | `dust` | The dust items and their messages |
 | `scroll` | The scroll items and their messages |
@@ -208,13 +208,13 @@ The placeholders used most:
 | `protection-crystal` | The protection crystal item and its messages |
 | `tinkerer` | The messages of the tinkerer and the lines of a payout |
 | `xp-bottle` | The bottle of experience the tinkerer pays |
-| `blacksmith` | The messages of the blacksmith. From 0.6.0 also `blacksmith.cancelled`, which tells a player that another plugin stopped a combination |
+| `blacksmith` | The messages of the blacksmith, among them `blacksmith.cancelled`, which tells a player that another plugin stopped a combination |
 | `kit` | The name and description of each kit, as `kit.<id>.name` and `kit.<id>.description`. A kit without a name shows its id in title case |
 | `kits` | What a player is told about a claim, and why a claim is refused, under `kits.refused` |
 | `exchange` | The messages for a purchase or payout that did not go through |
 | `shop` | What a buyer is told in chat |
 | `gui` | The menus: `gui.shop` (the shop, with one entry for each button), `gui.shop-items` (the pages of other items), `gui.scrambler`, `gui.tinkerer`, `gui.info`, `gui.blacksmith`, `gui.kits` (the kit menu) and `gui.kit-preview` (the preview of a kit), the shared `gui.footer` and `gui.common` buttons, `gui.prompt` (a question asked in chat) and `gui.error` |
-| `command` | The answers of `/glintwork` and its subcommands, with one entry for each subcommand. `command.kits` holds the answers of `/glintwork kits give`, `claim` and `reset`. From 0.6.0 also `command.cancelled`, the answer of `/glintwork add` when another plugin stopped the change, with `<player>` the player who holds the item |
+| `command` | The answers of `/glintwork` and its subcommands, with one entry for each subcommand. `command.kits` holds the answers of `/glintwork kits give`, `claim` and `reset`. `command.cancelled` is the answer of `/glintwork add` when another plugin stopped the change, `A plugin stopped the change of the item <player> holds.`, with `<player>` the player who holds the item |
 | `combat` | What combat enchantments show: `combat.rage.bar` and `combat.rage.lost` |
 | `movement` | What movement enchantments show above the hotbar: `movement.flight.warning`, `movement.flight.ended` and `movement.flight.left` |
 | `enchant` | The enchantments: `enchant.<id>.name`, which item lore and books show, and `enchant.<id>.description`, which a book and the enchantment info show. An enchantment without a name shows its id |

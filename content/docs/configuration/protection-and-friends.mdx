@@ -31,10 +31,17 @@ respected without a hook of its own.
 | Sets another entity on fire | The rules below, then the server's own fire event from the player, which protection plugins can cancel |
 | Gives a harmful potion effect, removes a helpful one, pushes, pulls or launches another entity | The rules below. The server has no event for these |
 | Breaks a block | Only for a player. WorldGuard is asked whether the player may build there, then the server's break event fires |
-| Makes the hit of a player break the block hit at once (`insta_break`, from 0.6.0) | Glintwork breaks nothing itself and asks no plugin. The server breaks the block as any break of the player, through its own break event, which protection plugins can cancel |
+| Makes the hit of a player break the block hit at once (`insta_break`) | Glintwork breaks nothing itself and asks no plugin. The server breaks the block as any break of the player, through its own break event, which protection plugins can cancel |
 | Places or changes a block | WorldGuard is asked whether the player may build there, then the server's event for the change fires: a place event, or a grow event for a crop that grows |
 | Calls an ally | WorldGuard is asked whether the player may build at the spot, then the server's spawn event fires. A refused spot is skipped for the next |
 | Lets a player fly (Wings) | The worlds and WorldGuard regions the enchantment lists (see [Wings](/docs/enchantments/wings)) |
+
+When WorldGuard is asked whether a player may build, it lets every player build in a world where its regions are
+turned off. In a world where its `regions.fake-player-build-override` is on, it also lets a player it counts as a
+fake player, such as an NPC, build there. A player with its bypass permission builds anywhere, and elsewhere its
+regions decide. So in a world without regions, WorldGuard stops none of the enchantments that break, place or
+change blocks or call allies, such as Blast, VeinMiner, TreeFeller, Harvester, Planter, Tiller, GreenThumb,
+Sticky-Shot, Necromancer and Guards.
 
 An effect on the player or mob that has the enchantment passes the rules below unasked.
 
@@ -169,8 +176,8 @@ See [Troubleshooting](/docs/troubleshooting) for the two commands.
 ## Friends
 
 Friends come from scoreboard teams. With the shipped setting, two players are friends when they are on one
-scoreboard team and that team has friendly fire off. From 0.6.0, a party, faction or claim plugin can add its own
-friends through the [Developer API](/docs/developers#relation-sources), and a player it calls friendly counts as a
+scoreboard team and that team has friendly fire off. A party, faction or claim plugin can add its own friends
+through the [Developer API](/docs/developers#relation-sources), and a player it calls friendly counts as a
 teammate does.
 
 To make two players friends:

@@ -91,7 +91,7 @@ An attempt is one enchantment answering one trigger once. A trigger that never h
 | `denied` | The player has `glintwork.deny.<id>` set to true. The line says `the deny permission is set`. | Remove the permission, or see [the wildcard case](#a-whole-group-gets-nothing-from-any-enchantment). |
 | `inactive` | The enchantment is switched off. The line says `the definition is disabled`. | Set `enabled: true` in its file and run `/glintwork reload`. |
 | `generated` | The event was caused by another enchantment, and this trigger does not answer such events, or the chain reached its deepest level. The line names the enchantment that caused the event. | This keeps two enchantments from setting each other off without end. Set `on-generated: true` on the trigger only if it should answer damage that enchantments cause. |
-| `cancelled` | The attempt fired, and then a plugin cancelled the hit, break or drop. The effects that act on the world did not run, and the cooldown was given back. From 0.6.0 it also means that another plugin stopped the activation through the [Developer API](/docs/developers#activations) before any effect ran; the line then says `a plugin cancelled the activation`, and no cooldown started. | Find the plugin that cancels the event, often a protection or combat plugin, or the plugin that stops the activation. |
+| `cancelled` | The attempt fired, and then a plugin cancelled the hit, break or drop. The effects that act on the world did not run, and the cooldown was given back. It also means that another plugin stopped the activation through the [Developer API](/docs/developers#activations) before any effect ran; the line then says `a plugin cancelled the activation`, and no cooldown started. | Find the plugin that cancels the event, often a protection or combat plugin, or the plugin that stops the activation. |
 
 ### What the effects report
 
@@ -210,7 +210,7 @@ A book, the blacksmith, `/glintwork add` and `/glintwork give` all ask the same 
 
 `The item holds data of a newer Glintwork and was not changed.` means the item was written by a newer version of the plugin than the one that runs. Update Glintwork.
 
-From 0.6.0, another plugin can stop the change through the [Developer API](/docs/developers#item-events) after every rule passed. A book is then not used up, the item does not change, and the player reads nothing. The blacksmith says `A plugin stopped the combination. Nothing was taken.`, and `/glintwork add` says `A plugin stopped the change of the item <player> holds.` `/glintwork give` fires no event, so no plugin stops it.
+Another plugin can stop the change through the [Developer API](/docs/developers#item-events) after every rule passed. A book is then not used up, the item does not change, and the player reads nothing. The blacksmith says `A plugin stopped the combination. Nothing was taken.`, and `/glintwork add` says `A plugin stopped the change of the item <player> holds.` `/glintwork give` fires no event, so no plugin stops it.
 
 ## Validate the files
 
@@ -220,7 +220,7 @@ From 0.6.0, another plugin can stop the change through the [Developer API](/docs
 
 It reads the files as a reload would and puts nothing in effect, so it is safe on a live server. It checks:
 
-- `config.yml`, and from 0.6.0 the `weights` of each source under `acquisition` that is on, against `categories.yml` and the enchantment files as the files now hold them, and the items of `acquisition.fishing.replaces` while fishing is on
+- `config.yml`, and the `weights` of each source under `acquisition` that is on, against `categories.yml` and the enchantment files as the files now hold them, and the items of `acquisition.fishing.replaces` while fishing is on
 - `groups.yml` and `categories.yml`
 - every file in `enchantments`, against the groups and categories as the files now hold them
 - `menus/shop.yml` and `menus/info.yml`
@@ -274,10 +274,10 @@ A file has errors, listed in the console. A file that was in effect keeps what i
 The errors are in the console, in the form `/glintwork validate` shows them. The console also gets one summary line for the enchantments:
 
 ```text
-Loaded 114 enchantments; 1 file has errors and keeps what was in effect before.
+Loaded 123 enchantments; 1 file has errors and keeps what was in effect before.
 ```
 
-The number is that of the enchantments in effect. A server with every shipped file has 114, and 123 from 0.6.0.
+The number is that of the enchantments in effect. A server with every shipped file has 123.
 
 ### An invalid file keeps the last working version
 
@@ -348,9 +348,9 @@ The file starts with the plugin version and the time, then holds these parts in 
 | File errors | The errors of `groups.yml`, `categories.yml`, the enchantment files and the kit files, as `/glintwork validate` lists them, or `None`. |
 | Hooks | Whether CrazyEnchantments is present, whether Glintwork stands by, whether CrazyEnchantments item data is kept in step, the state of the economy, and how many transactions wait for a review. It also says whether the import is finalized, with the items converted since the start, the items left in CrazyEnchantments form and the slots searched since the start. |
 | Kits | The kits loaded, the kits switched off, the kits whose `bypass-policy` sets a rule aside, the state of the database `glintwork.db`, and the lines `Cooldowns loaded`, `Cooldowns in memory` and `Cooldowns not saved`. |
-| Acquisition | From 0.6.0. The rolls of the enchanting table, chests, fishing and librarian trades and what they gave, what did not roll for want of the permission, in a world left out, for an idle angler, for a container without a free slot or for a container that rolled before, the rolls that passed with nothing to give, and the enchantments of the table that another plugin stopped (`Stopped by a plugin`). |
+| Acquisition | The rolls of the enchanting table, chests, fishing and librarian trades and what they gave, what did not roll for want of the permission, in a world left out, for an idle angler, for a container without a free slot or for a container that rolled before, the rolls that passed with nothing to give, and the enchantments of the table that another plugin stopped (`Stopped by a plugin`). |
 | Protection | Whether WorldGuard is hooked, failed region and relation checks, the `protection.unhooked-pvp-check` in use, the order of the damage listeners, the probe answers held, and for each kind of action how often it was allowed, denied or dealt nothing. |
-| Relations | Whether scoreboard teams are read and, from 0.6.0, each relation source other plugins added through the [Developer API](/docs/developers#relation-sources), the failed reads of each, and how often a relation was answered friendly, neutral, hostile or unknown. |
+| Relations | Whether scoreboard teams are read and each relation source other plugins added through the [Developer API](/docs/developers#relation-sources), the failed reads of each, and how often a relation was answered friendly, neutral, hostile or unknown. |
 | Mining | The runs of the mining enchantments and the blocks they broke, refused and passed over. |
 | Drops | The furnace recipes known, and what the drop enchantments smelted, moved and added. |
 | Farming | Crops harvested, blocks tilled and planted, seeds taken, stages grown, and what was refused. |
@@ -390,19 +390,19 @@ If the file cannot be written, the command answers `The diagnostics file could n
 It gives one of two answers:
 
 ```text
-Glintwork runs, with 114 enchantments.
+Glintwork runs, with 123 enchantments.
 ```
 
 ```text
 Glintwork stands by because CrazyEnchantments is on this server: no enchantment runs and no item is changed. Remove CrazyEnchantments and restart the server to run Glintwork.
 ```
 
-The count is the number of enchantments in effect, the switched-off ones included. A server with every shipped file has 114, and 123 from 0.6.0.
+The count is the number of enchantments in effect, the switched-off ones included. A server with every shipped file has 123.
 
 Glintwork stands by when it finds the plugin CrazyEnchantments on the server, at its own start or when that plugin is enabled later. Both plugins would otherwise act on the same items. On standby:
 
 - No enchantment runs: no trigger, no worn effect, no check each second. Allies are dismissed.
-- No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why. From 0.6.0 the enchanting table, chests, fishing and librarians give no Glintwork enchantment or book. The kit menu does not open, and `/glintwork kits give` and `claim` are refused. `/glintwork kits reset` still works.
+- No item is changed. The shop, books, scrolls, dust, crystals and the commands that give or change items are refused, and the command says why. The enchanting table, chests, fishing and librarians give no Glintwork enchantment or book. The kit menu does not open, and `/glintwork kits give` and `claim` are refused. `/glintwork kits reset` still works.
 - Reading still works: `/glintwork inspect`, `/glintwork explain`, `/glintwork info`, `/glintwork list` and `/glintwork limit`. The info menu opens on the item groups, not on the held item.
 - The console warns once, with the same reason.
 - `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is refused, and `/ce` and the other command names of CrazyEnchantments stay with CrazyEnchantments.
@@ -532,7 +532,7 @@ config.yml has errors or is not UTF-8, so no setting is imported. Fix it, then i
 
 The import does not edit a file of Glintwork that does not load. Run `/glintwork validate`, fix what it lists, then import again. See [Validate the files](#validate-the-files).
 
-From 0.6.0 a definition file that an option of the `config.yml` of CrazyEnchantments goes to has a line of its own, under the same heading:
+A definition file that an option of the `config.yml` of CrazyEnchantments goes to has a line of its own, under the same heading:
 
 ```text
 config.yml of CrazyEnchantments: Settings.EnchantmentOptions.Rage-Boss-Bar is not imported. enchantments/rage.yml has errors. Fix it, then import again.
@@ -568,14 +568,14 @@ Check these in order:
 8. **Is it the slot of a category you added?** When another button holds that slot, the category takes the first free slot, and its line names both slots. To put it on its own slot, move the other button in `menus/shop.yml`, then import again.
 9. **Is it something the import never carries over?** `Messages.yml`, `HeadMap.yml` and the colours of the texts that go to the language file are not imported.
 10. **Is it a kit?** The import writes each kit of `GKitz.yml` as a kit file, and it never replaces a kit file that is there: a kit whose file differs, or whose file you deleted after an import, gets a note under `Notes:` and stays as it is. A kit whose name holds a dot, or that has no item and no command to carry over, is not imported, and the report says so. Two kit names that make the same id get `_2`, `_3` and so on, with a note. An import run with 0.4.0 only counted `GKitz.yml` and `Data.yml`, so import again to bring the kits and their waits over. See [GKitz.yml](/docs/migrating-from-crazyenchantments#gkitzyml). For the waits of `Data.yml`, see [A kit wait from CrazyEnchantments is missing](#a-kit-wait-from-crazyenchantments-is-missing).
-11. **Is it an option of Rage, Wings, Blast, VeinMiner or TreeFeller?** Glintwork 0.5.0 does not import the options under `Settings.EnchantmentOptions` of these enchantments: each edited one has a line under `Set by hand:` that names the key of its definition file. From 0.6.0 they go to `enchantments/rage.yml`, `wings.yml`, `blast.yml`, `veinminer.yml` and `treefeller.yml`, in the section `== config.yml ==` of the report. A definition file that is missing is not created, and one with errors or without the effect is named. A value Glintwork cannot express, such as `Break-Rage-On-Damage: false`, a world name with `*`, or a `MaxRageLevel` that gives a level more than 10 hits, gets a line that says why. See [config.yml: enchantment options](/docs/migrating-from-crazyenchantments#configyml-enchantment-options).
+11. **Is it an option of Rage, Wings, Blast, VeinMiner or TreeFeller?** The options under `Settings.EnchantmentOptions` of these enchantments go to `enchantments/rage.yml`, `wings.yml`, `blast.yml`, `veinminer.yml` and `treefeller.yml`, in the section `== config.yml ==` of the report. A definition file that is missing is not created, and one with errors or without the effect is named. A value Glintwork cannot express, such as `Break-Rage-On-Damage: false`, a world name with `*`, or a `MaxRageLevel` that gives a level more than 10 hits, gets a line that says why. An import run with 0.4.0 or 0.5.0 named each edited one under `Set by hand:`, so import again to bring them over. See [config.yml: enchantment options](/docs/migrating-from-crazyenchantments#configyml-enchantment-options).
 
 ### Wings flight is not as in CrazyEnchantments
 
-From 0.6.0 the import writes the Wings settings of CrazyEnchantments to `enchantments/wings.yml`, and two notes of its report say where flight then differs:
+The import writes the Wings settings of CrazyEnchantments to `enchantments/wings.yml`, and two notes of its report say where flight then differs:
 
 - **A whole world.** In CrazyEnchantments the wearer flew outside its regions only in the worlds of `Limitless-Flight-Worlds` and `Whitelisted`. When the import writes `regions` and you left both lists as CrazyEnchantments ships them, the `worlds` of the file, `[world]` as shipped, still lets the wearer fly anywhere in those worlds. Set `worlds: []` in `enchantments/wings.yml` to keep the flight to the regions, and run `/glintwork reload`.
-- **Enemies in the listed worlds.** In CrazyEnchantments no enemy ended a flight in the worlds of those two lists. In Glintwork an enemy within `enemy-radius` blocks ends it there too. `enemy-radius: 0` turns the rule off everywhere.
+- **Enemies in the listed worlds.** In CrazyEnchantments no enemy ended a flight in the worlds of those two lists. When the import writes a `worlds` that names a world while the `enemy-radius` of the file is above 0, an enemy within that radius ends a flight there too. `enemy-radius: 0` turns the rule off everywhere.
 
 Each note shows only in the preview and the `apply` that write `wings.yml`, so look for it in their report files. See [Settings from CrazyEnchantments](/docs/enchantments/wings#settings-from-crazyenchantments).
 
@@ -645,9 +645,9 @@ A confirmed finalize cannot be undone. Read what it does to items on [Migrating 
 
 Read the console from the start. `The settings could not be read, so the plugin is disabled:` names a file with an error. Fix it and restart. Glintwork needs Paper or Folia 26.1.2 build 66 or newer and Java 25. See [Getting started](/docs/getting-started).
 
-A `groups.yml` that a new install of 0.6.0 wrote holds the section `entity-groups`, which Glintwork 0.5.0 does not know: at a server start it names `entity-groups` as a key the file does not have, and the plugin is disabled. To go back to 0.5.0, take that section out of `groups.yml` first. See [An entity group the file leaves out](/docs/configuration/groups-yml#an-entity-group-the-file-leaves-out).
+A `groups.yml` that a new install wrote holds the section `entity-groups`, which Glintwork 0.5.0 does not know: at a server start it names `entity-groups` as a key the file does not have, and the plugin is disabled. To go back to 0.5.0, take that section out of `groups.yml` first. See [An entity group the file leaves out](/docs/configuration/groups-yml#an-entity-group-the-file-leaves-out).
 
-Glintwork 0.5.0 also does not know the trigger, effects and conditions that eight of the nine originals arriving in 0.6.0 use. On 0.5.0, `allure.yml`, `cure.yml`, `double_catch.yml`, `ender_bane.yml`, `extinguish.yml`, `glass_breaker.yml`, `iron_stance.yml` and `nether_bane.yml` each give an error that names the type it does not know, and are left out, while the other enchantment files load. `nightfall.yml` loads on 0.5.0.
+Glintwork 0.5.0 also does not know the trigger, effects and conditions that eight of the nine originals of 0.6.0 use. On 0.5.0, `allure.yml`, `cure.yml`, `double_catch.yml`, `ender_bane.yml`, `extinguish.yml`, `glass_breaker.yml`, `iron_stance.yml` and `nether_bane.yml` each give an error that names the type it does not know, and are left out, while the other enchantment files load. `nightfall.yml` loads on 0.5.0.
 
 ### Nothing works and items are not changed
 
@@ -735,7 +735,7 @@ When a save fails later, the console says `Kit cooldowns could not be saved: <re
 
 ### The shop does not sell the new enchantments after an update
 
-Since 0.4.0 Glintwork ships eight enchantments of its own in the category `glintwork`, and from 0.6.0 nine more: Glass Breaker, Double Catch, Ender Bane, Nether Bane, Allure, Iron Stance, Cure, Extinguish and Nightfall (see [Glintwork originals](/docs/enchantments/originals)). An update writes their files and leaves your `menus/shop.yml` as it is, so the shop has no button for that category. The enchantments are enabled and work on items that hold them. The console says so once, at the first start that finishes after the files were written:
+Since 0.4.0 Glintwork ships eight enchantments of its own in the category `glintwork`, and since 0.6.0 nine more: Glass Breaker, Double Catch, Ender Bane, Nether Bane, Allure, Iron Stance, Cure, Extinguish and Nightfall (see [Glintwork originals](/docs/enchantments/originals)). An update writes their files and leaves your `menus/shop.yml` as it is, so the shop has no button for that category. The enchantments are enabled and work on items that hold them. The console says so once, at the first start that finishes after the files were written:
 
 ```text
 New enchantments arrived in the category glintwork: blackout, blood_pact, frenzy, last_stand, lucky_catch, spiked_hook, tremor, updraft. They are enabled and work on items that hold them, and the shop does not sell them. To sell them, add glintwork with a slot and a material under categories in menus/shop.yml, such as slot: 31 and material: WRITTEN_BOOK, and run /glintwork reload. Until categories.yml has a category glintwork, its price and ranges are those of the plugin.
@@ -752,13 +752,13 @@ categories:
 
 Then run `/glintwork reload`. The button shows at once, with no restart. Use another slot when a button of yours holds slot 31: each button needs its own slot.
 
-The line names the enchantments that arrived with the update: on a server that had 0.4.0 or 0.5.0, the update to 0.6.0 names `allure`, `cure`, `double_catch`, `ender_bane`, `extinguish`, `glass_breaker`, `iron_stance`, `nether_bane` and `nightfall`. A shop that has the `glintwork` button already sells the nine at once, and the line does not show.
+The line names the enchantments that arrived with the update: on a server that had 0.4.0 or 0.5.0, it names `allure`, `cure`, `double_catch`, `ender_bane`, `extinguish`, `glass_breaker`, `iron_stance`, `nether_bane` and `nightfall`. A shop that has the `glintwork` button already sells the nine at once, and the line does not show.
 
 `/glintwork validate` does not point at the missing entry, since a `menus/shop.yml` may leave this category out. See [The glintwork button after an update](/docs/configuration/menus#the-glintwork-button-after-an-update).
 
 ### The enchanting table gives no Glintwork enchantment or book
 
-From 0.6.0 the enchanting table can give Glintwork enchantments and books (see [Books from the world](/docs/shop/acquisition)). When it gives none, check in this order:
+The enchanting table can give Glintwork enchantments and books (see [Books from the world](/docs/shop/acquisition)). When it gives none, check in this order:
 
 1. **It is off.** It ships off, and a `config.yml` kept from 0.5.0 or earlier has no `acquisition` section, which keeps it off. Copy the section from the shipped file, set `acquisition.enchanting-table.enabled` to `true` and run `/glintwork reload`. See [Turning it on](/docs/shop/acquisition#turning-it-on).
 2. **The permission.** The player needs `glintwork.player.acquisition.enchanting-table`. A group that sets it, or `glintwork.player.*`, to false does not roll. The `Not rolled` line of the Acquisition section of `/glintwork diagnostics` counts these enchants as `without the permission`.
@@ -774,7 +774,7 @@ While `shop.enchanting-table` is `true`, a right click opens the shop in place o
 
 ### Chests give no Glintwork book
 
-From 0.6.0 loot chests, barrels, chest minecarts and trial chamber vaults can give Glintwork books (see [Chests](/docs/shop/acquisition#chests)). When they give none, check in this order:
+Loot chests, barrels, chest minecarts and trial chamber vaults can give Glintwork books (see [Chests](/docs/shop/acquisition#chests)). When they give none, check in this order:
 
 1. **It is off.** It ships off, and a `config.yml` kept from 0.5.0 or earlier has no `acquisition` section. Copy the section from the shipped file, set `acquisition.loot.enabled` to `true` and run `/glintwork reload`. See [Turning it on](/docs/shop/acquisition#turning-it-on).
 2. **No player opened it.** Only a fill at a player's opening rolls. A hopper or hopper minecart that pulled the loot out, a comparator that read it, a copper golem that opened it, and breaking the chest or the chest minecart before anyone opened it, fill it with no player and give nothing. Each of these unpacks the loot, so the container has nothing left to roll for until it fills again. Such fills are not counted.
@@ -789,7 +789,7 @@ From 0.6.0 loot chests, barrels, chest minecarts and trial chamber vaults can gi
 
 ### Fishing gives no Glintwork book
 
-From 0.6.0 fishing can give Glintwork books (see [Fishing](/docs/shop/acquisition#fishing)). When it gives none, check in this order:
+Fishing can give Glintwork books (see [Fishing](/docs/shop/acquisition#fishing)). When it gives none, check in this order:
 
 1. **It is off.** It ships off. Set `acquisition.fishing.enabled` to `true`, with the section copied from the shipped file when your `config.yml` has none, and run `/glintwork reload`.
 2. **The catch.** Only a plain catch of an item in `replaces` rolls: cod, salmon, pufferfish and tropical fish as shipped. Treasure, junk, a fish with a name or the data of another plugin, and an item the hook pulls off the ground roll nothing. `/glintwork validate` warns about an item of `replaces` the server does not know, such as `config.yml: acquisition.fishing.replaces names salmom, which is no item, so it never matches; rename it to salmon, or remove it.`
@@ -804,7 +804,7 @@ Double Catch never doubles a found book: it comes up as one item.
 
 ### Librarians sell no Glintwork book
 
-From 0.6.0 librarians can sell Glintwork lost books and books (see [Librarian trades](/docs/shop/acquisition#librarian-trades)). When none does, check in this order:
+Librarians can sell Glintwork lost books and books (see [Librarian trades](/docs/shop/acquisition#librarian-trades)). When none does, check in this order:
 
 1. **It is off.** It ships off. Set `acquisition.trades.enabled` to `true`, with the section copied from the shipped file when your `config.yml` has none, and run `/glintwork reload`.
 2. **Old trades.** Only a trade a librarian gets after the source is on rolls. The trades a librarian held before stay as they are. Trade with it until it reaches its next level to see a new trade. A new level does not always bring an enchanted book trade, since the librarian gets two of the trades of that level at random, so level another librarian, or the same one again, until an enchanted book trade appears.
@@ -816,7 +816,7 @@ From 0.6.0 librarians can sell Glintwork lost books and books (see [Librarian tr
 
 ### A player cannot buy a Glintwork book from a villager
 
-From 0.6.0 a player without `glintwork.player.acquisition.trades` cannot take a Glintwork book or lost book from a villager trade (see [Buying from a librarian](/docs/shop/acquisition#buying-from-a-librarian)), and is told `You may not buy Glintwork books from villagers.` (`book.trade-refused`). The emeralds and the book stay in the slots of the trade. This is checked at each purchase, whether `acquisition.trades` is on or not and while Glintwork stands by, so it also closes the trades made while the source was on. Give the player or the group the permission back, or leave `glintwork.player.*` as it is, which holds it.
+A player without `glintwork.player.acquisition.trades` cannot take a Glintwork book or lost book from a villager trade (see [Buying from a librarian](/docs/shop/acquisition#buying-from-a-librarian)), and is told `You may not buy Glintwork books from villagers.` (`book.trade-refused`). The emeralds and the book stay in the slots of the trade. This is checked at each purchase, whether `acquisition.trades` is on or not and while Glintwork stands by, so it also closes the trades made while the source was on. Give the player or the group the permission back, or leave `glintwork.player.*` as it is, which holds it.
 
 A trade that sells a Glintwork book keeps its price as the vanilla trade had it. While `acquisition.trades.discounts` is `false`, the shipped value, curing a zombie villager and Hero of the Village do not lower it.
 

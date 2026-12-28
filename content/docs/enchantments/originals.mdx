@@ -3,11 +3,11 @@ title: Glintwork originals
 description: What the enchantments that are Glintwork's own do at each level, from Last Stand and Blood Pact to Cure and Nightfall, whom they spare, how their books are sold and their known limits.
 ---
 
-Glintwork ships eight enchantments of its own, which CrazyEnchantments does not have. Nine more arrive in
-Glintwork 0.6.0: Glass Breaker, Double Catch, Ender Bane, Nether Bane, Allure, Iron Stance, Cure, Extinguish and
-Nightfall. They are in a category of their own, `glintwork`. A server that updates gets each file it has not
-received yet at the first start: the eight with an update from a version before 0.4.0, and the nine with the update
-to 0.6.0. Its shop sells their books once it has a button for the category: see [How they are sold](#how-they-are-sold).
+Glintwork ships seventeen enchantments of its own, which CrazyEnchantments does not have. They are in a category
+of their own, `glintwork`. A server that updates gets each file it has not received yet at the first start: the
+eight from Last Stand to Spiked Hook with an update from a version before 0.4.0, and the nine from Glass Breaker to
+Nightfall with an update from a version before 0.6.0. Its shop sells their books once it has a button for the
+category: see [How they are sold](#how-they-are-sold).
 
 | Enchantment | File | Goes on | Highest level | Chance | What it does |
 | --- | --- | --- | --- | --- | --- |
@@ -19,20 +19,20 @@ to 0.6.0. Its shop sells their books once it has a button for the category: see 
 | Updraft | `updraft.yml` | crossbow, trident | III | 10% at level I, 5 more with each level | An arrow or trident gives who it hits Levitation II |
 | Lucky Catch | `lucky_catch.yml` | fishing rod, in either hand | III | always, at most once every 2 minutes | Reeling in gives the holder Luck for 30 seconds |
 | Spiked Hook | `spiked_hook.yml` | fishing rod, in either hand | III | always | Reeling in a mob or a player the hook caught poisons it |
-| Glass Breaker | `glass_breaker.yml` | pickaxe, axe | I | always | From 0.6.0. The first hit on glass, tinted glass, stained glass or a pane of them breaks it at once |
-| Double Catch | `double_catch.yml` | fishing rod, in either hand | III | 10% at level I, 10 more with each level | From 0.6.0. A fish caught from the water comes up as two |
-| Ender Bane | `ender_bane.yml` | sword, axe | III | always | From 0.6.0. A hit on a mob of the End deals 20% more damage, 20 more with each level |
-| Nether Bane | `nether_bane.yml` | sword, axe | III | always | From 0.6.0. A hit on a mob of the Nether deals 20% more damage, 20 more with each level |
-| Allure | `allure.yml` | sword, axe | III | 25% at level I, 10 more with each level | From 0.6.0. A hit on a mob pulls it toward the attacker instead of pushing it away |
-| Iron Stance | `iron_stance.yml` | leggings | II | always | From 0.6.0. Each second while the wearer crouches and is hurt, heals them as fast as Regeneration and gives Slowness II |
-| Cure | `cure.yml` | armor | III | 20% each second at level I, 10 more with each level, at most once every 10 seconds | From 0.6.0. Clears Poison and Blindness from the wearer |
-| Extinguish | `extinguish.yml` | armor | III | 20% at level I, 15 more with each level | From 0.6.0. A burn of being on fire puts the fire out |
-| Nightfall | `nightfall.yml` | bow, crossbow, trident | III | 10% at level I, 5 more with each level | From 0.6.0. An arrow or trident gives the player it hits Darkness |
+| Glass Breaker | `glass_breaker.yml` | pickaxe, axe | I | always | The first hit on glass, tinted glass, stained glass or a pane of them breaks it at once |
+| Double Catch | `double_catch.yml` | fishing rod, in either hand | III | 10% at level I, 10 more with each level | A fish caught from the water comes up as two |
+| Ender Bane | `ender_bane.yml` | sword, axe | III | always | A hit on a mob of the End deals 20% more damage, 20 more with each level |
+| Nether Bane | `nether_bane.yml` | sword, axe | III | always | A hit on a mob of the Nether deals 20% more damage, 20 more with each level |
+| Allure | `allure.yml` | sword, axe | III | 25% at level I, 10 more with each level | A hit on a mob pulls it toward the attacker instead of pushing it away |
+| Iron Stance | `iron_stance.yml` | leggings | II | always | Each second while the wearer crouches and is hurt, heals them as fast as Regeneration and gives Slowness II |
+| Cure | `cure.yml` | armor | III | 20% each second at level I, 10 more with each level, at most once every 10 seconds | Clears Poison and Blindness from the wearer |
+| Extinguish | `extinguish.yml` | armor | III | 20% at level I, 15 more with each level | A burn of being on fire puts the fire out |
+| Nightfall | `nightfall.yml` | bow, crossbow, trident | III | 10% at level I, 5 more with each level | An arrow or trident gives the player it hits Darkness |
 
 The file name without `.yml` is the id that commands take, as in `/glintwork add tremor 3`. Every number on this
 page is the shipped value of the file in `plugins/Glintwork/enchantments`. Edit the file and run
-`/glintwork reload` to change it. Who counts as a friend is set by `relations.scoreboard-teams` in `config.yml` and,
-from 0.6.0, by the relation sources other plugins add through the
+`/glintwork reload` to change it. Who counts as a friend is set by `relations.scoreboard-teams` in `config.yml` and
+by the relation sources other plugins add through the
 [Developer API](/docs/developers#relation-sources), see
 [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends).
 
@@ -47,25 +47,25 @@ on slot 31 of `menus/shop.yml`, and its name, `Glintwork`, is `category.glintwor
 [categories.yml](/docs/configuration/categories-yml) for the keys of a category and
 [Menus](/docs/configuration/menus) for the button.
 
-A new install has the category, the button and the files from the first start. A server that updates receives
-each file once, enabled, so the enchantments work on items that hold them: the eight with an update from a version
-before 0.4.0, and `glass_breaker.yml`, `double_catch.yml`, `ender_bane.yml`, `nether_bane.yml`, `allure.yml`,
-`iron_stance.yml`, `cure.yml`, `extinguish.yml` and `nightfall.yml` with the update to 0.6.0. Each file it receives
-is listed in `received-enchantments.txt`. Its `categories.yml` and its `menus/shop.yml` are not written:
+A new install has the category, the button and the files from the first start. A server that updates receives each
+file once, enabled, so the enchantments work on items that hold them: the eight with an update from a version before
+0.4.0, and `glass_breaker.yml`, `double_catch.yml`, `ender_bane.yml`, `nether_bane.yml`, `allure.yml`,
+`iron_stance.yml`, `cure.yml`, `extinguish.yml` and `nightfall.yml` with an update from a version before 0.6.0. Each
+file it receives is listed in `received-enchantments.txt`. Its `categories.yml` and its `menus/shop.yml` are not
+written:
 
 - The category has the numbers of the plugin until `categories.yml` has a category named `glintwork`.
 - The shop does not sell the books until `menus/shop.yml` has `glintwork` with a slot and a material under
-  `categories` and `/glintwork reload` runs. A shop that sells `glintwork` already sells the nine from the first
-  start on 0.6.0.
+  `categories` and `/glintwork reload` runs. A shop that sells `glintwork` already sells the new books from the
+  first start after the update.
 - The log says so once, at the first start that finishes after the files were written. It says nothing when the
   shop sells `glintwork` already.
 
-The update to 0.6.0 does not write to `groups.yml` either. Glass Breaker uses the plugin's block group `glass`
-until the file defines one (see [groups.yml](/docs/configuration/groups-yml#a-block-group-the-file-leaves-out)),
-and Ender Bane, Nether Bane and Allure use the plugin's entity groups `end_mobs`, `nether_mobs` and
-`allure_spared` until the file defines them (see
-[groups.yml](/docs/configuration/groups-yml#an-entity-group-the-file-leaves-out)). The names and the descriptions
-of the nine are added to an existing `lang/en.yml`.
+An update does not write to `groups.yml` either. Glass Breaker uses the plugin's block group `glass` until the file
+defines one (see [groups.yml](/docs/configuration/groups-yml#a-block-group-the-file-leaves-out)), and Ender Bane,
+Nether Bane and Allure use the plugin's entity groups `end_mobs`, `nether_mobs` and `allure_spared` until the file
+defines them (see [groups.yml](/docs/configuration/groups-yml#an-entity-group-the-file-leaves-out)). The names and
+the descriptions of the nine are added to an existing `lang/en.yml`.
 
 [Getting started](/docs/getting-started) has the log line and the entry to add.
 
@@ -192,10 +192,9 @@ level II and 5 at level III. Poison never kills.
 
 ### Glass Breaker
 
-Glass Breaker arrives in Glintwork 0.6.0. On a pickaxe or an axe, the first hit on a block of the block group
-`glass` breaks it at once, as a block that breaks at the first hit by itself. Glass Breaker has one level. As
-shipped, `glass` holds 35 blocks: glass, tinted glass, the 16 stained glass blocks, the glass pane and the 16
-stained glass panes.
+On a pickaxe or an axe, the first hit on a block of the block group `glass` breaks it at once, as a block that
+breaks at the first hit by itself. Glass Breaker has one level. As shipped, `glass` holds 35 blocks: glass, tinted
+glass, the 16 stained glass blocks, the glass pane and the 16 stained glass panes.
 
 - **The break is the server's own.** The hit makes the server break the glass through its own break event, so
   protection plugins decide as for any break. Where a claim or a region refuses the break, the glass stays, drops
@@ -213,8 +212,8 @@ stained glass panes.
 
 ### Double Catch
 
-Double Catch arrives in Glintwork 0.6.0. On a fishing rod, a cod, salmon, pufferfish or tropical fish caught from
-the water may come up as two. The chance is 10% at level I, 20% at level II and 30% at level III.
+On a fishing rod, a cod, salmon, pufferfish or tropical fish caught from the water may come up as two. The chance is
+10% at level I, 20% at level II and 30% at level III.
 
 - **Only a plain fish from the water.** Treasure and junk never come up twice, and neither does a fish with a name,
   enchantments or another plugin's data. An item on the ground that the hook pulls in never comes up twice either.
@@ -230,8 +229,8 @@ the water may come up as two. The chance is 10% at level I, 20% at level II and 
 
 ### Ender Bane and Nether Bane
 
-Ender Bane and Nether Bane arrive in Glintwork 0.6.0. On a sword or an axe, a hit on a mob of their group deals 20%
-more damage at level I, 40% more at level II and 60% more at level III.
+On a sword or an axe, a hit on a mob of their group deals 20% more damage at level I, 40% more at level II and 60%
+more at level III.
 
 - **Ender Bane** counts the entity group `end_mobs` of `groups.yml`: endermen, endermites, shulkers and the Ender
   Dragon.
@@ -251,9 +250,8 @@ more damage at level I, 40% more at level II and 60% more at level III.
 
 ### Allure
 
-Allure arrives in Glintwork 0.6.0. On a sword or an axe, a hit on a mob may pull it toward the attacker instead of
-pushing it away. The chance is 25% at level I, 35% at level II and 45% at level III. The pull is as strong at every
-level.
+On a sword or an axe, a hit on a mob may pull it toward the attacker instead of pushing it away. The chance is 25%
+at level I, 35% at level II and 45% at level III. The pull is as strong at every level.
 
 - **The pull replaces the push of the hit.** It is set on the tick after the hit, over any push the hit gave,
   Knockback included, and keeps the upward speed the mob has, so the mob moves toward where the attacker stood. A
@@ -272,9 +270,9 @@ level.
 
 ### Iron Stance
 
-Iron Stance arrives in Glintwork 0.6.0. On leggings, while the wearer crouches and is hurt, each check heals them
-0.4 health at level I and 0.8 at level II, as fast as Regeneration I and Regeneration II heal, and gives them
-Slowness II for 1.5 seconds. The check runs once a second. Iron Stance has two levels.
+On leggings, while the wearer crouches and is hurt, each check heals them 0.4 health at level I and 0.8 at level II,
+as fast as Regeneration I and Regeneration II heal, and gives them Slowness II for 1.5 seconds. The check runs once
+a second. Iron Stance has two levels.
 
 - **What counts as crouching.** The wearer holds the sneak key, is in the crouching pose and rides nothing.
   Holding the key in water counts. Holding it while gliding, sprint-swimming, sleeping or in creative flight does
@@ -296,9 +294,9 @@ Slowness II for 1.5 seconds. The check runs once a second. Iron Stance has two l
 
 ### Cure
 
-Cure arrives in Glintwork 0.6.0. On any armor piece, while the wearer has Poison or Blindness, each check has a
-chance to clear both, at most once every 10 seconds. The chance is 20% at level I, 30% at level II and 40% at level
-III, and the check runs once a second.
+On any armor piece, while the wearer has Poison or Blindness, each check has a chance to clear both, at most once
+every 10 seconds. The chance is 20% at level I, 30% at level II and 40% at level III, and the check runs once a
+second.
 
 - **The 10 seconds start only when it clears them.** While the wearer has neither effect, no chance is rolled and
   no wait starts. The wait ends when the wearer leaves the server.
@@ -311,8 +309,8 @@ III, and the check runs once a second.
 
 ### Extinguish
 
-Extinguish arrives in Glintwork 0.6.0. On any armor piece, each time fire burns a player who wears it, it may put
-the fire out. The chance is 20% at level I, 35% at level II and 50% at level III, and each burn rolls it once.
+On any armor piece, each time fire burns a player who wears it, it may put the fire out. The chance is 20% at level
+I, 35% at level II and 50% at level III, and each burn rolls it once.
 
 - **The burn that starts it still hurts.** The fire goes out once the burn stands, so the first burn of a fire
   always lands. A burn that a plugin cancels puts out nothing.
@@ -330,9 +328,8 @@ the fire out. The chance is 20% at level I, 35% at level II and 50% at level III
 
 ### Nightfall
 
-Nightfall arrives in Glintwork 0.6.0. On a bow, a crossbow or a trident, an arrow or trident that hits a player may
-give them Darkness for 3 seconds at level I, 4 at level II and 5 at level III. The chance is 10% at level I, 15% at
-level II and 20% at level III.
+On a bow, a crossbow or a trident, an arrow or trident that hits a player may give them Darkness for 3 seconds at
+level I, 4 at level II and 5 at level III. The chance is 10% at level I, 15% at level II and 20% at level III.
 
 - **Players only.** Darkness changes nothing for a mob, so a hit on a mob does nothing and rolls no chance. A
   landing on a block does nothing either.
@@ -406,10 +403,10 @@ triggers:
       - {type: mark, name: frenzy, duration: 3s}
 ```
 
-Lucky Catch and Spiked Hook, and from 0.6.0 Double Catch, hold the line `slots: [main_hand, off_hand]`, which
+Lucky Catch, Spiked Hook and Double Catch hold the line `slots: [main_hand, off_hand]`, which
 makes a rod count in either hand. Without that line an enchantment on a fishing rod counts in the main hand only.
 
-Glass Breaker, from 0.6.0, is one entry of the trigger [block_damage](/docs/writing-enchantments/triggers#block-triggers),
+Glass Breaker is one entry of the trigger [block_damage](/docs/writing-enchantments/triggers#block-triggers),
 the first hit on a block, with a `block_group` condition and the [insta_break](/docs/writing-enchantments/effects#insta_break)
 effect. To use another block group, change both `blocks` and the `groups` of the condition. This is the whole file:
 
@@ -432,7 +429,7 @@ triggers:
       - {type: insta_break, blocks: glass}
 ```
 
-Double Catch, from 0.6.0, is one entry of the trigger `fish` with the
+Double Catch is one entry of the trigger `fish` with the
 [double_catch](/docs/writing-enchantments/effects#double_catch) effect. Its `items` lists what may come up as two:
 
 ```yaml title="plugins/Glintwork/enchantments/double_catch.yml"
@@ -443,7 +440,7 @@ triggers:
       - {type: double_catch, items: [cod, salmon, pufferfish, tropical_fish]}
 ```
 
-Ender Bane and Nether Bane, from 0.6.0, are one `melee_hit` entry each, with an
+Ender Bane and Nether Bane are one `melee_hit` entry each, with an
 [entity_group](/docs/writing-enchantments/conditions#entity_group) condition and the `damage_multiply` effect. To
 count other mobs, change the entity group in `groups.yml` or the `groups` of the condition. This is the whole file of
 Ender Bane:
@@ -466,7 +463,7 @@ triggers:
       - {type: damage_multiply, factor: {base: 1.2, per-level: 0.2}}
 ```
 
-Allure, from 0.6.0, is one `melee_hit` entry with a chance, an `entity_group` condition that holds outside
+Allure is one `melee_hit` entry with a chance, an `entity_group` condition that holds outside
 `allure_spared` and for no mount one of them rides, and the [pull](/docs/writing-enchantments/effects#pull) effect:
 
 ```yaml title="plugins/Glintwork/enchantments/allure.yml"
@@ -479,7 +476,7 @@ triggers:
       - {type: pull, power: 0.3}
 ```
 
-Iron Stance, from 0.6.0, is two `interval` entries with the same two conditions,
+Iron Stance is two `interval` entries with the same two conditions,
 [crouching](/docs/writing-enchantments/conditions#crouching) and `health_below` at 100. The first heals and gives
 Slowness at each check. The second holds only the line above the hotbar and has a cooldown of 10 seconds, so the
 line shows at most every 10 seconds. This is the whole file:
@@ -515,7 +512,7 @@ triggers:
       - {type: message, where: action_bar, text: "<green>Iron Stance <gray>heals you"}
 ```
 
-Cure, from 0.6.0, is one `interval` entry with a chance, a wait, the
+Cure is one `interval` entry with a chance, a wait, the
 [has_potion](/docs/writing-enchantments/conditions#has_potion) condition and the `cleanse` effect. The condition
 keeps the chance and the wait for a wearer who has something to clear:
 
@@ -531,7 +528,7 @@ triggers:
       - {type: message, where: action_bar, text: "<green>Cure <gray>cleanses you"}
 ```
 
-Extinguish, from 0.6.0, is one `damage_taken` entry with a chance, three conditions and the
+Extinguish is one `damage_taken` entry with a chance, three conditions and the
 [extinguish](/docs/writing-enchantments/effects#extinguish) effect. The conditions are tested in this order:
 the damage is a burn of being on fire, the wearer is a player, and the wearer is
 [out of fire](/docs/writing-enchantments/conditions#out_of_fire):
@@ -550,7 +547,7 @@ triggers:
       - {type: message, where: action_bar, text: "<green>Extinguish <gray>puts out the fire"}
 ```
 
-Nightfall, from 0.6.0, is one `projectile_hit` entry with a chance, a `target_type` condition on the player hit
+Nightfall is one `projectile_hit` entry with a chance, a `target_type` condition on the player hit
 and a `potion` effect whose duration grows with the level:
 
 ```yaml title="plugins/Glintwork/enchantments/nightfall.yml"
@@ -566,7 +563,7 @@ triggers:
 
 ### Lines above the hotbar
 
-Iron Stance, Cure, Extinguish and Nightfall, from 0.6.0, each show one line above the hotbar when they act: Iron
+Iron Stance, Cure, Extinguish and Nightfall each show one line above the hotbar when they act: Iron
 Stance and Cure to the wearer, Extinguish to the player whose fire went out and Nightfall to the shooter. The text
 is the `text` of a [message](/docs/writing-enchantments/effects#message) effect in the file, in MiniMessage, and
 the language file does not change it. Edit it to change the line. To show none, delete the `message` line. For
@@ -642,7 +639,7 @@ On 4 items; it counts once, at its highest level, 3.
 
 ## Known limits
 
-- The waits of Last Stand, Tremor and Lucky Catch, and from 0.6.0 of Cure and of the line of Iron Stance, are kept
+- The waits of Last Stand, Tremor, Lucky Catch and Cure, and of the line of Iron Stance, are kept
   for each player while they are on the server. They end when the player leaves, so a player who joins again has
   Last Stand, Lucky Catch and Cure ready at once.
 - Lucky Catch counts a bite the holder misses. Such a bite gives the 30 seconds of Luck and starts the 2 minutes,
@@ -652,7 +649,7 @@ On 4 items; it counts once, at its highest level, 3.
 - Tremor needs a fall of 3 blocks. A mace hit after a shorter fall is a plain hit to Tremor.
 - Tremor on a mace in a mob farm reaches at most `engine.budget.targets` mobs around the victim with one hit.
 - Updraft lifts less than 3 blocks, so on level ground the fall back does no damage.
-- A rod with Lucky Catch or Spiked Hook, and from 0.6.0 one with Double Catch, counts in either hand, whichever rod
+- A rod with Lucky Catch, Spiked Hook or Double Catch counts in either hand, whichever rod
   is cast. A rod in the off hand counts also while the rod in the main hand is the one cast.
 - Frenzy counts any hit that stands, also one on an armor stand or an animal, so a player can keep Haste up
   without a fight.

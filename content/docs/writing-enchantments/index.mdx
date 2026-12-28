@@ -6,9 +6,9 @@ description: An enchantment is one YAML file in plugins/Glintwork/enchantments, 
 An enchantment is one file in `plugins/Glintwork/enchantments`. The file says which items the enchantment fits, which categories sell it, what it gives while it is worn and what it does on an event. You write no code: the file picks from a fixed set of triggers, conditions and effects.
 
 <Cards>
-  <Card title="Triggers" href="/docs/writing-enchantments/triggers" description="The 17 events an enchantment answers, 18 from 0.6.0, their options and the order effects run in." />
-  <Card title="Conditions" href="/docs/writing-enchantments/conditions" description="The 15 tests that must hold before the effects run, 19 from 0.6.0." />
-  <Card title="Effects and targets" href="/docs/writing-enchantments/effects" description="The 2 passive types, the 47 effects, 49 from 0.6.0, with their options and defaults, and the 3 targets." />
+  <Card title="Triggers" href="/docs/writing-enchantments/triggers" description="The 18 events an enchantment answers, their options and the order effects run in." />
+  <Card title="Conditions" href="/docs/writing-enchantments/conditions" description="The 19 tests that must hold before the effects run." />
+  <Card title="Effects and targets" href="/docs/writing-enchantments/effects" description="The 2 passive types, the 49 effects, with their options and defaults, and the 3 targets." />
 </Cards>
 
 ## The file name is the id
@@ -85,7 +85,7 @@ Short one-line entries such as `{type: sound, sound: item.firecharge.use}` and t
 | `triggers` | none | What happens on an event. A list of trigger entries. |
 | `id` | the file name | Optional. When you set it, it must equal the file name without `.yml`. |
 
-An item in a slot the enchantment does not count in does nothing there. To make a held item count in either hand, list both hands. Lucky Catch and Spiked Hook hold `slots: [main_hand, off_hand]`, and so does Double Catch from 0.6.0, so a fishing rod with one of them counts in either hand.
+An item in a slot the enchantment does not count in does nothing there. To make a held item count in either hand, list both hands. Lucky Catch, Spiked Hook and Double Catch hold `slots: [main_hand, off_hand]`, so a fishing rod with one of them counts in either hand.
 
 Rules the parser enforces:
 
@@ -272,7 +272,7 @@ The full form is `/glintwork add <enchantment> [level] [player]`. Permission: `g
 | `once` | The `per` option of the trigger refused this projectile or hit. |
 | `cooldown` | The cooldown had not run out. |
 | `chance` | The chance roll failed. |
-| `cancelled` | Another plugin cancelled the event after the attempt fired. The effects that act on the world did not run and the cooldown is given back. From 0.6.0 it also means that another plugin stopped the activation through the [Developer API](/docs/developers#activations) before any effect ran. The detail then says `a plugin cancelled the activation`, and no cooldown starts. |
+| `cancelled` | Another plugin cancelled the event after the attempt fired. The effects that act on the world did not run and the cooldown is given back. It also means that another plugin stopped the activation through the [Developer API](/docs/developers#activations) before any effect ran. The detail then says `a plugin cancelled the activation`, and no cooldown starts. |
 
 `/glintwork inspect [player]` lists the enchantments on held and worn items and says for each whether it is active, switched off, not in a slot it counts in, denied by permission or not defined by any file.
 

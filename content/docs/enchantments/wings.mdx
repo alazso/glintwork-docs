@@ -195,9 +195,9 @@ standby.
 
 ## Settings from CrazyEnchantments
 
-From Glintwork 0.6.0, `/glintwork import crazyenchantments apply` writes the Wings settings you edited under
+`/glintwork import crazyenchantments apply` writes the Wings settings you edited under
 `Settings.EnchantmentOptions.Wings` of the CrazyEnchantments `config.yml` to the `flight` effect of
-`enchantments/wings.yml`. Glintwork 0.5.0 reports them as values to set by hand.
+`enchantments/wings.yml`.
 
 | Key under `Wings` | Becomes |
 | --- | --- |
@@ -214,8 +214,8 @@ From Glintwork 0.6.0, `/glintwork import crazyenchantments apply` writes the Win
   you set the list by hand.
 - **Enemies in the listed worlds.** In CrazyEnchantments no enemy ended a flight in the worlds of
   `Limitless-Flight-Worlds` and `Whitelisted`. In Glintwork the enemy rule holds there too, so when the import
-  writes `worlds` while `enemy-radius` is above 0, the report notes it. `enemy-radius: 0` turns the rule off
-  everywhere.
+  writes a `worlds` that names a world while the `enemy-radius` of the file is above 0, a note of the report warns
+  that an enemy within that radius ends the flight in those worlds. `enemy-radius: 0` turns the rule off everywhere.
 - **Regions with the shipped world lists.** In CrazyEnchantments the wearer flew outside its regions only in the
   worlds of those two lists. When the import writes `regions` and both lists are as CrazyEnchantments ships them, the
   `worlds` of the file, `[world]` as shipped, still lets the wearer fly anywhere in those worlds, and the report notes
@@ -235,10 +235,9 @@ report lines.
 - While Wings lets a player fly, that player takes no fall damage, as with any flight the server allows, also from
   a jump or a fall without flying inside the area.
 - Regions where the wearer is an owner or member do not count by themselves: list each region by id.
-- Glintwork 0.5.0 does not carry over the Wings settings in the `config.yml` of CrazyEnchantments: the import
-  command reports them as values to set by hand in `enchantments/wings.yml`, as `enemy-radius`, `regions` and
-  `worlds`. From 0.6.0 it carries them over, except `Worlds.Blacklisted`, `Clouds`, `Members-Can-Fly` and
-  `Owners-Can-Fly`. See [Settings from CrazyEnchantments](#settings-from-crazyenchantments).
+- The import of CrazyEnchantments carries over no `Worlds.Blacklisted`, `Clouds`, `Members-Can-Fly` or
+  `Owners-Can-Fly` of Wings, since Wings has no such setting. See
+  [Settings from CrazyEnchantments](#settings-from-crazyenchantments).
 - A wearer held at the border is moved back, which the client may show as a small jump back.
 - Whether the wearer is in the air when a flight ends, and when the landing comes, is read from the ground state
   the client reports, which the server reads fall damage by too.

@@ -1,6 +1,6 @@
 ---
 title: Developer API
-description: Read the Glintwork enchantments of items, players and mobs from another plugin, with whether each is active and why not, put them on items and take them off under the rules of Glintwork, stop item changes and enchantment activations through events, and add your own friends through relation sources. Arrives in Glintwork 0.6.0.
+description: Read the Glintwork enchantments of items, players and mobs from another plugin, with whether each is active and why not, put them on items and take them off under the rules of Glintwork, stop item changes and enchantment activations through events, and add your own friends through relation sources. Needs Glintwork 0.6.0 or newer.
 ---
 
 Glintwork has an API for other plugins, in the package `so.alaz.glintwork.api`. It reads the Glintwork
@@ -10,9 +10,9 @@ item, puts one on or sets its level under the rules that books and `/glintwork a
 Through events, a plugin stops an item change or an enchantment that is about to act, and through relation sources
 it adds its own friends, such as the members of a party, a faction or a claim.
 
-<Callout type="info" title="Arrives in 0.6.0">
-The API on this page arrives in Glintwork 0.6.0. The `glintwork-api` versions published up to 0.5.0 hold only
-`version()`.
+<Callout type="info" title="Needs Glintwork 0.6.0 or newer">
+The API on this page needs Glintwork 0.6.0 or newer on the server, and `glintwork-api` 0.6.0 or newer to build
+against. The `glintwork-api` versions 0.5.0 and earlier hold only `version()`.
 </Callout>
 
 ## Depend on the API
@@ -562,8 +562,8 @@ a cancel of one ends the run at that block.
   `/glintwork remove` take an enchantment off without an event.
 - **Other items and stations.** Scrolls, the grindstone and two books the blacksmith makes into one fire nothing,
   and neither do the books that the enchanting table, chests, fishing and librarian trades hand out.
-- **Worn effects.** Effects that act while an item is worn, such as a potion effect, and the flight Wings keeps
-  between its checks fire no `EnchantmentActivateEvent`. A check of an `interval` enchantment fires one for each
+- **Worn effects.** What a `passive` entry gives while an item is worn, such as the Jump Boost of AntiGravity, and
+  the flight Wings keeps between its checks fire no `EnchantmentActivateEvent`. A check of an `interval` enchantment fires one for each
   trigger entry whose conditions, cooldown and chance pass, and each check of Wings, whose entry takes none, fires
   one. A cancel of a Wings check gives no flight and ends none: a player Wings lets fly keeps flying, and the enemy
   rule does not end the flight at that check.
@@ -734,7 +734,7 @@ Relation source Chosen teams of GlintworkDisenchanter is removed.
 ### Failures and diagnostics
 
 A throw of `relation` or `state()`, and a `null` answer of `relation`, count as a failure of the source and make
-the relation of that pair unknown. A throw of `friendlessReason` counts as a failure too, and the search for friends
+the relation of that pair unknown, unless another source calls the pair friendly. A throw of `friendlessReason` counts as a failure too, and the search for friends
 goes on. A `VirtualMachineError`, such as `OutOfMemoryError`, is not caught; every other throwable counts as a
 failure. The first throw and the first `null` answer of each source are logged as a warning that names the source
 and its plugin, with the failure:

@@ -237,7 +237,7 @@ the prices of category books and lost books are in [categories.yml](/docs/config
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `shop.enchanting-table` | `false` | Whether a right click on an enchanting table opens the shop in place of the table. A sneaking player still gets the table, and from 0.6.0 the roll of [acquisition.enchanting-table](#acquisitionenchanting-table) |
+| `shop.enchanting-table` | `false` | Whether a right click on an enchanting table opens the shop in place of the table. A sneaking player still gets the table, and the roll of [acquisition.enchanting-table](#acquisitionenchanting-table) |
 | `shop.items` | See below | The other items the shop sells, one at a time |
 
 ### shop.items
@@ -288,8 +288,6 @@ Three cases under `shop.items` are warnings, not mistakes, so the file is still 
 - An enabled item with a cost above 0 in `money` while `economy.provider` is `none` cannot be sold.
 
 ## acquisition
-
-The section `acquisition` arrives in Glintwork 0.6.0.
 
 Vanilla ways to find Glintwork books: the enchanting table, chests, fishing and librarian trades. Every source is
 off until you set its `enabled` to `true`. A `config.yml` without the section, such as one kept from 0.5.0 or

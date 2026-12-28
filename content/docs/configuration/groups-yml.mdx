@@ -10,7 +10,7 @@ description: The keys of plugins/Glintwork/groups.yml, which defines the item gr
   and a protection crystal goes on any item an item group holds.
 - **Block groups**, under `block-groups`. A block group is a named set of block types that the mining and farming
   enchantments act on.
-- **Entity groups**, under `entity-groups`, from 0.6.0. An entity group is a named set of entity types that the
+- **Entity groups**, under `entity-groups`. An entity group is a named set of entity types that the
   [entity_group](/docs/writing-enchantments/conditions#entity_group) condition tests, which Ender Bane, Nether Bane
   and Allure use.
 
@@ -31,8 +31,8 @@ that type, and an item taken out goes to its `exclude`. An edited `BlockList.yml
 | --- | --- | --- |
 | `config-version` | `1` | The layout version of the file. Leave it as it is |
 | `groups` | 20 item groups | One entry for each item group. The file needs at least one |
-| `block-groups` | 9 block groups, 10 from 0.6.0 | One entry for each block group |
-| `entity-groups` | 3 entity groups, from 0.6.0 | One entry for each entity group |
+| `block-groups` | 10 block groups | One entry for each block group |
+| `entity-groups` | 3 entity groups | One entry for each entity group |
 
 The id of a group is lower case letters, digits and underscores, starting with a letter.
 
@@ -56,8 +56,6 @@ The id of a group is lower case letters, digits and underscores, starting with a
 
 ### Keys of an entity group
 
-The section `entity-groups` arrives in Glintwork 0.6.0.
-
 | Key | Default | What it does |
 | --- | --- | --- |
 | `types` | None | Entity type ids, such as `blaze` |
@@ -71,7 +69,7 @@ Rules for every kind:
 - An id that is not an item, a block, an entity type or a tag of this server is a mistake. An item id in a block
   group or an entity group is named as such, and so is an item tag used as a block tag or an entity type tag, and a
   block tag used as an entity type tag.
-- From 0.6.0 the list key of another kind is a mistake that names the right one: `types` in an item group or a
+- The list key of another kind is a mistake that names the right one: `types` in an item group or a
   block group gives `rename it to materials`, and `materials` in an entity group gives `rename it to types`.
 - A group may not include itself, directly or through other groups.
 - A group that ends up holding nothing is a mistake. Add `materials`, `tags` or `include`, or remove the group. In
@@ -131,7 +129,7 @@ shows its id. The item that stands for a group in the info menu is set in `menus
 | `farm_crops` | `wheat`, `carrots`, `potatoes`, `beetroots` and `nether_wart` | The crops Harvester breaks when grown, GreenThumb grows and Planter plants |
 | `tillable` | `grass_block` and `dirt` | The blocks Tiller turns into farmland |
 | `soil` | `farmland` and `soul_sand` | The blocks Planter plants on |
-| `glass` | `glass`, `tinted_glass`, the 16 stained glass blocks such as `white_stained_glass`, `glass_pane` and the 16 stained glass panes such as `white_stained_glass_pane`: 35 blocks. From 0.6.0 | The blocks Glass Breaker breaks at the first hit |
+| `glass` | `glass`, `tinted_glass`, the 16 stained glass blocks such as `white_stained_glass`, `glass_pane` and the 16 stained glass panes such as `white_stained_glass_pane`: 35 blocks | The blocks Glass Breaker breaks at the first hit |
 
 ```yaml title="plugins/Glintwork/groups.yml"
 block-groups:
@@ -164,14 +162,14 @@ See [Mining and drop enchantments](/docs/enchantments/mining-and-drops) and
 ### A block group the file leaves out
 
 A shipped block group that your file does not define keeps the plugin's default, so a `groups.yml` from before a
-block group existed keeps working. The console says which ones:
+block group existed keeps working. The console names them at each start, and at a reload that changes them:
 
 ```text
 groups.yml does not define the block groups farm_crops, soil, tillable; the plugin's defaults are used.
 ```
 
-A server that updates to 0.6.0 keeps its `groups.yml`, so Glass Breaker uses the plugin's `glass` group, and the
-console names `glass` among the block groups the file does not define. A file that has every other shipped block
+A server that updates from 0.5.0 or earlier keeps its `groups.yml`, so Glass Breaker uses the plugin's `glass`
+group, and the console names `glass` among the block groups the file does not define. A file that has every other shipped block
 group shows `groups.yml does not define the block groups glass; the plugin's defaults are used.`
 
 To change such a group, add it to `block-groups` in your file. Item groups have no such fallback: an item group
@@ -179,8 +177,7 @@ you remove is gone, so check the enchantment files that name it with `/glintwork
 
 ## Shipped entity groups
 
-The entity groups arrive in Glintwork 0.6.0. A mob counts by its type wherever it is, so an enderman in the
-Overworld is in `end_mobs`.
+A mob counts by its type wherever it is, so an enderman in the Overworld is in `end_mobs`.
 
 | Entity group | What it holds | Used for |
 | --- | --- | --- |
@@ -212,8 +209,9 @@ See [Ender Bane and Nether Bane](/docs/enchantments/originals#ender-bane-and-net
 ### An entity group the file leaves out
 
 A shipped entity group that your file does not define keeps the plugin's default, as a block group does. A server
-that updates to 0.6.0 keeps its `groups.yml`, so Ender Bane, Nether Bane and Allure use the plugin's three entity
-groups, and the console says so in a line of its own, beside the one for block groups:
+that updates from 0.5.0 or earlier keeps its `groups.yml`, so Ender Bane, Nether Bane and Allure use the plugin's
+three entity groups. The console names them at each start, and at a reload that changes them, in a line of its own
+beside the one for block groups:
 
 ```text
 groups.yml does not define the entity groups allure_spared, end_mobs, nether_mobs; the plugin's defaults are used.
@@ -223,8 +221,8 @@ To change such a group, add it to `entity-groups` in your file. A group your fil
 whole. A shipped entity group cannot be removed: when the file leaves it out, the default comes back. To switch
 off an enchantment that uses one, set `enabled: false` in its file.
 
-Glintwork 0.5.0 does not know the section `entity-groups`. A `groups.yml` that holds it, as a new install of
-0.6.0 writes, is a mistake on 0.5.0, which names `entity-groups` as a key the file does not have. To go back to
+Glintwork 0.5.0 does not know the section `entity-groups`. A `groups.yml` that holds it, as a new install writes,
+is a mistake on 0.5.0, which names `entity-groups` as a key the file does not have. To go back to
 0.5.0, take the section out of the file first.
 
 ## Example: an item group of your own

@@ -26,13 +26,13 @@ on the holder's own hits. This page covers sixteen shipped enchantments:
 | Rage | Sword | III | Each hit that lands makes the later hits stronger |
 
 Every number on this page is the shipped value of the file in `plugins/Glintwork/enchantments`. Edit the file and
-run `/glintwork reload` to change it. Who counts as a friend is set by `relations.scoreboard-teams` in `config.yml` and,
-from 0.6.0, by the relation sources other plugins add through the
+run `/glintwork reload` to change it. Who counts as a friend is set by `relations.scoreboard-teams` in `config.yml` and
+by the relation sources other plugins add through the
 [Developer API](/docs/developers#relation-sources), see
 [Protection plugins, friends and metrics](/docs/configuration/protection-and-friends).
 
-Five more enchantments act in a fight: Last Stand, Blood Pact, Frenzy, Blackout and Tremor. Six more arrive in
-Glintwork 0.6.0: [Ender Bane and Nether Bane](/docs/enchantments/originals#ender-bane-and-nether-bane), which make
+Five more enchantments act in a fight: Last Stand, Blood Pact, Frenzy, Blackout and Tremor. Six more do too:
+[Ender Bane and Nether Bane](/docs/enchantments/originals#ender-bane-and-nether-bane), which make
 a hit on a mob of the End or of the Nether deal more, [Allure](/docs/enchantments/originals#allure), which may
 pull the mob a hit struck toward the attacker, [Iron Stance](/docs/enchantments/originals#iron-stance), which
 heals a hurt wearer who crouches, [Cure](/docs/enchantments/originals#cure), which may clear Poison and Blindness from
@@ -291,9 +291,8 @@ fills with each hit and hides when rage ends, or `display: none` to show nothing
 A mob that holds a Rage sword while `engine.mobs` is on uses it too, counting its hits on players and on mobs
 attacking it, and is shown nothing.
 
-**From CrazyEnchantments.** From Glintwork 0.6.0, `/glintwork import crazyenchantments apply` writes the Rage
-options you edited under `Settings.EnchantmentOptions` of the CrazyEnchantments `config.yml` to the `rage` effect of
-`enchantments/rage.yml`. Glintwork 0.5.0 reports them as values to set by hand.
+**From CrazyEnchantments.** `/glintwork import crazyenchantments apply` writes the Rage options you edited under
+`Settings.EnchantmentOptions` of the CrazyEnchantments `config.yml` to the `rage` effect of `enchantments/rage.yml`.
 
 - `Rage-Increase` becomes `step: {base: <value>, per-level: <value>}`, the value times the level, as
   CrazyEnchantments added it. A value below 0, or one whose step passes 1 at the highest level, is not imported.
@@ -512,7 +511,7 @@ why a wearer has no friend nearby.
   between the holder and a player pushed.
 - The lightning bolt of Paralyze and StormCaller is only a look but still thunders for the players nearby, often in
   a busy fight or a mob farm. `look: none` in the file shows no bolt and plays no thunder.
-- Leadership, Charge and Revenge find friends through scoreboard teams and, from 0.6.0, the relation sources other
+- Leadership, Charge and Revenge find friends through scoreboard teams and the relation sources other
   plugins add through the [Developer API](/docs/developers#relation-sources). Glintwork reads no party, clan or
   faction plugin by itself. On a server where neither a team nor a relation source makes friends, Leadership and
   Revenge do nothing and Charge speeds up the killer alone.

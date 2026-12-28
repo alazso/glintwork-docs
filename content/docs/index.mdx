@@ -4,12 +4,12 @@ description: Glintwork is a custom-enchantment plugin for Paper and Folia with a
 ---
 
 Glintwork adds custom enchantments to Paper and Folia servers. It is an independent replacement for
-CrazyEnchantments: it ships 113 enchantments, sells them as books in a shop menu, and reads the items
+CrazyEnchantments: it ships 122 enchantments, sells them as books in a shop menu, and reads the items
 CrazyEnchantments enchanted where they are. Each enchantment is one YAML file in
 `plugins/Glintwork/enchantments`, and you write your own in the same format, with no code.
 
 This site is the full guide for server owners: installing the plugin, running the shop, every configuration
-file, the enchantment format, the commands and the permissions. From 0.6.0, plugin developers read and change Glintwork
+file, the enchantment format, the commands and the permissions. Plugin developers read and change Glintwork
 enchantments, stop item changes and activations, and add their own friends through the
 [Developer API](/docs/developers).
 
@@ -33,19 +33,18 @@ A server on an older Minecraft version must update before it can run Glintwork.
 
 ## What Glintwork offers
 
-- **113 shipped enchantments.** 105 of them are in four categories (Common, Rare, Legendary and Mythical): potion effects from
+- **122 shipped enchantments.** 105 of them are in four categories (Common, Rare, Legendary and Mythical): potion effects from
   worn armor, sword, axe and bow effects on a hit, armor effects on being hit, mining and farming tools, drop
   tools, projectile effects, auras, ally summons and Wings. A commented `example.yml` ships beside them,
   switched off. See the [enchantment list](/docs/enchantments).
-- **Glintwork originals.** The other eight are enchantments of Glintwork's own, which CrazyEnchantments does not
-  have, in a fifth category, Glintwork. From 0.6.0 nine more, Glass Breaker, Double Catch, Ender Bane, Nether Bane,
-  Allure, Iron Stance, Cure, Extinguish and Nightfall, make 122 shipped enchantments. See
+- **Glintwork originals.** The other seventeen are enchantments of Glintwork's own, which CrazyEnchantments does
+  not have, in a fifth category, Glintwork, such as Last Stand, Glass Breaker, Double Catch and Iron Stance. See
   [Glintwork originals](/docs/enchantments/originals).
 - **Enchantment books.** A book holds an enchantment, a level, a success percent and a destroy percent. A
   player picks it up and clicks it on an item to apply it. Success is rolled first, and only a book that fails
   can destroy the item. `books.chances: false` in `config.yml` turns both percents off, so every book that may go
   on an item goes on. See [enchantment books and lost books](/docs/shop/books).
-- **Books from the world.** From 0.6.0 an enchant at the enchanting table can also put a Glintwork enchantment on
+- **Books from the world.** An enchant at the enchanting table can also put a Glintwork enchantment on
   the item or give a book, and loot chests, fishing and librarian trades can give books, once you turn each on in
   `config.yml`. See [books from the world](/docs/shop/acquisition).
 - **The shop.** `/glintwork` opens a menu that sells one random book of a category for the price of that
@@ -102,7 +101,7 @@ The command is `/glintwork`, with the alias `/gw`.
   <Card title="Writing enchantments" href="/docs/writing-enchantments" description="The definition format: triggers, conditions, effects and targets." />
   <Card title="Commands and permissions" href="/docs/commands" description="Every subcommand of /glintwork and every permission node." />
   <Card title="Troubleshooting" href="/docs/troubleshooting" description="Explain, validate, reload and the diagnostics file." />
-  <Card title="Developer API" href="/docs/developers" description="Read and change the enchantments of items, players and mobs from another plugin, stop changes and activations through events, and add friends, from 0.6.0." />
+  <Card title="Developer API" href="/docs/developers" description="Read and change the enchantments of items, players and mobs from another plugin, stop changes and activations through events, and add friends." />
 </Cards>
 
 ## Help and source

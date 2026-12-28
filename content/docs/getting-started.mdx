@@ -81,13 +81,12 @@ the releases of the [GitHub repository](https://github.com/alazso/Glintwork).
 Run `/glintwork status` as an operator or from the console. It needs `glintwork.admin.status`.
 
 ```text
-Glintwork runs, with 114 enchantments.
+Glintwork runs, with 123 enchantments.
 ```
 
-The count is every enchantment file that loaded, switched off ones included: the 113 shipped enchantments and
-`example.yml`. Eight of the 113 are enchantments of Glintwork's own, the
-[Glintwork originals](/docs/enchantments/originals). From 0.6.0 the count is 123, with nine more originals on
-top: Glass Breaker, Double Catch, Ender Bane, Nether Bane, Allure, Iron Stance, Cure, Extinguish and Nightfall.
+The count is every enchantment file that loaded, switched off ones included: the 122 shipped enchantments and
+`example.yml`. Seventeen of the 122 are enchantments of Glintwork's own, the
+[Glintwork originals](/docs/enchantments/originals).
 
 </Step>
 </Steps>
@@ -102,14 +101,14 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 | --- | --- |
 | `config.yml` | Languages, lore, the engine limits, protection, friends, the rules for enchanting, books, lost books, dust, scrolls, the scrambler, protection crystals, the blacksmith, the economy, the shop items, enchantment info, metrics, the command names of CrazyEnchantments and the kit switch `kits.enabled` |
 | `categories.yml` | The tiers: Common, Rare, Legendary, Mythical and Glintwork, with the price, the rates and the color of each |
-| `groups.yml` | The sets of items an enchantment fits, such as `sword`, the blocks the mining and farming enchantments act on, and from 0.6.0 the mobs the mob enchantments count, such as `nether_mobs` |
+| `groups.yml` | The sets of items an enchantment fits, such as `sword`, the blocks the mining and farming enchantments act on, and the mobs the mob enchantments count, such as `nether_mobs` |
 | `tinkerer.yml` | What the tinkerer pays for books and enchanted items |
 | `heads.yml` | The heads Headless and Decapitation drop, by the entity killed, with their odds |
 | `menus/shop.yml` | The layout of the shop: rows, filler and the slot and item of each button |
 | `menus/info.yml` | The layout of the enchantment info menu |
 | `menus/kits.yml` | The layout of the [kit](/docs/kits) menu and of the preview of a kit |
 | `lang/en.yml` | Messages, menu texts, enchantment names and descriptions, and the names and descriptions of kits |
-| `enchantments/<id>.yml` | One enchantment each: 113 enchantments, 122 from 0.6.0, and the commented `example.yml`, which is switched off |
+| `enchantments/<id>.yml` | One enchantment each: 122 enchantments and the commented `example.yml`, which is switched off |
 | `received-enchantments.txt` | The names of the default enchantment files this server received |
 | `kits/example.yml` | A commented example kit, which is switched off |
 | `received-kits.txt` | The names of the default kit files this server received, and of the kit files an import of CrazyEnchantments wrote or found already holding the kit |
@@ -118,15 +117,14 @@ Glintwork writes its files to `plugins/Glintwork`. A file that exists is never r
 Each default enchantment file is written once. A file you delete stays deleted, and a later version of the
 plugin adds only the files that are new. To get a deleted default back, remove its line from
 `received-enchantments.txt` and restart the server. See
-[Enchantments that arrive with an update](#enchantments-that-arrive-with-an-update) for what an update to 0.4.0
-brings.
+[Enchantments that arrive with an update](#enchantments-that-arrive-with-an-update) for what an update brings.
 
 A server that updates from 0.4.0 gets `menus/kits.yml`, `kits/example.yml`, `received-kits.txt` and `glintwork.db`
 at the first start after the update. It keeps its `menus/info.yml`, which shows the new buttons of
 [the held item](/docs/shop/enchantment-info#the-held-item) once they are added under `buttons` and
 `/glintwork reload` runs, and the new texts are added to its `lang/en.yml`.
 
-A server that updates to 0.6.0 gets `enchantments/allure.yml`, `enchantments/cure.yml`,
+A server that updates from 0.5.0 or earlier gets `enchantments/allure.yml`, `enchantments/cure.yml`,
 `enchantments/double_catch.yml`, `enchantments/ender_bane.yml`, `enchantments/extinguish.yml`,
 `enchantments/glass_breaker.yml`, `enchantments/iron_stance.yml`, `enchantments/nether_bane.yml` and
 `enchantments/nightfall.yml` at the first start after the update, as [Enchantments that arrive with an update](#enchantments-that-arrive-with-an-update)
@@ -154,8 +152,8 @@ The last four appear only on a server that had CrazyEnchantments. See
 ### Enchantments that arrive with an update
 
 Since 0.4.0 the plugin ships the eight [Glintwork originals](/docs/enchantments/originals) in a fifth category,
-`glintwork`. A new install has them in its files and in its shop from the first start. A server that updates
-gets them this way:
+`glintwork`, and since 0.6.0 nine more. A new install has them in its files and in its shop from the first start. A
+server that updates gets them this way:
 
 - The eight enchantment files are written once, at the first start after the update, together with every other
   default file the server did not receive yet. The console names how many files it wrote:
@@ -163,8 +161,8 @@ gets them this way:
   movement and aura, ally and Wings enchantments, and `Wrote 8 default enchantment files.` on a server that had
   the 0.3.0 snapshot. The enchantments are enabled and work on items that hold them. A file that exists is not
   replaced, and a file you delete later does not come back.
-- From 0.6.0 Glass Breaker, Double Catch, Ender Bane, Nether Bane, Allure, Iron Stance, Cure, Extinguish and
-  Nightfall arrive the same way. A server that had 0.4.0 or 0.5.0 gets their nine files, and the console says
+- The nine of 0.6.0, Glass Breaker, Double Catch, Ender Bane, Nether Bane, Allure, Iron Stance, Cure, Extinguish
+  and Nightfall, arrive the same way. A server that had 0.4.0 or 0.5.0 gets their nine files, and the console says
   `Wrote 9 default enchantment files.` On a server from before 0.4.0 they are written with the others, so each
   count above is nine higher.
 - Nothing is written to your `categories.yml`. The category `glintwork` has the price and the ranges of the plugin
@@ -200,8 +198,8 @@ plugins it found:
 ```text
 Wrote the default groups.yml.
 Wrote the default categories.yml.
-Wrote 114 default enchantment files.
-Loaded 114 enchantments.
+Wrote 123 default enchantment files.
+Loaded 123 enchantments.
 Wrote the default config.yml, so the default settings are in effect.
 Wrote the default menus/shop.yml.
 Wrote the default tinkerer.yml.
@@ -212,13 +210,11 @@ Wrote 1 default kit file.
 Loaded 1 kit.
 ```
 
-From 0.6.0 a new install writes and loads 123 enchantment files.
-
-On a later start only the two `Loaded` lines are left, such as `Loaded 114 enchantments.` and `Loaded 1 kit.`
+On a later start only the two `Loaded` lines are left, such as `Loaded 123 enchantments.` and `Loaded 1 kit.`
 Each also counts the files with mistakes:
 
 ```text
-Loaded 113 enchantments; 1 file has errors and was not loaded.
+Loaded 122 enchantments; 1 file has errors and was not loaded.
 ```
 
 Each mistake has a line of its own above it, which names the file. A kit whose `bypass-policy` sets a rule aside
@@ -249,8 +245,8 @@ While Glintwork stands by:
 - No enchantment runs, and Glintwork changes no item.
 - The shop, the blacksmith and the tinkerer do not open. A player who runs `/glintwork`,
   `/glintwork blacksmith` or `/glintwork tinkerer` is told that nothing can be bought or exchanged. An
-  enchanting table opens as the vanilla table, whatever `shop.enchanting-table` says, and from 0.6.0 neither
-  it nor chests, fishing and librarians give a Glintwork enchantment or book.
+  enchanting table opens as the vanilla table, whatever `shop.enchanting-table` says, and neither it nor
+  chests, fishing and librarians give a Glintwork enchantment or book.
 - Books, lost books, dust, scrolls, scramblers and crystals are not applied or opened by Glintwork.
 - The commands that change or give an item answer with the standby message.
 - `/glintwork import crazyenchantments` still previews and applies. `/glintwork import finalize` is
@@ -283,8 +279,8 @@ shop:
 The setting is `false` as shipped. With it on, a right click on an enchanting table opens the shop in place of
 the table for a player who has `glintwork.player.shop`, and a sneaking player still gets the table.
 
-From 0.6.0 the enchanting table, loot chests, fishing and librarian trades can also give Glintwork enchantments
-and books, each off as shipped. See [Books from the world](/docs/shop/acquisition).
+The enchanting table, loot chests, fishing and librarian trades can also give Glintwork enchantments and books,
+each off as shipped. See [Books from the world](/docs/shop/acquisition).
 
 The shop has one button for each category and a row of buttons for lost books, dust, scrolls, crystals, the
 scrambler, the blacksmith, the tinkerer and the enchantment info. The shipped categories cost:
