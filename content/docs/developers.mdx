@@ -1,0 +1,395 @@
+---
+title: Developer API
+description: Read the Glintwork enchantments of items, players and mobs from another plugin, with whether each is active and why not. Arrives in Glintwork 0.6.0.
+---
+
+Glintwork has an API for other plugins, in the package `so.alaz.glintwork.api`. It reads the Glintwork
+enchantments an item stores, the enchantments a player or mob wears and holds with whether each is active and,
+when it is not, why, and each enchantment as its file defines it. It only reads: no method changes an item.
+
+<Callout type="info" title="Arrives in 0.6.0">
+The API on this page arrives in Glintwork 0.6.0. The `glintwork-api` versions published up to 0.5.0 hold only
+`version()`.
+</Callout>
+
+## Depend on the API
+
+The API is published on `https://repo.alaz.so/releases` as `so.alaz.glintwork:glintwork-api`, in the version of
+the plugin, with its sources and Javadoc. Add the repository and the artifact, compile-time only:
+
+```kotlin tab="build.gradle.kts"
+repositories {
+    maven("https://repo.alaz.so/releases")
+}
+
+dependencies {
+    compileOnly("so.alaz.glintwork:glintwork-api:0.6.0")
+}
+```
+
+```xml tab="pom.xml"
+<repositories>
+  <repository>
+    <id>alazso</id>
+    <url>https://repo.alaz.so/releases</url>
+  </repository>
+</repositories>
+
+<dependencies>
+  <dependency>
+    <groupId>so.alaz.glintwork</groupId>
+    <artifactId>glintwork-api</artifactId>
+    <version>0.6.0</version>
+    <scope>provided</scope>
+  </dependency>
+</dependencies>
+```
+
+The API names Bukkit, Adventure and JSpecify types, which come with `paper-api`, so a Paper plugin's build
+already has them.
+
+The Glintwork jar holds the API classes, so a server needs only Glintwork. Never shade or relocate
+`glintwork-api` into your jar: a copy in your jar is a second `Glintwork` type, and the services manager does not
+give the plugin's instance for it.
+
+List Glintwork as a dependency, so that Glintwork enables first. In a `paper-plugin.yml`:
+
+```yaml title="paper-plugin.yml"
+dependencies:
+  server:
+    Glintwork:
+      load: BEFORE
+      required: true
+```
+
+In a `plugin.yml`:
+
+```yaml title="plugin.yml"
+depend: [Glintwork]
+```
+
+## Get the service
+
+Glintwork registers one instance of `Glintwork` with the server's services manager at the end of its own
+enable. Load it in your `onEnable`:
+
+```java
+import so.alaz.glintwork.api.Glintwork;
+
+Glintwork glintwork = getServer().getServicesManager().load(Glintwork.class);
+if (glintwork == null) {
+    getLogger().warning("Glintwork is not enabled.");
+    return;
+}
+getLogger().info("Found Glintwork " + glintwork.version());
+```
+
+- The result is `null` when Glintwork is not installed or not enabled, such as when its settings could not be
+  read at start and it disabled itself.
+- The instance stays the same while Glintwork is enabled. `/glintwork reload` keeps it, and its answers follow
+  the files the reload put in effect.
+- When Glintwork disables, it leaves the services manager, and from then on every method of the instance throws
+  `IllegalStateException`. Let the instance go then.
+- There is no static accessor: the services manager is the only way to the instance.
+
+| Method | Returns |
+| --- | --- |
+| `version()` | `String`: the version of the running plugin, as written in its descriptor, never empty |
+| `standby()` | `boolean`: whether Glintwork stands by because CrazyEnchantments is enabled on the server |
+| `stored(item)` | `StoredEnchantments`: the Glintwork enchantments an item stores (see [What an item stores](#what-an-item-stores)) |
+| `active(holder)` | `ActiveEnchantments`: the enchantments in the six slots of a player or mob, with whether each acts (see [What acts and why not](#what-acts-and-why-not)) |
+| `enchantment(id)` | `Optional<EnchantmentInfo>`: the enchantment as the files in effect define it, or empty when no file does |
+| `enchantments()` | `List<EnchantmentInfo>`: every enchantment the files in effect define, in the order of their ids |
+
+While Glintwork stands by, no enchantment acts and no item is changed, and `active` gives every enchantment the
+reason `STANDBY`. Reads of items still work. See
+[Standby while CrazyEnchantments is installed](/docs/getting-started#standby-while-crazyenchantments-is-installed).
+
+Every collection the API returns is unmodifiable, and every value it returns is a snapshot that does not follow
+later changes, except the name and description of an `EnchantmentInfo`, which are rendered when asked. No
+parameter or result is `null` unless it is marked `@Nullable` (JSpecify): the package is `@NullMarked`.
+
+## What an item stores
+
+`stored(item)` gives the Glintwork enchantments an item stores, as Glintwork reads them: its own data, or the
+data of CrazyEnchantments, which it reads in place. It does not change the item. An absent or empty item stores
+nothing, with the source `NONE`.
+
+```java
+import so.alaz.glintwork.api.StoredEnchantment;
+import so.alaz.glintwork.api.StoredEnchantments;
+
+StoredEnchantments stored = glintwork.stored(item);
+int lifesteal = stored.level("lifesteal");
+for (StoredEnchantment enchantment : stored.all()) {
+    getLogger().info(enchantment.id() + " " + enchantment.level());
+}
+```
+
+`StoredEnchantments` holds:
+
+| Method | Returns |
+| --- | --- |
+| `all()` | `List<StoredEnchantment>`: each enchantment the item stores, in the order the item holds them |
+| `level(id)` | `int`: the level of `id` on the item, or 0 when the item does not store it |
+| `has(id)` | `boolean`: whether the item stores `id` |
+| `source()` | `ItemSource`: where Glintwork read the enchantments from |
+
+Each `StoredEnchantment` carries:
+
+| Method | Returns |
+| --- | --- |
+| `id()` | `String`: the id, such as `lifesteal` |
+| `level()` | `int`: the level, 1 or more |
+| `info()` | `@Nullable EnchantmentInfo`: the enchantment as the files in effect define it, or `null` when no file defines the id, as after its file was deleted |
+
+An item can store an id that no file defines: it is listed, with `info()` `null`.
+
+`ItemSource` has four constants:
+
+| Constant | Meaning |
+| --- | --- |
+| `NONE` | The item holds nothing Glintwork reads. |
+| `GLINTWORK` | Glintwork's own data. |
+| `FOREIGN` | The data of CrazyEnchantments, which Glintwork reads in place. The first change Glintwork makes to the item writes it as Glintwork data. |
+| `NEWER` | Glintwork data of a newer version, which this version does not read and never changes. Nothing is listed. |
+
+For an item in the CrazyEnchantments format, the ids are the Glintwork ids its keys map to, and a key that does
+not map to one is not listed. See
+[How enchantment names map](/docs/migrating-from-crazyenchantments#how-enchantment-names-map).
+
+## What acts and why not
+
+`active(holder)` gives the Glintwork enchantments in the six slots of a player or mob, its hands and its four
+armor slots, each with whether it acts there and, when it does not, why. The answer is the one
+`/glintwork inspect` gives, and it follows what the enchantment engine runs for the holder at that moment.
+
+```java
+import org.bukkit.inventory.EquipmentSlot;
+import so.alaz.glintwork.api.ActiveEnchantments;
+import so.alaz.glintwork.api.SlotEnchantment;
+
+ActiveEnchantments active = glintwork.active(player);
+int lifesteal = active.level("lifesteal");
+for (SlotEnchantment enchantment : active.slot(EquipmentSlot.HAND)) {
+    if (!enchantment.isActive()) {
+        getLogger().info(enchantment.id() + " does not act: " + enchantment.inactiveReason());
+    }
+}
+```
+
+`ActiveEnchantments` holds:
+
+| Method | Returns |
+| --- | --- |
+| `all()` | `List<SlotEnchantment>`: every enchantment of the six slots, active or not, slot by slot in the order `HEAD`, `CHEST`, `LEGS`, `FEET`, `HAND`, `OFF_HAND`, and within a slot in the order the item holds them |
+| `active()` | `List<SlotEnchantment>`: the entries of `all()` that act |
+| `slot(slot)` | `List<SlotEnchantment>`: the entries of `all()` in that `EquipmentSlot`; empty for a slot other than the six |
+| `level(id)` | `int`: the level `id` acts at for this holder, or 0 when none acts |
+
+The active level of an id is the highest level among its active entries. The engine runs an enchantment once, at
+that level, however many items hold it, so two worn pieces that hold the same enchantment at levels 1 and 2 give
+`level(id)` 2.
+
+A `SlotEnchantment` is a `StoredEnchantment` with its slot:
+
+| Method | Returns |
+| --- | --- |
+| `id()`, `level()`, `info()` | As for a [stored enchantment](#what-an-item-stores) |
+| `slot()` | `EquipmentSlot`: the slot of the item, `HAND`, `OFF_HAND`, `HEAD`, `CHEST`, `LEGS` or `FEET` |
+| `inactiveReason()` | `@Nullable InactiveReason`: why the enchantment does not act there, or `null` when it acts |
+| `isActive()` | `boolean`: whether the enchantment acts there, that is `inactiveReason()` is `null` |
+
+`InactiveReason` gives why an enchantment on a worn or held item does not act where it is. When more than one
+reason holds, the first in this order is given:
+
+| Constant | Meaning |
+| --- | --- |
+| `STANDBY` | Glintwork stands by: no enchantment acts. See `standby()`. |
+| `UNKNOWN` | No file defines its id, as after its file was deleted. |
+| `DISABLED` | Its file has `enabled: false`. |
+| `MOBS_OFF` | The holder is not a player and `engine.mobs` in `config.yml` is `false`. See [config.yml: engine](/docs/configuration/config-yml#engine). |
+| `WRONG_SLOT` | The item is in a slot the enchantment does not count in: one its file does not list under `slots`, or, for a file that lists none, a slot other than the one the item is worn or held in by itself. An enchantment that only projectiles run counts in either hand. See [Top-level keys](/docs/writing-enchantments#top-level-keys). |
+| `DENIED` | The holder is a player with `glintwork.deny.<id>` set to true. See [Permissions without a default](/docs/commands#permissions-without-a-default). |
+
+An enum may gain constants in a minor release, so a `switch` over `InactiveReason` or `ItemSource` needs a
+default branch.
+
+## Enchantment info
+
+`enchantment(id)` gives one enchantment as the files in effect define it, and `enchantments()` gives every one,
+in the order of their ids. An `EnchantmentInfo` is read at one moment: after `/glintwork reload`, a new call gives
+the files then in effect.
+
+```java
+import net.kyori.adventure.text.Component;
+
+glintwork.enchantment("lifesteal").ifPresent(info ->
+    player.sendMessage(info.name().append(Component.text(", up to level " + info.maxLevel()))));
+```
+
+| Method | Returns |
+| --- | --- |
+| `id()` | `String`: the id, such as `lifesteal` |
+| `enabled()` | `boolean`: whether its file has `enabled: true` |
+| `maxLevel()` | `int`: the highest level of its file |
+| `name()` | `Component`: its name in the language file of the server as it is now, or its id when the file has none |
+| `description()` | `Component`: what it does, from the language file of the server as it is now, or an empty component when the file says nothing |
+| `groups()` | `Set<String>`: the item groups of `groups.yml` whose items it goes on |
+| `slots()` | `Set<EquipmentSlot>`: the slots it counts in. Empty means the slot the item is worn or held in by itself, such as `HEAD` for a helmet and `HAND` for a sword |
+| `categories()` | `Set<String>`: its categories, such as `legendary` |
+| `conflicts()` | `Set<String>`: the ids it cannot share an item with, whichever of the two files lists the conflict |
+
+`name()` and `description()` are the exception to the snapshot rule: they are rendered on each call, from the
+language file in effect then, in the language of the server. Every other method gives the value of the files
+when the info was read. See [Language](/docs/configuration/language).
+
+## Threads on Paper and Folia
+
+A method that reads an item runs on a thread that may read it: for an item in a world or an inventory, the
+thread that owns it, which is the main thread on Paper and the thread of its region on Folia; for a stack in no
+world and no inventory, any thread.
+
+| Method | Thread | Checked by Glintwork |
+| --- | --- | --- |
+| `version()`, `standby()`, `enchantment(id)`, `enchantments()` | Any thread | Nothing to check |
+| `stored(item)` | A thread that may read the item: the thread that owns it for an item in a world or an inventory, any thread for a stack in neither | No: the calling thread is not checked |
+| `active(holder)` | The thread that owns the holder: the main thread on Paper, the thread of the holder's region on Folia | Yes: any other thread gets an `IllegalStateException` |
+| `EnchantmentInfo.name()`, `EnchantmentInfo.description()` | Any thread | Nothing to check |
+
+From a command or another thread, run the read on the holder's own scheduler, which is the main thread on Paper
+and the holder's region on Folia:
+
+```java
+player.getScheduler().run(plugin, task -> {
+    ActiveEnchantments active = glintwork.active(player);
+    // ...
+}, null);
+```
+
+## A complete consumer plugin
+
+GlintworkDisenchanter is a small plugin that uses the API. `/disenchant` lists the Glintwork enchantments of the
+item in the player's main hand, each with whether it acts and, when it does not, why. Its source is
+[glintwork-example](https://github.com/alazso/Glintwork/tree/main/glintwork-example) in the Glintwork repository,
+whose release builds it against the API it published.
+
+```java title="DisenchanterPlugin.java"
+package so.alaz.glintwork.example;
+
+import org.bukkit.plugin.java.JavaPlugin;
+import so.alaz.glintwork.api.Glintwork;
+
+/** An example of the Glintwork API: /disenchant lists the Glintwork enchantments of the held item. */
+public final class DisenchanterPlugin extends JavaPlugin {
+
+    @Override
+    public void onEnable() {
+        Glintwork glintwork = getServer().getServicesManager().load(Glintwork.class);
+        if (glintwork == null) {
+            getLogger().warning("Glintwork is not enabled, so the example does nothing.");
+            return;
+        }
+        registerCommand("disenchant", new DisenchantCommand(this, glintwork));
+    }
+}
+```
+
+```java title="DisenchantCommand.java"
+package so.alaz.glintwork.example;
+
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.util.List;
+import java.util.Locale;
+import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.plugin.Plugin;
+import so.alaz.glintwork.api.EnchantmentInfo;
+import so.alaz.glintwork.api.Glintwork;
+import so.alaz.glintwork.api.InactiveReason;
+import so.alaz.glintwork.api.SlotEnchantment;
+
+/** /disenchant: lists the Glintwork enchantments of the held item, each with whether it acts and why not. */
+final class DisenchantCommand implements BasicCommand {
+
+    private final Plugin plugin;
+    private final Glintwork glintwork;
+
+    DisenchantCommand(Plugin plugin, Glintwork glintwork) {
+        this.plugin = plugin;
+        this.glintwork = glintwork;
+    }
+
+    @Override
+    public void execute(CommandSourceStack source, String[] args) {
+        if (!(source.getSender() instanceof Player player)) {
+            source.getSender().sendMessage(Component.text("Only a player can use /disenchant."));
+            return;
+        }
+        // The held item belongs to the player's thread: the main thread on Paper, the player's region on Folia.
+        player.getScheduler().run(plugin, task -> run(player, args), null);
+    }
+
+    @Override
+    public String permission() {
+        return "disenchanter.use";
+    }
+
+    private void run(Player player, String[] args) {
+        if (args.length == 0) {
+            list(player);
+        } else {
+            player.sendMessage(Component.text("/disenchant"));
+        }
+    }
+
+    private void list(Player player) {
+        List<SlotEnchantment> held = glintwork.active(player).slot(EquipmentSlot.HAND);
+        if (held.isEmpty()) {
+            player.sendMessage(Component.text("The item in your hand holds no Glintwork enchantment."));
+            return;
+        }
+        for (SlotEnchantment enchantment : held) {
+            EnchantmentInfo info = enchantment.info();
+            Component name = info == null ? Component.text(enchantment.id()) : info.name();
+            InactiveReason reason = enchantment.inactiveReason();
+            String state = reason == null ? "active" : "inactive: " + reason.name().toLowerCase(Locale.ROOT);
+            player.sendMessage(name.append(Component.text(" " + enchantment.level() + ", " + state)));
+        }
+    }
+}
+```
+
+```yaml title="paper-plugin.yml"
+name: GlintworkDisenchanter
+version: "1.0.0"
+main: so.alaz.glintwork.example.DisenchanterPlugin
+description: An example of the Glintwork API that lists the enchantments of the held item.
+api-version: "26.1"
+folia-supported: true
+dependencies:
+  server:
+    Glintwork:
+      load: BEFORE
+      required: true
+permissions:
+  disenchanter.use:
+    description: Lets a player use /disenchant.
+    default: op
+```
+
+A player with `disenchanter.use`, operators by default, runs `/disenchant` with an item in the main hand. Each
+line gives the name of an enchantment, its level, and `active` or the reason in lower case, such as
+`inactive: wrong_slot`. The example reads `active(player)` on the player's own scheduler, since that method
+checks the thread, and it falls back to the id when `info()` is `null`.
+
+## Stability
+
+- From 1.0.0, the types of `so.alaz.glintwork.api` and its subpackages keep source and binary compatibility
+  within a major version.
+- Before 1.0.0, a minor release may change them, and the [changelog](/docs/changelog) says how.
+- An enum may gain constants in a minor release, so a `switch` over one needs a default branch.
+- Glintwork implements every interface of the API. A plugin calls them and does not implement them, so a release
+  may add methods to them.

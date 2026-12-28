@@ -98,6 +98,15 @@ See [Books from the world](/docs/shop/acquisition) and [config.yml](/docs/config
 
 See [Chests](/docs/shop/acquisition#chests), [Fishing](/docs/shop/acquisition#fishing), [Librarian trades](/docs/shop/acquisition#librarian-trades) and [config.yml](/docs/configuration/config-yml#acquisition).
 
+### The Developer API
+
+- Other plugins can read Glintwork enchantments through the Glintwork API: those an item stores, and those a player or mob wears and holds, each with whether it is active and, when it is not, why, such as a wrong slot, a switched off enchantment or the deny permission.
+- A plugin gets the API from the server's services manager while Glintwork is enabled. The API also gives each enchantment as its file defines it, with its name and description in the language of the server.
+- The API is published on `https://repo.alaz.so/releases` as `so.alaz.glintwork:glintwork-api` in the version of the plugin, with its sources and Javadoc. The plugin jar holds it, so a plugin built on it needs only Glintwork on the server. Up to 0.5.0 the published API holds only `version()`.
+- An example plugin, GlintworkDisenchanter with the command `/disenchant`, is in the source repository under `glintwork-example`.
+
+See [Developer API](/docs/developers).
+
 ### Changed
 
 - `/glintwork info` and the info menu name the trigger `damage_taken` "taking damage" instead of "being hit", which also fits a burn or a fall. An existing `lang/en.yml` keeps its text; deleting its line `damage_taken: "being hit"` brings the new one at the next start.
